@@ -60,6 +60,8 @@ The plugin `SearchAttachmentPlugin` adds a search action to an attachment insert
 
 When the attachment definition is multivalued, the popup allows several components to be selected: all of them are attached to the task at once, and `postProcessor` is called once for each attached component. When the definition is single-valued, a single component can be selected.
 
+The popup only lets the user pick components: the results are shown in the list only, with no card view switch, no actions toolbar above the results, no right-click menu and no "Export results as CSV". The standard search and the virtual folders keep them.
+
 | Key               | Type     | Description                                                                                                                       |
 | ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `template`               | String   | Identifier of the search form to be displayed in the selection popup (default: `DefaultSearch`)                            |

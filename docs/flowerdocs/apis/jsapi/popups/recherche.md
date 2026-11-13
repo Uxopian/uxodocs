@@ -81,3 +81,20 @@ Once the popup has been built, you can access or modify the various parameters u
 | `getHiddenColumns()`                    | Retrieving the list of hidden columns from the search form                                      |
 | `setHiddenColumns(String[] columns)`    | Update the list of hidden columns in the search form                                            |
 | `setOpenOnCategoryClick(boolean open)`  | Activate/deactivate component opening when category icon is clicked. <br/> _Enabled by default_ |
+| `setResultActionsEnabled(boolean enabled)` | Show/hide the actions on the results: the toolbar above the results, the right-click menu and "Export results as CSV" (default: enabled) |
+| `setTableDisplayOnly(boolean tableOnly)` | Show the results in the list only, without the switch to the card view (default: disabled) |
+
+Call them before `show()`. In this example, the popup only lets the user pick documents:
+
+```javascript
+var popup = JSAPI.get()
+    .getPopupAPI()
+    .buildSearchToSelectMultiple("DOCUMENT", "DefaultSearch", function (components) {
+        console.log(components.length + " documents selected");
+    });
+popup.setResultActionsEnabled(false);
+popup.setTableDisplayOnly(true);
+popup.show();
+```
+
+To apply the same display to every use of a search form, configure the form: see [Display modes](/docs/flowerdocs/config/gui/search/results#display-modes).
