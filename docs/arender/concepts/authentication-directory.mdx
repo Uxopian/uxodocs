@@ -81,7 +81,7 @@ This is ARender's built-in SSO mode. It works with an OpenID Connect provider; t
 | WebSphere LTPA with the FileNet connector in JAAS mode | Possible (FileNet WAR / EAR packages) | To be confirmed with Uxopian (see the warning below) |
 
 :::warning[FileNet JAAS mode and WebSphere LTPA in 2026]
-In 2023, the FileNet WAR and EAR packages ran in an application server: the server authenticated the user (for example WebSphere with LTPA) and the FileNet connector, in JAAS mode, used that container identity. ARender 2026 Classic is delivered as a Spring Boot application only, and this chain is not set up the same way in the 2026 package. Its 2026 equivalent is being validated by Uxopian R&D: contact Uxopian before upgrading a FileNet or IBM Content Navigator integration that relies on it.
+In 2023, the FileNet WAR and EAR packages ran in an application server: the server authenticated the user (for example WebSphere with LTPA) and the FileNet connector, in JAAS mode, used that container identity. ARender 2026 Classic is delivered as a Spring Boot application only, and this chain is not set up the same way in the 2026 package. Its 2026 equivalent is not documented yet: contact Uxopian support before upgrading a FileNet or IBM Content Navigator integration that relies on it.
 :::
 
 See [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026) and [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx).
@@ -104,10 +104,10 @@ The Horizon viewer facts on this page come from the Horizon documentation. The b
 
 | Pattern | Where Active Directory is used | Classic | Horizon | When to choose it |
 |---|---|---|---|---|
-| **1. Host application** | The ECM client, portal or business application logs the user in (Kerberos, LDAP, SAML, OIDC) and opens ARender | Pre-authenticated mode; viewer protected by the same proxy or session as the application (see the hardening requirement) | Native model; protect the broker routes | ARender is embedded in an application that already has SSO |
+| **1. Host application** | The ECM client, portal or business application logs the user in (Kerberos, LDAP, SAML, OIDC) and opens ARender | Pre-authenticated mode; viewer protected by the same authenticating proxy as the application (see the hardening requirement) | Native model; protect the broker routes | ARender is embedded in an application that already has SSO |
 | **2. Reverse proxy** | Apache, Nginx or an API gateway authenticates (Kerberos/SPNEGO module, SAML or OIDC plugin, OAuth2 proxy) before forwarding | Pre-authenticated mode. The proxy authenticates; the identity still reaches ARender in the viewer URL, set by the proxy or by the application behind it (ARender does not read `REMOTE_USER` or `X-Forwarded-User`) | Proxy in front of the host application and the broker | Perimeter SSO already exists; keep it through the upgrade |
 | **3. Identity provider over OIDC** | An OIDC provider federating Active Directory issues the tokens (Keycloak in the documentation examples) | OIDC mode (`arender.server.oauth2.enabled=true`) | JWT on the broker plus your BFF | Direct viewer access, or a token-based architecture |
-| **4. Repository SSO (IBM)** | FileNet / Content Navigator credentials shared through LTPA | See [IBM Content Navigator](/docs/arender/guides/integration/ibm-content-navigator). The LTPA procedure on that page describes an application-server deployment (2023); its 2026 equivalent is being confirmed | Not applicable (Content Navigator is not supported by Horizon) | ARender opened from IBM Content Navigator |
+| **4. Repository SSO (IBM)** | FileNet / Content Navigator credentials shared through LTPA | See [IBM Content Navigator](/docs/arender/guides/integration/ibm-content-navigator). The LTPA procedure on that page describes an application-server deployment (2023); its 2026 equivalent is not documented yet | Not applicable (Content Navigator is not supported by Horizon) | ARender opened from IBM Content Navigator |
 
 ### Decision table: where is your user authenticated today?
 

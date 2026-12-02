@@ -38,7 +38,7 @@ Cross-domain SSO is not supported. The ARender viewer and ICN must be on the sam
 ## Step 1: Configure LTPA key sharing (SSO)
 
 :::warning[ARender 2026]
-This step describes ARender deployed in an application server (WebSphere), as in ARender 2023. ARender 2026 Classic is delivered as a Spring Boot application only. The LTPA configuration for 2026 is being validated by Uxopian R&D; contact Uxopian before upgrading an IBM Content Navigator integration. See [Authentication and directory integration](../../concepts/authentication-directory.mdx).
+This step describes ARender deployed in an application server (WebSphere), as in ARender 2023. ARender 2026 Classic is delivered as a Spring Boot application only. The LTPA configuration for 2026 is not documented yet: contact Uxopian support before upgrading an IBM Content Navigator integration that relies on it. See [Authentication and directory integration](../../concepts/authentication-directory.mdx).
 :::
 
 ARender and ICN must share LTPA credentials for single sign-on. Export the LTPA key from the Content Platform Engine (CPE) WebSphere server and import it into the ARender application server.

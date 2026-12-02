@@ -134,12 +134,12 @@ ARENDERSRV_ARENDER_SERVER_FILENET_CE_URL=http://filenet-ce:9080/wsi/FNCEWS40MTOM
 ARENDERSRV_ARENDER_SERVER_SECURITY_OAUTH2_PREFIX=Bearer
 ```
 
-#### JAAS (default)
+#### JAAS
 
-Uses container-managed JAAS authentication. This is the default mode (`jaasObjectStoreProvider`).
+Uses container-managed JAAS authentication (`jaasObjectStoreProvider`). It is the default value of `arender.server.filenet.authentication.method`; read the warning below before relying on it in 2026.
 
 :::warning[JAAS mode in ARender 2026]
-In ARender 2023 this mode relied on the application server (for example WebSphere with LTPA) that hosted the FileNet WAR or EAR package. ARender 2026 Classic is delivered as a Spring Boot application only, and the container identity is not wired the same way. The 2026 setup of this mode is being validated by Uxopian R&D; contact Uxopian before upgrading a deployment that relies on it, or use the login/password or OAuth2 mode. See [Authentication and directory integration](../../concepts/authentication-directory.mdx).
+In ARender 2023 this mode relied on the application server (for example WebSphere with LTPA) that hosted the FileNet WAR or EAR package. ARender 2026 Classic is delivered as a Spring Boot application only, and the container identity is not wired the same way. The 2026 setup of this mode is not documented yet: contact Uxopian support before relying on it, or use the login/password or OAuth2 mode. See [Authentication and directory integration](../../concepts/authentication-directory.mdx).
 :::
 
 ### Core configuration reference
