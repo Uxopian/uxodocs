@@ -2,6 +2,23 @@
 viewer: horizon
 slug: /installation/configuration
 title: Advanced configuration
+description: "ARender Horizon advanced configuration: reverse proxy (Apache, Nginx, Ingress) for same-origin broker routes, OAuth2 on the Rendition broker and Backend For Frontend (BFF)."
+keywords:
+  - "Horizon"
+  - "reverse proxy"
+  - "Apache"
+  - "Nginx"
+  - "Ingress"
+  - "CORS"
+  - "same origin"
+  - "OAuth2"
+  - "OIDC"
+  - "JWT"
+  - "BFF"
+  - "authentication"
+  - "SSO"
+  - "Active Directory"
+  - "configuration"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot
@@ -65,6 +82,8 @@ If your organization already routes the ARender API paths (`/documents`, `/regis
 ## Authentication and BFF
 
 A reverse proxy (Nginx or Ingress) is sufficient for most deployments. If you also enable **OAuth2 on the rendition backend**, the React viewer — running in the browser — cannot securely store or refresh tokens. In this case, you need a **Backend For Frontend (BFF)**: a server-side component that manages OAuth2 tokens on behalf of the browser.
+
+For Active Directory, LDAP or SSO with Horizon, see [Authentication and directory integration](../concepts/authentication-directory.mdx).
 
 ### How a BFF works with ARender
 

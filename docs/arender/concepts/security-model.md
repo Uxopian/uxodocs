@@ -1,6 +1,30 @@
 ---
 viewer: classic
 title: Security
+description: "ARender Classic viewer security: pre-authenticated mode, OAuth2 / OpenID Connect (OIDC) login, JWT, Hazelcast sessions and cookies. For Active Directory, LDAP and SSO, see Authentication and directory integration."
+keywords:
+  - "security"
+  - "authentication"
+  - "Active Directory"
+  - "AD"
+  - "LDAP"
+  - "SSO"
+  - "single sign-on"
+  - "OIDC"
+  - "OpenID Connect"
+  - "OAuth2"
+  - "JWT"
+  - "Keycloak"
+  - "Entra ID"
+  - "Azure AD"
+  - "AD FS"
+  - "SAML"
+  - "Kerberos"
+  - "SPNEGO"
+  - "pre-authenticated"
+  - "reverse proxy"
+  - "cookie"
+  - "session"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot
@@ -12,6 +36,10 @@ content_hash: 1525cbe0baef7f2824f1c72fd3b314745e2a5feb16c9ade8a693c30e68b21f29
 # Security
 
 ARender's viewer (the HMI) uses Spring Security with two mutually exclusive authentication modes: a default pre-authenticated mode for embedded integrations, and an OAuth2/OIDC mode for standalone deployments that need identity provider integration.
+
+:::tip[Looking for Active Directory, LDAP or SSO?]
+See [Authentication and directory integration (Active Directory, LDAP, SSO)](./authentication-directory.mdx) for integration patterns, Classic vs Horizon and 2023 vs 2026.
+:::
 
 ## Authentication modes
 
@@ -133,6 +161,7 @@ Both modes disable CSRF protection, frame options headers, XSS protection header
 
 ## Related pages
 
+- [Authentication and directory integration](./authentication-directory.mdx): Active Directory, LDAP, Kerberos, SAML and OIDC single sign-on patterns
 - [Documents and document IDs](./documents-and-ids.md): the DocumentId / DocumentAccessor model
 - [Opening documents](../guides/features/opening-documents.md): how the `user` parameter is passed via URL
 - [Rendition caching](./caching.md): how Hazelcast is used for session sharing and document caching

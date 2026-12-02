@@ -1,5 +1,17 @@
 ---
 title: JavaScript API
+description: "ARender Classic JavaScript API reference (arender.jsapi): document loading, navigation, annotations, search, events. Compatible from 2023 to 2026; see Classic vs Horizon for migration to window.ARender."
+keywords:
+  - "JavaScript API"
+  - "JS API"
+  - "arender.jsapi"
+  - "Classic"
+  - "iframe"
+  - "events"
+  - "migration"
+  - "Horizon"
+  - "window.ARender"
+  - "comparison"
 last_update:
   date: '2026-09-16T08:31:47.978Z'
   author: CI/CD Bot
@@ -418,6 +430,7 @@ Callbacks:
 
 ## Related pages
 
+- [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx): JavaScript API compatibility and migration to Horizon
 - [Document builder](../guides/features/document-builder.md)
 - [Annotations](../concepts/annotations.md)
 - [Documents and IDs](../concepts/documents-and-ids.md)

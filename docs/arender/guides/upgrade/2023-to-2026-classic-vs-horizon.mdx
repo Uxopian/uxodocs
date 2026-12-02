@@ -1,0 +1,256 @@
+---
+title: "What changes from 2023 to 2026: Classic vs Horizon"
+sidebar_label: "2023 to 2026: Classic vs Horizon"
+slug: /guides/upgrade/2023-to-2026-classic-vs-horizon
+sidebar_position: 1.5
+description: Side-by-side comparison of ARender Classic 2026, ARender Horizon 2026 and ARender 2023 for partners planning an upgrade. Covers Tomcat and WAR removal, Spring Boot JAR, Docker and Helm deployment, Java (JDK) version, the Apache reverse proxy role, infrastructure that stays or goes, side-by-side vs in-place migration, the JavaScript API, .properties configuration and product analytics.
+keywords:
+  - comparison
+  - Classic
+  - Horizon
+  - Classic vs Horizon
+  - 2023 vs 2026
+  - upgrade
+  - migration
+  - side by side
+  - coexistence
+  - in-place
+  - blue-green
+  - Tomcat
+  - WAR
+  - EAR
+  - Spring Boot
+  - JAR
+  - Docker
+  - Helm
+  - Kubernetes
+  - Java
+  - JDK
+  - JDK 25
+  - Apache
+  - reverse proxy
+  - Nginx
+  - prerequisites
+  - properties
+  - configuration
+  - JavaScript API
+  - arender.jsapi
+  - window.ARender
+  - Web Component
+  - iframe
+  - Mixpanel
+  - analytics
+  - Active Directory
+  - SSO
+---
+
+# What changes from 2023 to 2026: Classic vs Horizon
+
+ARender 2026 comes with two viewers on the same Rendition backend:
+
+- **ARender Classic** is the viewer you run in 2023 (GWT), kept feature for feature, on a new runtime: Spring Boot 4, Java 17 bytecode, no WAR.
+- **ARender Horizon** is a second, optional viewer: a React Web Component (`<arender-element>`, npm package `arender-ui`) that you bundle into your own web application. It does not exist in 2023.
+
+This page answers the questions partners ask when they plan the move from 2023. The step-by-step procedure and the full property tables are in [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026).
+
+:::note[Sources]
+Classic and backend facts on this page are checked against the ARender code at tags `2023.23.0` and `2026.4.0`. Facts about the Horizon viewer itself (browser side) come from the Horizon documentation. Nothing here is a roadmap commitment; for Horizon's planned items, see [Horizon feature coverage](/docs/arender-horizon/overview/horizon-feature-coverage).
+:::
+
+## Comparison table: Classic 2026, Horizon 2026 and 2023
+
+| Topic | Classic 2026 | Horizon 2026 | vs 2023 |
+|---|---|---|---|
+| What the viewer is | GWT viewer served by the Web-UI, a Spring Boot application with an embedded Tomcat (port 8080) | React Web Component bundled into your web application | Same GWT viewer, delivered as a WAR for an external Tomcat or as a Spring Boot JAR |
+| Viewer server to run | Yes: the Web-UI (`java -jar`, Docker image `arender-ui-springboot` or Helm) | No viewer server: the viewer ships inside your application bundle | Yes: Tomcat + WAR, or the Spring Boot JAR |
+| External Tomcat, WAR, EAR | **No longer delivered** | Not applicable | WAR and EAR packages available |
+| Java (JDK) | JDK 25 recommended and qualified; code compiled for Java 17 | Same for the backend services | Code compiled for Java 8 |
+| Rendition backend | Broker (8761), converter (19999), renderer (9091), text handler (8899) | **Same four services** | Same four services |
+| Reverse proxy (Apache, Nginx) | Optional (TLS, routing, single entry point) | **Required**: same-origin routing of the broker API | Optional |
+| Repository access | Connector JAR inside the Web-UI | Provider microservice called by the broker (FileNet, Alfresco, M-Files) | Connector JAR inside the viewer |
+| Authentication | Pre-authenticated (default) or OAuth2/OIDC | Done by your application; optional JWT check on the broker | Same two modes; OAuth2/OIDC only with the Spring Boot JAR |
+| Embedding | `<iframe>` or direct URL, with URL parameters | `<arender-element>` in your page | `<iframe>` or direct URL |
+| JavaScript API | `arender.jsapi.*` | `window.ARender` (since 2026.3.0) | `arender.jsapi.*`, practically unchanged |
+| Configuration | `.properties` files and Spring XML beans | Two HTML attributes, the JavaScript API, CSS; backend in Spring Boot properties | Same files as Classic 2026 |
+| Product analytics (Mixpanel) | On by default, one property to turn it off | Not documented for the Horizon viewer | On by default since 2023.5.0 |
+
+## Deployment and prerequisites: Tomcat, WAR, Java, Apache
+
+### Tomcat and WAR: no longer delivered in 2026
+
+ARender 2023 could be deployed as a WAR (or EAR) in an external application server such as Tomcat. **ARender 2026 no longer builds or ships WAR or EAR packages**: the Classic viewer is delivered only as a Spring Boot application.
+
+- **Standalone:** the `arondor-arender-hmi-spring-boot-<version>.jar`, started with `java -jar`, with its `configurations/` folder. See [Spring Boot standalone](/docs/arender/installation/spring-boot).
+- **Docker:** the `arender-ui-springboot` image next to the Rendition images. See [Docker Compose](/docs/arender/installation/docker-compose).
+- **Kubernetes:** the `arender` Helm chart, with the `viewer` and `rendition` sub-charts (plus an optional `react-ui` sub-chart, disabled by default). See [Kubernetes Helm](/docs/arender/installation/kubernetes-helm).
+
+Tomcat is still there, but **embedded** in the Spring Boot application: there is no Tomcat to install, patch or configure separately, and no `server.xml`, `context.xml` or `web.xml` to edit. Anything you configured in your 2023 Tomcat (realm, valves, JNDI entries, connectors) must be moved elsewhere: see [Authentication and directory integration](/docs/arender/concepts/authentication-directory) for the identity case.
+
+The Docker base image follows the same change: the 2023 Web-UI image was built on a Tomcat 9 / JDK 11 image; the 2026 image runs the Spring Boot application.
+
+### Java version (JDK) requirements
+
+| Layer | ARender 2026 | ARender 2023 |
+|---|---|---|
+| Recommended runtime | **JDK 25** (qualified and tested) | Java 8 or 11 |
+| Bytecode level | Java 17 (because of the GWT compiler) | Java 8 |
+| Spring Boot | 4.0 | 2.7 |
+
+Install **JDK 25** on hosts that run ARender 2026 outside Docker. The code is compiled for Java 17 only because of GWT compilation constraints, which is why some pages mention 17 or 21; JDK 25 is the runtime ARender 2026 is qualified on. See [Upgrading from 2023 to 2026 › JDK requirements](/docs/arender/guides/upgrade/2023-to-2026#jdk-requirements).
+
+Hosts running the Rendition outside Docker also need the conversion tools (LibreOffice, ImageMagick 7, `ffmpeg`, `wkhtmltopdf`), as in [Spring Boot standalone › Prerequisites](/docs/arender/installation/spring-boot#prerequisites).
+
+### The role of Apache and the reverse proxy
+
+- **Classic 2026:** a reverse proxy (Apache httpd, Nginx, a load balancer) is **optional**, with the same role as in 2023: TLS termination, virtual hosts, load balancing, perimeter authentication. Point it at the Web-UI HTTP port (8080 by default). With the default Hazelcast-backed sessions, the Classic session cookie is `Secure` and `SameSite=none`, so serve ARender over HTTPS from the browser's point of view.
+- **Horizon 2026:** a reverse proxy is **required**. The viewer runs in the browser and calls the broker API (`/documents/*`, `/registry/documents`), which must be served from the same origin as your application. With providers, the proxy also sets the `X-Provider-ID` header. See [Advanced configuration](/docs/arender-horizon/installation/configuration).
+
+## What stays and what goes, infrastructure-wise
+
+| Component | Classic 2026 | Horizon 2026 | 2023 |
+|---|---|---|---|
+| Application server (Tomcat, WebSphere, WildFly) | **Goes** | Not needed | Needed for the WAR / EAR |
+| Web-UI Java process | Stays (Spring Boot, port 8080) | **Not needed** | Needed |
+| Rendition: broker, converter, renderer, text handler | Stays | Stays, same services | Needed |
+| JDK on hosts | JDK 25 | JDK 25 (backend) | Java 8 / 11 |
+| Reverse proxy | Optional | **Required** | Optional |
+| Repository connector JAR in the viewer | Stays | Replaced by a provider service | Needed |
+| Provider service (FileNet, Alfresco, M-Files) | Not used | Needed when documents come from a repository | Does not exist |
+| Your own web application to host the viewer | Optional (iframe or direct URL) | **Required** | Optional |
+| Backend For Frontend (BFF) | Not used | Needed only if OAuth2 is enabled on the broker; not shipped yet | Not used |
+| Annotation storage (files, database or repository) | Stays | Stays, shared with Classic since 2026.1.0 | Needed |
+| Hazelcast | Embedded library, no separate server | Embedded in the broker | Embedded library |
+
+## Side-by-side vs in-place migration
+
+What the documentation and the code confirm:
+
+- **No rolling upgrade inside one cluster.** Hazelcast 4.x (2023) and 5.x (2026) members cannot form one cluster. Stop the whole stack and restart it in 2026, or run a **blue-green deployment** in which the old and new brokers do not talk to each other. See the [2026.0.0 release notes](/release-note/arender/v2026.0.0/release-notes) and the [2026.4.0 upgrade notes](/release-note/arender/v2026.4.0/upgrade-notes).
+- **Caches and HTTP sessions are not carried over**: users reopen their documents after the switch.
+- **Annotations and document formats from 2023 are read by 2026** ("full backward compatibility" in the 2026.0.0 release notes).
+- **Horizon needs a 2026 backend.** The provider routes it uses do not exist in a 2023 Rendition.
+- The official procedure, [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026), describes an **in-place replacement**: stop the 2023 services, install 2026, transfer your properties.
+
+:::warning[Not officially supported or validated]
+The following points are **not described or validated** in the ARender documentation. Test them in your environment and confirm them with Uxopian before you commit to them:
+
+- running a 2023 stack and a 2026 stack **side by side** for a period, and moving applications from one to the other one at a time. They are separate processes with their own ports and configuration, but this coexistence is not a documented pattern;
+- mixing versions inside one stack (a 2023 Web-UI on a 2026 Rendition, or the reverse);
+- two live stacks (2023 and 2026) writing to the **same annotation storage**, and 2023 reading annotations written by 2026.
+
+If you run two stacks with Hazelcast, keep their clusters apart (separate member lists or cluster names).
+:::
+
+## JavaScript integration: `arender.jsapi` vs `window.ARender`
+
+| | Classic (2023 and 2026) | Horizon 2026 |
+|---|---|---|
+| Embedding | `<iframe src="https://arender.example.com/?url=...">` | `<arender-element rendition="/" document="...">` after `import('arender-ui')` |
+| Entry point | `arender.jsapi` and sub-namespaces (`arender.annotationJSAPI`, `arender.searchJSAPI`, `arender.zoomJSAPI`, ...) | `window.ARender` (or `element.ARender`) |
+| Readiness | The viewer calls `window.ARenderJSAPI()` once loaded | The API exists as soon as the script has loaded; `openDocument` resolves once the document is displayed, other commands answer `NOT_READY` until then |
+| Style | Callbacks, `registerXxxEvent(callback)` | Promises, `on(event, handler)` / `off`, typed errors, TypeScript types |
+| Scope | Very broad (navigation, annotations, plugins, document builder, comparison, UI toggles) | Narrower, growing release by release |
+
+**Staying on Classic:** the Classic JavaScript API is practically unchanged between 2023.23.0 and 2026.4.0 (one new overload, `askChangePage(..., centerPosition)`). Your existing JavaScript keeps working; retest it.
+
+**Moving an application to Horizon:** every call must be rewritten.
+
+1. Follow the checklist in [Migration from GWT](/docs/arender-horizon/guides/upgrade/migration-from-gwt): install `arender-ui`, replace the iframe with `<arender-element>`, set up the reverse proxy, deploy the provider, port your calls, test.
+2. Translate each call with the [Classic to Horizon call table](/docs/arender-horizon/guides/upgrade/classic-to-horizon-call-table), for example `askChangePage("Index", n)` becomes `goToPage(n)` and `registerNotifyPageChangeEvent(cb)` becomes `on('page.changed', cb)`.
+3. Calls with no row in the table (plugins, lasso selection, document builder, comparison, UI toggles) have no Horizon equivalent today: keep those applications on Classic.
+
+References: [JavaScript API (Classic)](/docs/arender/reference/javascript-api), [JavaScript API (Horizon)](/docs/arender-horizon/reference/javascript-api), [Web Component](/docs/arender-horizon/reference/web-component).
+
+## Configuration with .properties files: Classic vs Horizon
+
+### Classic: same files, same keys
+
+Classic 2026 keeps the 2023 configuration chain:
+
+- viewer (client) settings: `arender-default.properties` overridden by `configurations/arender-custom-client.properties`;
+- server settings: `arender-server-default.properties` overridden by `configurations/arender-custom-server.properties`, imported by Spring Boot;
+- bean customization: `configurations/arender-custom-integration.xml`;
+- in Docker and Helm: environment variables prefixed `ARENDER_` (client) and `ARENDERSRV_` (server).
+
+In a 2023 WAR, these files sat in the Tomcat classpath or in a folder given by a JNDI entry; in 2026 they sit in the `configurations/` folder next to the JAR (or are generated from environment variables in Docker).
+
+**Renamed or removed Web-UI keys:** between 2023.23.0 and 2026.4.0, no Web-UI key is renamed. The CSV annotation export is removed (`topPanel.documentMenu.downloadCSVAnnotations` and the `downloadAnnotationsCSVButton` bean), and `arender.data.analytics.token` is added. Your `arender-custom-*.properties` files can be carried over, minus the CSV entry.
+
+**Rendition keys** were renamed mechanically by the Spring Boot 4 move (for example `management.endpoint.<name>.enabled` becomes `.access`, `rest.client.max.connections` becomes `rest.client.max-connections`) and StatsD metrics are removed. The complete tables are in [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026#rendition-property-changes).
+
+Real properties at 2026.4.0 (default values shown):
+
+```properties title="Classic viewer: arender-custom-client.properties"
+# Show or hide the print button
+topPanel.print=true
+# Save annotations automatically
+annotation.autosave=false
+# Product analytics (Mixpanel)
+arender.data.analytics.enabled=true
+```
+
+```properties title="Classic viewer: arender-custom-server.properties"
+# Switch the Web-UI to OAuth2 / OpenID Connect login
+arender.server.oauth2.enabled=false
+# Server-side right to create annotations
+arender.server.annotations.can.create=true
+```
+
+```properties title="Rendition broker (Classic and Horizon): application.properties"
+# Default PDF renderer in 2026 (was JNIPdfEngine in 2023)
+micro-services.pdf-renderer=PDFOwl
+```
+
+### Horizon: no .properties file in the viewer
+
+The Horizon viewer has **no properties file**. You configure it with two HTML attributes (`rendition`, `document`), the JavaScript API and CSS. Feature switches comparable to Classic's `topPanel.*` keys are not available. Everything server-side (formats, renderer, providers, security) is configured on the broker, through its Spring Boot `application.properties` / `application.yaml` or `DSB_` environment variables, for example `arender.security.enabled` or `registry.providers.filenet.base-url`. See [Configuration system](/docs/arender-horizon/installation/configuration-system).
+
+## Product analytics (Mixpanel) and how to disable it
+
+The Classic viewer sends usage metrics (no document content) to Mixpanel. It is **enabled by default**, in 2023 (since 2023.5.0) and in 2026. To turn it off, set:
+
+```properties title="arender-custom-client.properties"
+arender.data.analytics.enabled=false
+```
+
+Since 2026.4.0, `arender.data.analytics.token` lets you send the metrics to your own Mixpanel project instead. With Docker, use the environment variable `ARENDER_ARENDER_DATA_ANALYTICS_ENABLED=false`. Details: [Product analytics](/docs/arender/concepts/product-analytics).
+
+The Horizon documentation does not describe product analytics for the Horizon viewer.
+
+## FAQ
+
+### Can we still deploy ARender 2026 in our own Tomcat?
+
+No. ARender 2026 ships no WAR or EAR. The Classic viewer runs as a Spring Boot application with an embedded Tomcat, as a JAR, a Docker image or through Helm.
+
+### Which Java version do we need for ARender 2026?
+
+JDK 25. It is the runtime ARender 2026 is qualified and tested on.
+
+### Do we still need Apache?
+
+Not for Classic: keep it if you use it for TLS, routing or authentication. For Horizon, a reverse proxy (Apache, Nginx, Ingress or an API gateway) is required.
+
+### Can we run 2023 and 2026 side by side?
+
+Not as a documented, validated pattern. The documented path is an in-place replacement or a blue-green switch. See [Side-by-side vs in-place migration](#side-by-side-vs-in-place-migration).
+
+### Does our custom JavaScript still work?
+
+On Classic 2026, yes: the API is practically unchanged. On Horizon, it must be rewritten with the call table.
+
+### Can we keep our .properties files?
+
+On Classic, yes, minus the removed CSV annotation export key; Rendition keys must be renamed. Horizon has no viewer properties file.
+
+### Does our Active Directory or SSO setup change?
+
+See [Authentication and directory integration (Active Directory, LDAP, SSO)](/docs/arender/concepts/authentication-directory).
+
+## Related pages
+
+- [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026)
+- [Authentication and directory integration (Active Directory, LDAP, SSO)](/docs/arender/concepts/authentication-directory)
+- [ARender Horizon](/docs/arender-horizon/overview/horizon)
+- [Horizon feature coverage](/docs/arender-horizon/overview/horizon-feature-coverage)
+- [Is Horizon ready for my project?](/docs/arender-horizon/overview/horizon-readiness)

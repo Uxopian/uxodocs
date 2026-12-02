@@ -1,5 +1,19 @@
 ---
 title: IBM FileNet integration
+description: "Integrate ARender Classic with IBM FileNet P8 Content Engine through the FileNet connector: authentication modes (service account, OAuth2, JAAS), annotations, URL parameters and watermarks."
+keywords:
+  - "FileNet"
+  - "IBM FileNet"
+  - "P8"
+  - "Content Engine"
+  - "connector"
+  - "authentication"
+  - "JAAS"
+  - "OAuth2"
+  - "SSO"
+  - "LDAP"
+  - "watermark"
+  - "Classic"
 slug: /guides/integration/filenet
 sidebar_position: 3
 last_update:
@@ -77,6 +91,8 @@ For Kubernetes, use an init container or a custom Docker image that includes the
 All connector properties are set on the `ui` service. The following environment variables correspond to properties in `arender-server.properties`.
 
 ### Authentication modes
+
+These modes cover how ARender authenticates to FileNet. How your users log in (Active Directory, LDAP, SSO) is covered in [Authentication and directory integration](../../concepts/authentication-directory.mdx).
 
 Select the authentication mode via `arender.server.filenet.authentication.method`.
 

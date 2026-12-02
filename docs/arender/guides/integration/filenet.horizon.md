@@ -1,5 +1,18 @@
 ---
 title: IBM FileNet integration
+description: "Integrate ARender Horizon with IBM FileNet P8 Content Engine through the filenet-provider microservice: authentication modes (service account, OAuth2 token forwarding, JAAS) and request parameters."
+keywords:
+  - "FileNet"
+  - "IBM FileNet"
+  - "P8"
+  - "Content Engine"
+  - "provider"
+  - "filenet-provider"
+  - "authentication"
+  - "OAuth2"
+  - "JAAS"
+  - "SSO"
+  - "Horizon"
 slug: /guides/integration/filenet
 sidebar_position: 3
 last_update:
@@ -107,6 +120,8 @@ arender.server.filenet.security.oauth2.prefix=
 ```
 
 ### Authentication modes
+
+These modes cover how ARender authenticates to FileNet. How your users log in (Active Directory, LDAP, SSO) is covered in [Authentication and directory integration](../../concepts/authentication-directory.mdx).
 
 The provider supports three authentication methods, selected via `arender.server.filenet.authentication.method`.
 
