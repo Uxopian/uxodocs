@@ -6,14 +6,12 @@ description: "ARender Horizon overview: the React Web Component viewer (arender-
 keywords:
   - "Horizon"
   - "Classic"
-  - "comparison"
   - "Classic vs Horizon"
   - "React"
   - "Web Component"
   - "arender-ui"
   - "npm"
   - "reverse proxy"
-  - "migration"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot

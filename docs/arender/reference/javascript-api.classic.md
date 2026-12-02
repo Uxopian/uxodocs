@@ -8,10 +8,7 @@ keywords:
   - "Classic"
   - "iframe"
   - "events"
-  - "migration"
-  - "Horizon"
-  - "window.ARender"
-  - "comparison"
+  - "callbacks"
 last_update:
   date: '2026-09-16T08:31:47.978Z'
   author: CI/CD Bot

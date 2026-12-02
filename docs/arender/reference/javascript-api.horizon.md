@@ -10,10 +10,7 @@ keywords:
   - "Web Component"
   - "TypeScript"
   - "events"
-  - "migration"
-  - "Classic"
-  - "arender.jsapi"
-  - "comparison"
+  - "errors"
 last_update:
     date: "2026-09-17T13:18:50.000Z"
     author: CI/CD Bot

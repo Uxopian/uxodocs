@@ -24,7 +24,7 @@ For metrics-based diagnosis, see [Monitoring and observability](./monitoring.md)
 
 **Possible causes:**
 - Port already in use by another process.
-- Java version mismatch. ARender requires Java 17 or later.
+- Java version mismatch. ARender 2026 requires Java 17 or later; JDK 25 is the recommended and qualified runtime.
 - Missing or unreadable JAR file.
 - Insufficient memory for the requested heap size.
 

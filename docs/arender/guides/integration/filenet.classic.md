@@ -7,11 +7,9 @@ keywords:
   - "P8"
   - "Content Engine"
   - "connector"
-  - "authentication"
   - "JAAS"
   - "OAuth2"
-  - "SSO"
-  - "LDAP"
+  - "service account"
   - "watermark"
   - "Classic"
 slug: /guides/integration/filenet
@@ -139,6 +137,10 @@ ARENDERSRV_ARENDER_SERVER_SECURITY_OAUTH2_PREFIX=Bearer
 #### JAAS (default)
 
 Uses container-managed JAAS authentication. This is the default mode (`jaasObjectStoreProvider`).
+
+:::warning[JAAS mode in ARender 2026]
+In ARender 2023 this mode relied on the application server (for example WebSphere with LTPA) that hosted the FileNet WAR or EAR package. ARender 2026 Classic is delivered as a Spring Boot application only, and the container identity is not wired the same way. The 2026 setup of this mode is being validated by Uxopian R&D; contact Uxopian before upgrading a deployment that relies on it, or use the login/password or OAuth2 mode. See [Authentication and directory integration](../../concepts/authentication-directory.mdx).
+:::
 
 ### Core configuration reference
 

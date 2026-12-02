@@ -12,13 +12,9 @@ keywords:
   - "CORS"
   - "same origin"
   - "OAuth2"
-  - "OIDC"
   - "JWT"
   - "BFF"
   - "authentication"
-  - "SSO"
-  - "Active Directory"
-  - "configuration"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot

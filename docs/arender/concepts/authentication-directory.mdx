@@ -3,38 +3,23 @@ title: Authentication and directory integration (Active Directory, LDAP, SSO)
 sidebar_label: Authentication and Active Directory
 slug: /concepts/authentication-directory
 sidebar_position: 7.5
-description: How ARender Classic and ARender Horizon identify users in 2023 and 2026, and how to integrate Active Directory (AD), LDAP, Kerberos/SPNEGO, SAML or OpenID Connect (OIDC) single sign-on (SSO) through the host application, a reverse proxy such as Apache, or an identity provider such as AD FS or Microsoft Entra ID (Azure AD).
+description: "How ARender Classic and ARender Horizon identify users in 2023 and 2026, and how to integrate Active Directory (AD), LDAP, Kerberos/SPNEGO, SAML or single sign-on (SSO) through the host application, a reverse proxy such as Apache, or an OpenID Connect identity provider."
 keywords:
-  - Active Directory
-  - AD
-  - LDAP
-  - SSO
-  - single sign-on
-  - Kerberos
-  - SPNEGO
-  - Windows authentication
-  - Entra ID
-  - Azure AD
-  - AD FS
-  - ADFS
-  - SAML
-  - OIDC
-  - OpenID Connect
-  - OAuth2
-  - JWT
-  - Keycloak
-  - login
-  - user identity
-  - identity provider
-  - IdP
-  - authentication
-  - Tomcat realm
-  - Apache
-  - reverse proxy
-  - Classic
-  - Horizon
-  - 2023
-  - 2026
+  - "Active Directory"
+  - "AD"
+  - "LDAP"
+  - "SSO"
+  - "single sign-on"
+  - "Kerberos"
+  - "SPNEGO"
+  - "SAML"
+  - "OIDC"
+  - "OpenID Connect"
+  - "Entra ID"
+  - "Azure AD"
+  - "AD FS"
+  - "LTPA"
+  - "authentication"
 ---
 
 # Authentication and directory integration (Active Directory, LDAP, SSO)
@@ -46,18 +31,19 @@ In one sentence: **ARender does not log users in against Active Directory or LDA
 :::info[Short answer for 2023 to 2026 upgrades]
 - If users are authenticated by **your business application** or by **your reverse proxy (Apache, Nginx, API gateway)**: nothing changes for Active Directory.
 - If users are authenticated **inside Tomcat** (a realm, a SPNEGO valve, `web.xml` security constraints): this configuration must be moved, because ARender 2026 Classic no longer ships a WAR for an external Tomcat.
-- ARender Classic can also log users in through **OpenID Connect (OIDC)**, against an IdP that federates your Active Directory. In 2023 this mode existed only in the Spring Boot package, not in the WAR; in 2026 the Spring Boot package is the only one.
+- If users are authenticated **by WebSphere through LTPA** (ARender deployed as a WAR or EAR next to IBM Content Navigator or FileNet, connector in JAAS mode): the application-server packaging is gone in 2026. The 2026 equivalent of this setup is not documented yet; confirm the target design with Uxopian before planning the upgrade.
+- ARender Classic can also log users in through **OpenID Connect (OIDC)**. In 2023 this mode existed only in the Spring Boot package, not in the WAR; in 2026 the Spring Boot package is the only one.
 :::
 
 ## What ARender does and does not do
 
 | ARender provides | ARender does not provide |
 |---|---|
-| A viewer session for the user identity supplied by a trusted, already-authenticated upstream layer (Classic, default mode) | An LDAP bind or an Active Directory login form |
+| A viewer session for the user identity supplied by the layer in front of it (Classic, default mode) | An LDAP bind or an Active Directory login form |
 | OAuth2 / OpenID Connect login and JWT bearer validation (Classic, Spring Boot package) | Kerberos / SPNEGO / NTLM (Windows integrated authentication) |
 | Optional JWT validation on the Rendition broker (backend used by Horizon) | SAML 2.0 login |
 | | Reading the user identity from an HTTP header (such as `X-Forwarded-User` or `REMOTE_USER`) out of the box |
-| | Looking up directory groups to grant permissions in the viewer |
+| | Looking up directory groups or checking per-user document permissions in the viewer |
 
 Active Directory, LDAP, Kerberos and SAML are therefore integrated **upstream** of ARender: in the host application, in the reverse proxy, or in an IdP that ARender talks to through OIDC. This holds for 2023 and 2026.
 
@@ -65,80 +51,83 @@ Active Directory, LDAP, Kerberos and SAML are therefore integrated **upstream** 
 
 ### Default mode: authentication delegated to the integrating application
 
-By default (`arender.server.oauth2.enabled=false`), the Classic viewer runs in **pre-authenticated mode**. It does not check credentials itself: **it trusts the user identity supplied by the upstream layer** (ECM client, portal, business application or reverse proxy) when that layer opens the viewer. The upstream layer is the one connected to Active Directory. The way the identity is passed is described in [Security › Pre-authenticated mode](/docs/arender/concepts/security-model#pre-authenticated-mode-default).
+By default (`arender.server.oauth2.enabled=false`), the Classic viewer runs in **pre-authenticated mode**. It does not authenticate users itself: **it trusts the user identity it receives** from the layer in front of it (ECM client, portal, business application or reverse proxy), which is the layer connected to Active Directory. When no identity is supplied, the request is still served, under a default anonymous user name (`Unknown`). The way the identity is passed is described in [Security › Pre-authenticated mode](/docs/arender/concepts/security-model#pre-authenticated-mode-default).
 
 :::warning[Hardening requirement]
-Because Classic trusts the identity supplied by the upstream layer, that layer must authenticate users **and must not let clients set the identity themselves**. In practice:
+In pre-authenticated mode the Classic viewer performs **no authentication of its own**: it accepts every request that reaches it and takes the user identity as supplied. All protection therefore comes from the layer in front of the viewer:
 
-- make the viewer reachable only through the authenticating application or reverse proxy, never directly from user workstations or the internet;
-- let that layer build the viewer URL, including the user identity, on the server side.
+- **every request to the viewer must pass through a layer that has authenticated the user**: the reverse proxy, the API gateway or the application session. Restrict the network so that the viewer port is reachable only from that layer (firewall rules, private network, bind address), and route browsers to the viewer only through it;
+- that layer **must set the user identity itself and overwrite or remove any identity sent by the client**;
+- **per-user access to documents** must be enforced by the calling application or by the repository connector (for example a connector mode that uses the user's own repository credentials). A connector configured with a service account applies that account's rights to every viewer request.
 
-If you cannot guarantee this, use the OIDC mode below. See [Security](/docs/arender/concepts/security-model) for the full filter chain.
+If you cannot guarantee these three points, use the OIDC mode below. See [Security](/docs/arender/concepts/security-model).
 :::
 
-### OIDC mode: native login against an identity provider
+### OIDC mode: built-in login against an identity provider
 
 With `arender.server.oauth2.enabled=true`, the viewer redirects browsers to an OpenID Connect provider and validates JWT bearer tokens. Configuration uses the standard Spring Security `spring.security.oauth2.client.*` and `spring.security.oauth2.resourceserver.jwt.issuer-uri` properties, described in [Security › Configuring OAuth2](/docs/arender/concepts/security-model#configuring-oauth2) and [Spring Boot standalone › OAuth2 authentication](/docs/arender/installation/spring-boot#oauth2-authentication).
 
-This is the native path to Active Directory single sign-on: point ARender at an IdP that federates your directory, such as **AD FS**, **Microsoft Entra ID (formerly Azure AD)** or **Keycloak** with an LDAP / Active Directory user federation.
-
-:::note
-The OIDC configuration is generic (issuer URI, client ID, scopes). The examples in this documentation use Keycloak; AD FS and Entra ID are not listed as qualified providers. Validate the login, logout and token refresh flows in a test environment before production.
-:::
+This is ARender's built-in SSO mode. It works with an OpenID Connect provider; the documentation examples use **Keycloak**, which can federate an LDAP directory or Active Directory. Other OIDC providers that federate Active Directory, such as AD FS or Microsoft Entra ID, use the same generic configuration but **have not been qualified by Uxopian**: test login, logout and token expiry with your tenant before production.
 
 ### Classic 2023 vs Classic 2026
 
 | | Classic 2023 | Classic 2026 |
 |---|---|---|
-| Packaging | WAR in an external Tomcat, or Spring Boot JAR | Spring Boot JAR only (embedded Tomcat), Docker image, Helm chart |
+| Packaging | WAR or EAR in an application server (Tomcat, WebSphere...), or Spring Boot JAR | Spring Boot JAR only (embedded Tomcat), Docker image, Helm chart |
 | Pre-authenticated mode | Yes (default) | Yes (default), same behavior |
 | OIDC mode | **Spring Boot JAR only**, not available with the WAR | Yes |
 | Active Directory configured **in Tomcat** (realm, SPNEGO valve, `web.xml`, `server.xml`, `context.xml`) | Possible, as a feature of the external Tomcat | No external Tomcat to configure: move it to the reverse proxy or the host application, or switch to OIDC |
 | Active Directory configured **in Apache / the reverse proxy** (Kerberos or SAML module) | Possible | Unchanged: keep it in front of the viewer |
+| WebSphere LTPA with the FileNet connector in JAAS mode | Possible (FileNet WAR / EAR packages) | To be confirmed with Uxopian (see the warning below) |
 
-See [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026) and [What changes from 2023 to 2026: Classic vs Horizon](/docs/arender/guides/upgrade/2023-to-2026-classic-vs-horizon).
+:::warning[FileNet JAAS mode and WebSphere LTPA in 2026]
+In 2023, the FileNet WAR and EAR packages ran in an application server: the server authenticated the user (for example WebSphere with LTPA) and the FileNet connector, in JAAS mode, used that container identity. ARender 2026 Classic is delivered as a Spring Boot application only, and this chain is not set up the same way in the 2026 package. Its 2026 equivalent is being validated by Uxopian R&D: contact Uxopian before upgrading a FileNet or IBM Content Navigator integration that relies on it.
+:::
+
+See [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026) and [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx).
 
 ## ARender Horizon: the host application authenticates
 
 The Horizon viewer is a Web Component bundled into **your** web application. It has **no login of its own**: your application authenticates the user, with Active Directory or any other source.
 
-On the backend side, you can protect the Rendition broker with JWT validation (`arender.security.enabled=true`, `false` by default, and `spring.security.oauth2.resourceserver.jwt.issuer-uri` pointing to your IdP). Because the browser cannot hold tokens safely, this requires a **Backend For Frontend (BFF)** that runs the OIDC flow and injects the bearer token. ARender does not ship a BFF yet: see [Advanced configuration › Authentication and BFF](/docs/arender-horizon/installation/configuration#authentication-and-bff).
+:::warning[Protect the broker routes]
+Logging in to your application does not protect the Rendition broker by itself. With the default configuration (`arender.security.enabled=false`), the broker routes exposed by the reverse proxy (`/documents/*`, `/registry/documents`) are served without authentication. Either make the reverse proxy require your application's authenticated session on those routes, or enable JWT validation on the broker with a BFF.
+:::
 
-A reverse proxy is required in every Horizon deployment, so it is also a natural place for perimeter authentication.
+To enable JWT validation on the broker, set `arender.security.enabled=true` and point `spring.security.oauth2.resourceserver.jwt.issuer-uri` to your IdP. Because the browser cannot hold tokens safely, this requires a **Backend For Frontend (BFF)** that runs the OIDC flow and injects the bearer token. ARender does not ship a BFF yet: see [Advanced configuration › Authentication and BFF](/docs/arender-horizon/installation/configuration#authentication-and-bff).
 
 :::note
-The Horizon viewer facts on this page come from the Horizon documentation. The backend facts (broker, providers, Helm charts) are checked against the 2026.4.0 code.
+The Horizon viewer facts on this page come from the Horizon documentation. The backend facts (broker, providers, Helm charts) are checked against the ARender 2026.4.0 code.
 :::
 
 ## Integration patterns for Active Directory, LDAP and SSO
 
 | Pattern | Where Active Directory is used | Classic | Horizon | When to choose it |
 |---|---|---|---|---|
-| **1. Host application** | The ECM client, portal or business application logs the user in (Kerberos, LDAP, SAML, OIDC) and opens ARender | Pre-authenticated mode | Native model | ARender is embedded in an application that already has SSO |
-| **2. Reverse proxy** | Apache, Nginx or an API gateway authenticates (Kerberos/SPNEGO module, SAML or OIDC plugin, OAuth2 proxy) before forwarding | Pre-authenticated mode, viewer reachable only through the proxy | Proxy in front of the host application and the broker | Perimeter SSO already exists; keep it through the upgrade |
-| **3. Identity provider over OIDC** | AD FS, Entra ID or Keycloak federating Active Directory issues the tokens | OIDC mode (`arender.server.oauth2.enabled=true`) | JWT on the broker plus your BFF | Direct viewer access, or a token-based architecture |
-| **4. Repository SSO (IBM)** | FileNet / Content Navigator credentials shared through LTPA | See [IBM Content Navigator](/docs/arender/guides/integration/ibm-content-navigator) | Not applicable (Content Navigator is not supported by Horizon) | ARender opened from IBM Content Navigator |
-
-With pattern 2, remember that Classic does not read the identity from a proxy header: the proxy (or the application behind it) must still supply the user to the viewer the way pattern 1 does.
+| **1. Host application** | The ECM client, portal or business application logs the user in (Kerberos, LDAP, SAML, OIDC) and opens ARender | Pre-authenticated mode; viewer protected by the same proxy or session as the application (see the hardening requirement) | Native model; protect the broker routes | ARender is embedded in an application that already has SSO |
+| **2. Reverse proxy** | Apache, Nginx or an API gateway authenticates (Kerberos/SPNEGO module, SAML or OIDC plugin, OAuth2 proxy) before forwarding | Pre-authenticated mode. The proxy authenticates; the identity still reaches ARender in the viewer URL, set by the proxy or by the application behind it (ARender does not read `REMOTE_USER` or `X-Forwarded-User`) | Proxy in front of the host application and the broker | Perimeter SSO already exists; keep it through the upgrade |
+| **3. Identity provider over OIDC** | An OIDC provider federating Active Directory issues the tokens (Keycloak in the documentation examples) | OIDC mode (`arender.server.oauth2.enabled=true`) | JWT on the broker plus your BFF | Direct viewer access, or a token-based architecture |
+| **4. Repository SSO (IBM)** | FileNet / Content Navigator credentials shared through LTPA | See [IBM Content Navigator](/docs/arender/guides/integration/ibm-content-navigator). The LTPA procedure on that page describes an application-server deployment (2023); its 2026 equivalent is being confirmed | Not applicable (Content Navigator is not supported by Horizon) | ARender opened from IBM Content Navigator |
 
 ### Decision table: where is your user authenticated today?
 
 | Where is the user authenticated today? | ARender Classic 2026 | ARender Horizon 2026 |
 |---|---|---|
-| In the calling application | No change | No change: the host application keeps authenticating |
-| In Apache / the reverse proxy | No change | Keep it; add the broker routes to the proxy |
+| In the calling application | No change | No change: the host application keeps authenticating; protect the broker routes |
+| In Apache / the reverse proxy | No change | Keep it; add and protect the broker routes in the proxy |
 | In Tomcat (realm, SPNEGO valve) | Redesign: move it to the proxy or the host application, or use OIDC | Same: Horizon has no application server to configure |
+| In WebSphere (LTPA, FileNet JAAS mode) | To be confirmed with Uxopian: no application server in 2026 | Not applicable (Content Navigator is Classic only; the FileNet provider has its own authentication modes) |
 | Nowhere yet, new project | Pattern 1 if embedded, pattern 3 for direct access | Pattern 1, plus pattern 3 if the broker must check tokens |
 
 ## FAQ
 
 ### Does ARender support Active Directory?
 
-Yes, through the layer in front of it. ARender has no LDAP or Active Directory connector of its own; your application, your reverse proxy or your IdP (AD FS, Entra ID, Keycloak) authenticates against Active Directory and ARender receives the resulting identity.
+Yes, through the layer in front of it. ARender has no LDAP or Active Directory connector of its own; your application, your reverse proxy or your OIDC identity provider authenticates against Active Directory and ARender receives the resulting identity.
 
 ### Does our Active Directory integration remain the same in 2026?
 
-The ARender side does not change: Classic 2026 still trusts the identity supplied by the integrating application by default, as in 2023. Check where your authentication is configured: in the application or in Apache, nothing changes; in Tomcat, it must be moved because the WAR packaging is gone.
+The ARender side does not change: Classic 2026 still trusts the identity supplied by the integrating application by default, as in 2023. Check where your authentication is configured: in the application or in Apache, nothing changes; in Tomcat, it must be moved because the WAR packaging is gone; in WebSphere with LTPA, confirm the 2026 design with Uxopian.
 
 ### Can ARender authenticate users directly against LDAP?
 
@@ -146,11 +135,11 @@ No. There is no LDAP bind in ARender 2023 or 2026. Use one of the [integration p
 
 ### Does ARender support Kerberos, SPNEGO or Windows integrated authentication?
 
-Not natively. Run Kerberos/SPNEGO in the host application or in the reverse proxy, or use an IdP such as AD FS or Entra ID that provides Windows integrated sign-in and talks OIDC to ARender.
+Not natively. Run Kerberos/SPNEGO in the host application or in the reverse proxy, or put an OIDC identity provider that offers integrated Windows sign-in in front of ARender (see the next answer on qualified providers).
 
 ### Does ARender support Microsoft Entra ID (Azure AD) or AD FS?
 
-Through OpenID Connect: Classic in OIDC mode, or the Horizon broker with a BFF. The configuration is the standard OIDC issuer configuration; these providers are not listed as qualified, so test with your tenant before production.
+Not as qualified providers. Classic's OIDC mode and the Horizon broker use generic OpenID Connect settings, so these providers are expected to be configurable, but only Keycloak appears in the documentation. Test login, logout and token expiry with your tenant and confirm with Uxopian before committing.
 
 ### Does ARender support SAML?
 
@@ -162,13 +151,13 @@ ARender 2026 Classic runs on an embedded Tomcat inside the Spring Boot package, 
 
 ### Can ARender read Active Directory groups to grant permissions?
 
-No. ARender does not query the directory. Access to a document is decided by the integrating application and the document repository.
+No. ARender does not query the directory and does not check per-user document permissions itself. Access is decided by the calling application and, depending on the connector's authentication mode, by the repository.
 
 ### How do users log in to ARender Horizon?
 
-They log in to your application, which embeds the Horizon viewer. Horizon has no login screen.
+They log in to your application, which embeds the Horizon viewer. Horizon has no login screen. Protect the broker routes as described above.
 
-### Does single sign-on work across domains?
+### Does ARender work when embedded from another domain?
 
 The Classic session cookie is `Secure` with `SameSite=none` when Hazelcast sessions are enabled (the default), so serve ARender over HTTPS end to end. For IBM Content Navigator, cross-domain SSO is not supported: see [IBM Content Navigator](/docs/arender/guides/integration/ibm-content-navigator).
 
@@ -176,7 +165,7 @@ The Classic session cookie is `Secure` with `SameSite=none` when Hazelcast sessi
 
 - [Security](/docs/arender/concepts/security-model): authentication modes, OAuth2 properties, sessions and the filter chain (Classic)
 - [Advanced configuration](/docs/arender-horizon/installation/configuration): reverse proxy, OAuth2 and BFF (Horizon)
-- [What changes from 2023 to 2026: Classic vs Horizon](/docs/arender/guides/upgrade/2023-to-2026-classic-vs-horizon)
+- [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx)
 - [Upgrading from 2023 to 2026](/docs/arender/guides/upgrade/2023-to-2026)
 - [Opening documents](/docs/arender/guides/features/opening-documents): URL parameters (Classic)
 - [Spring Boot standalone](/docs/arender/installation/spring-boot)

@@ -59,7 +59,7 @@ This rule applies at every level of the configuration hierarchy.
 Place override files next to the ARender JAR:
 
 ```
-arondor-arender-hmi-springboot-{{version}}.jar
+arondor-arender-hmi-spring-boot-{{version}}.jar
 application.properties          # or .yml
 ```
 
@@ -146,7 +146,7 @@ These files are loaded via Spring's `@PropertySource` and XML import mechanisms.
 
 ## Integrator profile
 
-ARender ships a dedicated Spring profile for integrators, which provides additional configuration entry points. This profile is not included in 2026.0.0 — it is planned for 2026.1.0.
+ARender ships a dedicated Spring profile for integrators, which provides additional configuration entry points. This profile is enabled by default in the Spring Boot package (`spring.profiles.include=integrator`).
 
 ## Related pages
 

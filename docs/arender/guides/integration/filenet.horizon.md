@@ -8,10 +8,9 @@ keywords:
   - "Content Engine"
   - "provider"
   - "filenet-provider"
-  - "authentication"
-  - "OAuth2"
   - "JAAS"
-  - "SSO"
+  - "OAuth2"
+  - "service account"
   - "Horizon"
 slug: /guides/integration/filenet
 sidebar_position: 3
