@@ -8,16 +8,17 @@ last_update:
 content_hash: ee1e4944ef69aa010456bea3082d9aa803eeccb952cf8c6cd8fd5b7ec28b49b6
 ---
 
-Uxopian AI images are available from two Docker registries: the Arondor Artifactory registry for releases, and a preview channel on Cloudsmith.
+Uxopian AI images and packages are distributed through the Arondor Artifactory. FlowerDocs and ARender have their own official channel, the Uxopian download portal. A preview channel for Uxopian AI images also exists on `docker.uxopian.com/preview`.
 
 ## Which registry to use
 
-| Registry | Purpose | Access | Used by default by |
+| Channel | What it serves | Access | Web portal |
 |---|---|---|---|
-| `artifactory.arondor.cloud:5001` | Release images: `uxopian-ai`, `uxopian-gateway`, and the ARender images | Credentials required (`docker login`) | **All example Docker Compose files** (`${REGISTRY:-artifactory.arondor.cloud:5001}`) |
-| `docker.uxopian.com/preview` | Preview channel: `uxopian-ai`, `uxopian-gateway` | See [Cloudsmith preview registry](#cloudsmith-preview-registry) | No example: the Docker Compose and ARender examples carry it only as commented-out image lines |
+| **Artifactory**: `artifactory.arondor.cloud:5001` (images), `arondor-release` repository (ZIPs) | **Uxopian AI**: `uxopian-ai` and `uxopian-gateway` images, and the bare-archive package ZIPs. Also the ARender images used by the ARender example. Default registry of **all example Docker Compose files** (`${REGISTRY:-artifactory.arondor.cloud:5001}`) | Artifactory credentials (`docker login`), see [Artifactory private registry](#artifactory-private-registry) | 2026.1.0: [`uxopian-ai` image](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-ai/2026.1.0), [`uxopian-gateway` image](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-gateway/2026.1.0), [`ai-standalone` ZIP](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0), [gateway `standalone` ZIP](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/gateway/standalone/2026.1.0) |
+| **Uxopian download portal**: `docker.uxopian.com/release` (images) | **FlowerDocs and ARender**: official channel for their packages and Docker images. Uxopian AI is not distributed there | Access token, requested by opening a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59); then `docker login docker.uxopian.com -u release -p <your-token>` | [downloads.uxopian.com](https://downloads.uxopian.com) |
+| **Preview channel**: `docker.uxopian.com/preview` | Uxopian AI preview images: `uxopian-ai`, `uxopian-gateway` | See [Cloudsmith preview registry](#cloudsmith-preview-registry) | None. No example uses it: the Docker Compose and ARender examples carry it only as commented-out image lines |
 
-If you follow the [Quickstart](./quickstart.mdx) without changing the compose file, you need Artifactory credentials. The ARender images used by the ARender example are only on Artifactory.
+If you follow the [Quickstart](./quickstart.mdx) without changing the compose file, you need Artifactory credentials. The [FlowerDocs quickstart](./quickstart_flowerdocs.mdx) also needs a download portal token, for the FlowerDocs images.
 
 The bare-archive package ZIPs (see [Downloads](./downloads.mdx#bare-archive-packages)) are not container images: they are downloaded over HTTPS from the Artifactory `arondor-release` repository, with the same credentials.
 
