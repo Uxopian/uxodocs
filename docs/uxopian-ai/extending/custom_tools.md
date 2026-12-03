@@ -10,7 +10,7 @@ content_hash: 7087fd61b611bac9aba79d7d9de4ff0b2c6fcaaceae282ef4b8c08513cac7c56
 
 A custom tool is a Java method that the LLM can call during a conversation. Tools give the LLM the ability to perform actions: query a database, call an external API, read a file. This guide explains how to write a tool, package it, and deploy it.
 
-:::tip No Java needed for small tools
+:::tip[No Java needed for small tools]
 If the tool is a short computation or a data transformation, you can write it in JavaScript from the admin console instead, with no build and no restart. See [Code modules](../how_to/code_modules.md).
 :::
 

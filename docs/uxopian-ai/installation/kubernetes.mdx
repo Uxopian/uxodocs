@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 
 Two Helm charts cover the full deployment: `ai-standalone` for the AI backend and `gateway-service` for the routing and authentication layer.
 
-:::tip Download the charts
+:::tip[Download the charts]
 <a href="/docs/helm/component-ai.zip" download>component-ai.zip</a> — AI backend chart<br/>
 <a href="/docs/helm/gateway-service.zip" download>gateway-service.zip</a> — Gateway chart
 :::
@@ -179,7 +179,7 @@ Since 2026.1.0, ARender can read these documents from the same claim instead of 
 
 If ARender refuses a document, uxopian-ai uploads it as before.
 
-:::danger Keep the rendition broker inside the cluster
+:::danger[Keep the rendition broker inside the cluster]
 The broker's REST API needs no authentication, and `authorized.paths` knows nothing about tenants: whoever reaches the broker can download the mounted files. Never expose it outside the cluster, and leave `DefaultURLParser` out of the viewer's `arender.server.url.parsers.beanNames`.
 :::
 

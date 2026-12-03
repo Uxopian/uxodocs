@@ -330,7 +330,7 @@ app:
 - The gateway checks the attributes at startup and refuses to start when a rule is broken: at most 16 attributes, keys of at most 64 characters, values of at most 512 characters.
 - Two places still use uxopian-ai's own settings in 2026.1.0: the `/rendition/` relay of the review screen always goes to `rendition.base-url`, and the nodes of a [plan run](../understanding/agentic_plans.md) carry no route attribute. On a route that serves the review screen, do not set an `ARENDER_ENDPOINT` different from `RENDITION_BASE_URL`: the document would be sent to one ARender and displayed through the other.
 
-:::warning First match wins
+:::warning[First match wins]
 Routes are tried in order. A client route on `/gui/gateway/uxopian-ai/**` also catches the `ws/` and `filenet/` paths of that host, so it hides the built-in WebSocket and FileNet routes. If the client needs them, declare its own `ws/` and `filenet/` routes **before** its main route.
 :::
 

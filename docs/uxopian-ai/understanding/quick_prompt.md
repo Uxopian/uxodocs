@@ -54,7 +54,7 @@ The host application tells Quick Prompt how to derive the current context from t
 
 When a prompt is run, this payload is serialized and sent to the configured LLM as **supplementary context**, in addition to the prompt template itself.
 
-:::caution Data sent to the LLM
+:::caution[Data sent to the LLM]
 The captured document/task/folder properties become part of the request sent to the configured LLM provider. Only expose prompts — and push context fields — that are appropriate to share with your provider.
 :::
 
