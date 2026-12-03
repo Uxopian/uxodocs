@@ -24,6 +24,18 @@ Uxopian AI is a framework for embedding AI assistants inside legacy enterprise a
 | Prompt or assistant developer | [Prompts and templating](../understanding/prompts_and_templating.md) |
 | Gateway / route configuration | [Configure gateway routes](../how_to/configure_gateway_routes.md) |
 
+## Choose your installation mode
+
+For a **test or evaluation environment, use Docker Compose**: it is the path the quickstarts follow, and it starts OpenSearch, uxopian-ai and uxopian-gateway with one command. Use the bare archive only on hosts that have no container runtime.
+
+| Mode | Use it when | What you need to download | Start here |
+|---|---|---|---|
+| **Docker Compose** (recommended default) | Test, evaluation or single-host deployment, with Docker available | An example package from [Downloads](./downloads.mdx), and the container images from a registry | [Quickstart with Docker Compose](./quickstart.mdx), then [Docker Compose](../installation/docker.md) for a real authentication provider |
+| **Kubernetes (Helm)** | Production cluster, several replicas | The Helm charts, and the container images from a registry | [Kubernetes (Helm)](../installation/kubernetes.mdx) |
+| **Bare archive** (Java ZIP) | Only when the host has no container runtime | The uxopian-ai and uxopian-gateway package ZIPs listed in [Downloads](./downloads.mdx#bare-archive-packages) | [Bare archive](../installation/java.md) |
+
+The example compose files pull their images from the Arondor Artifactory registry by default, and the bare-archive ZIPs are hosted on the same Artifactory: both require credentials. See [Registry access](./registry_access.md) for which registry serves what, and check [Requirements](../installation/requirements.md) before you start.
+
 ## System components
 
 ```mermaid

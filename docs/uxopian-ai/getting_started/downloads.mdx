@@ -8,7 +8,7 @@ last_update:
 content_hash: 21a5a7c0b402e9d571c4a1b7399745615964792708bff56cac5d335a57bd417c
 ---
 
-Downloadable example packages for Uxopian AI. Each package is a ZIP archive containing Docker Compose files and configuration templates.
+Downloadable packages for Uxopian AI. The example packages below are ZIP archives containing Docker Compose files and configuration templates; the container images they reference come from a registry (see [Registry access](./registry_access.md)). Not sure which mode to use? See [Choose your installation mode](./overview.md#choose-your-installation-mode).
 
 ## Available packages
 
@@ -71,6 +71,17 @@ Source package contents:
 
 See [Getting started with FileNet](./quickstart_filenet.mdx) for the integration path, or [Integrate with FileNet](../how_to/integrate_with_filenet.mdx) for deployment instructions.
 
+### Bare archive packages
+
+For hosts without a container runtime only (see [Bare archive](../installation/java.md)). Both ZIPs are hosted on the Arondor Artifactory `arondor-release` repository and require Artifactory credentials.
+
+| Service | Package | URL pattern |
+|---|---|---|
+| uxopian-ai | <a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0/ai-standalone-2026.1.0-complete-package.zip" download="ai-standalone-2026.1.0-complete-package.zip">ai-standalone-2026.1.0-complete-package.zip</a> | `https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/ai/ai-standalone/<version>/ai-standalone-<version>-complete-package.zip` |
+| uxopian-gateway | <a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/gateway/standalone/2026.1.0/standalone-2026.1.0-complete-package.zip" download="standalone-2026.1.0-complete-package.zip">standalone-2026.1.0-complete-package.zip</a> | `https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/gateway/standalone/<version>/standalone-<version>-complete-package.zip` |
+
+See [Bare archive](../installation/java.md) for the package contents and start commands.
+
 ## Related pages
 
 - [Quickstart with Docker Compose](./quickstart.mdx)
@@ -78,3 +89,4 @@ See [Getting started with FileNet](./quickstart_filenet.mdx) for the integration
 - [Quickstart with FlowerDocs](./quickstart_flowerdocs.mdx)
 - [Getting started with FileNet](./quickstart_filenet.mdx)
 - [Registry access](./registry_access.md)
+- [Bare archive](../installation/java.md)

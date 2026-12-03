@@ -8,11 +8,22 @@ last_update:
 content_hash: ee1e4944ef69aa010456bea3082d9aa803eeccb952cf8c6cd8fd5b7ec28b49b6
 ---
 
-Uxopian AI images are available from two Docker registries: a public preview registry on Cloudsmith and a private enterprise registry on Artifactory. Use the one that matches your access level.
+Uxopian AI images are available from two Docker registries: the Arondor Artifactory registry for releases, and a preview channel on Cloudsmith.
 
-## Cloudsmith public registry
+## Which registry to use
 
-The Cloudsmith registry at `docker.uxopian.com` provides public access to preview releases. No credentials are required for pulling images.
+| Registry | Purpose | Access | Used by default by |
+|---|---|---|---|
+| `artifactory.arondor.cloud:5001` | Release images: `uxopian-ai`, `uxopian-gateway`, and the ARender images | Credentials required (`docker login`) | **All example Docker Compose files** (`${REGISTRY:-artifactory.arondor.cloud:5001}`) |
+| `docker.uxopian.com/preview` | Preview channel: `uxopian-ai`, `uxopian-gateway` | See [Cloudsmith preview registry](#cloudsmith-preview-registry) | No example: the Docker Compose and ARender examples carry it only as commented-out image lines |
+
+If you follow the [Quickstart](./quickstart.mdx) without changing the compose file, you need Artifactory credentials. The ARender images used by the ARender example are only on Artifactory.
+
+The bare-archive package ZIPs (see [Downloads](./downloads.mdx#bare-archive-packages)) are not container images: they are downloaded over HTTPS from the Artifactory `arondor-release` repository, with the same credentials.
+
+## Cloudsmith preview registry
+
+The Cloudsmith registry at `docker.uxopian.com` hosts preview releases under the `/preview/` repository path.
 
 ### Images
 
@@ -21,20 +32,20 @@ The Cloudsmith registry at `docker.uxopian.com` provides public access to previe
 | uxopian-ai | `docker.uxopian.com/preview/uxopian-ai:VERSION` |
 | uxopian-gateway | `docker.uxopian.com/preview/uxopian-gateway:VERSION` |
 
-### Log in (optional — for push access only)
-
-Pulling preview images does not require authentication. If you need push access, log in with:
-
-```bash
-docker login docker.uxopian.com
-```
-
 ### Pull an image
 
 ```bash
 docker pull docker.uxopian.com/preview/uxopian-ai:2026.1.0
 docker pull docker.uxopian.com/preview/uxopian-gateway:2026.1.0
 ```
+
+If the pull is refused with `401 Unauthorized` or `pull access denied`, the channel requires authentication for your account. Log in with the credentials you were given, then pull again:
+
+```bash
+docker login docker.uxopian.com
+```
+
+If you have no credentials for this registry, use the [Artifactory registry](#artifactory-private-registry) instead.
 
 ### Use Cloudsmith images in Docker Compose
 

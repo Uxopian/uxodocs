@@ -65,7 +65,7 @@ Container images are distributed through two registries:
 | Registry | Access | Images |
 |---|---|---|
 | `artifactory.arondor.cloud:5001` | Credentials required | `uxopian-ai`, `uxopian-gateway`, ARender images |
-| `docker.uxopian.com` | Public (preview channel) | `uxopian-ai`, `uxopian-gateway` |
+| `docker.uxopian.com` | Preview channel; see [Registry access](../getting_started/registry_access.md#cloudsmith-preview-registry) for access conditions | `uxopian-ai`, `uxopian-gateway` |
 
 For Kubernetes deployments, create an image pull secret named `regcred` pointing to the registry you use. See [Kubernetes deployment](./kubernetes.mdx).
 
