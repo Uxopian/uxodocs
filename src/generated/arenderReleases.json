@@ -42,13 +42,21 @@
     "hasUpgradeNotes": true
   },
   {
+    "version": "v2023.25.0",
+    "title": "ARender v2023.25.0 - Release Notes",
+    "date": "2026-12-07",
+    "description": "A configurable default scope for the advanced search, including all the documents of a set, a fix for comments saved empty in Firefox, and security upgrades.",
+    "slug": "/release-note/arender/v2023.25.0/release-notes",
+    "hasUpgradeNotes": false,
+    "latest": true
+  },
+  {
     "version": "v2023.24.0",
     "title": "ARender v2023.24.0 - Release Notes",
     "date": "2026-11-02",
     "description": "Top-of-view option for page navigation in the JavaScript API, annotation display, signature check and search progress fixes, and security upgrades.",
     "slug": "/release-note/arender/v2023.24.0/release-notes",
-    "hasUpgradeNotes": true,
-    "latest": true
+    "hasUpgradeNotes": true
   },
   {
     "version": "v2023.23.0",
