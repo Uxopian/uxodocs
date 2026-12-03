@@ -92,17 +92,17 @@ Container-to-container URLs must use **Docker service names** as hostnames, not 
 
 ### 2.1 Configure FD_WS_URL
 
-Set `FD_WS_URL` to the FlowerDocs Core URL **as seen by uxopian-ai** — not by user browsers:
+Set `FD_WS_URL` to the FlowerDocs Core URL **as seen by uxopian-ai** — not by user browsers. The examples use the service name and network of the FlowerDocs [Docker installation](/docs/flowerdocs/install/docker) (`flower-docs-core`, `flowerdocs-net`); if your stack uses other names, use yours:
 
 ```yaml
-# Same Docker Compose stack — use the FlowerDocs Core service name
-FD_WS_URL=http://flowerdocs-core:8080/core/
+# Same Docker Compose stack — use the FlowerDocs Core service name and port (Core default: 8081, context path /core)
+FD_WS_URL=http://flower-docs-core:8081/core/
 
 # FlowerDocs in a separate Docker stack — join its network first, then use its service name
-FD_WS_URL=http://flowerdocs-core:8080/core/
+FD_WS_URL=http://flower-docs-core:8081/core/
 
 # Java service on the same host (no Docker isolation)
-FD_WS_URL=http://localhost:8080/core/
+FD_WS_URL=http://localhost:8081/core/
 ```
 
 :::tip[One uxopian-ai for several FlowerDocs]
@@ -130,7 +130,7 @@ networks:
   uxopian-ai-net:
   flowerdocs-net:
     external: true
-    name: <exact-network-name>   # From docker network ls
+    name: <exact-network-name>   # From docker network ls (flowerdocs-net in FlowerDocs' documented stack)
 ```
 
 ### 2.2 Verify internal connectivity
@@ -139,10 +139,10 @@ From inside the `uxopian-ai` container, confirm that FlowerDocs Core is reachabl
 
 ```bash
 docker exec -it <uxopian-ai-container> sh
-curl http://flowerdocs-core:8080/core/rest/actuator/health
+curl http://flower-docs-core:8081/core/actuator/health
 ```
 
-If `nslookup flowerdocs-core` returns `NXDOMAIN`, the containers are not on the same network. FlowerDocs tool calls will fail silently at query time if this URL is unreachable.
+If `nslookup flower-docs-core` returns `NXDOMAIN`, the containers are not on the same network. FlowerDocs tool calls will fail silently at query time if this URL is unreachable.
 
 ### Checkpoint 2 — Connectivity verified
 
@@ -230,7 +230,7 @@ This phase validates the full chain: gateway → uxopian-ai → LLM → response
 
 ### 4.1 Open the admin UI
 
-The admin UI is available at `http://<gateway-host>:<port>/admin`. It requires an `ADMIN` or `SYSTEM_ADMIN` role in your FlowerDocs token.
+The admin UI is available at `http://<gateway-host>:<port>/admin` (for a local Docker Compose stack: `http://localhost:8085/admin`). It requires an `ADMIN` or `SYSTEM_ADMIN` role in your FlowerDocs token.
 
 From the admin UI you can:
 - Verify that the LLM provider is loaded and active
@@ -335,11 +335,11 @@ Before importing, update two values:
 
 ### 5.3 Install the scope files into FlowerDocs
 
-Import the scope files with the [Command Line Manager (CLM)](/docs/flowerdocs/install/clm/clm), the same tool used for any other FlowerDocs [scope](/docs/flowerdocs/concepts/scope) content.
+Import the scope files with the [Command Line Manager (CLM)](/docs/flowerdocs/install/clm), the same tool used for any other FlowerDocs [scope](/docs/flowerdocs/concepts/scope) content.
 
 ### 5.4 Restart FlowerDocs
 
-After importing scope files, restart the FlowerDocs GUI.
+After importing scope files, restart the FlowerDocs GUI. With Docker Compose: `docker restart <flowerdocs-gui-container>`.
 
 ### Checkpoint 5 — Chat panel works in FlowerDocs
 

@@ -237,7 +237,7 @@ services:
 ```
 
 :::warning[localhost means the container, not the host machine]
-Inside a Docker container, `localhost` and `127.0.0.1` resolve to the container itself, not to the Docker host. A URL like `http://localhost:8080/core/` set in `FD_WS_URL` will always fail — even if FlowerDocs is running on port 8080 on the host.
+Inside a Docker container, `localhost` and `127.0.0.1` resolve to the container itself, not to the Docker host. A URL like `http://localhost:8081/core/` set in `FD_WS_URL` will always fail — even if FlowerDocs Core is running on port 8081 on the host.
 :::
 
 ### Environment variable mapping
@@ -249,7 +249,7 @@ The variables listed below split cleanly into the two contexts. Set them accordi
 | Variable | Who reads it | Points to |
 |---|---|---|
 | `OPENSEARCH_HOST` | uxopian-ai | OpenSearch service name (e.g. `opensearch`) |
-| `FD_WS_URL` | uxopian-ai | FlowerDocs Core service (e.g. `http://flowerdocs-core:8080/core/`) |
+| `FD_WS_URL` | uxopian-ai | FlowerDocs Core service (e.g. `http://flower-docs-core:8081/core/`) |
 | `RENDITION_BASE_URL` | uxopian-ai | ARender DSB service (e.g. `http://dsb-service:8761`). Also the target of the `/rendition/` relay |
 | `ALFRESCO_BASE_URL` | uxopian-ai | Alfresco repository (e.g. `http://alfresco:8080`) |
 | `app.routes[].uri` | gateway | uxopian-ai service (e.g. `http://uxopian-ai:8080`) |
@@ -299,7 +299,7 @@ When the host application runs in a separate Docker Compose stack, uxopian-ai mu
 services:
   uxopian-ai:
     environment:
-      - FD_WS_URL=http://flowerdocs-core:8080/core/   # Service name from the FD stack
+      - FD_WS_URL=http://flower-docs-core:8081/core/  # Service name and port from the FD stack
     networks:
       - uxopian-ai-net
       - flowerdocs-net                                  # Join the FD network
@@ -308,7 +308,7 @@ networks:
   uxopian-ai-net:
   flowerdocs-net:
     external: true     # References a network created by the FlowerDocs Compose stack
-    name: flowerdocs_default  # Exact name — check with: docker network ls
+    name: flowerdocs-net  # Name used by the FlowerDocs Docker installation — check yours with: docker network ls
 ```
 
 Find the exact network name with:
@@ -320,9 +320,9 @@ docker inspect <flowerdocs-container> | grep -i network
 **Option B — Use the host machine IP:**
 
 ```yaml
-FD_WS_URL=http://172.17.0.1:8080/core/   # Docker bridge gateway IP (Linux default)
+FD_WS_URL=http://172.17.0.1:8081/core/   # Docker bridge gateway IP (Linux default)
 # or
-FD_WS_URL=http://host.docker.internal:8080/core/   # Works on Mac/Windows Docker Desktop
+FD_WS_URL=http://host.docker.internal:8081/core/   # Works on Mac/Windows Docker Desktop
 ```
 
 This option works without network changes but binds the config to a specific IP. Prefer Option A in production.
@@ -342,7 +342,7 @@ flowchart LR
 
     subgraph dock ["Docker network — Docker DNS"]
         AI["uxopian-ai"]
-        FDCore["flowerdocs-core"]
+        FDCore["flower-docs-core"]
         OS["opensearch"]
     end
 
@@ -357,7 +357,7 @@ flowchart LR
 Three URL contexts:
 - **`GATEWAY_ENDPOINT`** (`/gui/plugins/<scope>/gateway/**`) — goes through FlowerDocs Zuul for the session warm-up ping.
 - **`UXO_AI_ENDPOINT`** (`/gui/gateway/**`) — goes directly to uxopian-gateway for all LLM calls and SSE streaming.
-- **`FD_WS_URL`** — container-to-container, must use the Docker service name (`flowerdocs-core`), never `localhost`.
+- **`FD_WS_URL`** — container-to-container, must use the Docker service name (`flower-docs-core`), never `localhost`.
 
 ### Checking service name resolution
 
@@ -368,11 +368,11 @@ From inside a container, verify DNS resolution and connectivity:
 docker exec -it <uxopian-ai-container> sh
 
 # Check service name resolution
-nslookup flowerdocs-core
-ping -c1 flowerdocs-core
+nslookup flower-docs-core
+ping -c1 flower-docs-core
 
 # Check the actual URL works
-curl http://flowerdocs-core:8080/core/actuator/health
+curl http://flower-docs-core:8081/core/actuator/health
 curl http://dsb-service:8761/ActionsAPI
 curl http://opensearch:9200/_cluster/health
 ```

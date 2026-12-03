@@ -28,7 +28,7 @@ flowchart TD
 - Java 21 or later (Java 25 recommended — it is the runtime embedded in the official container images)
 - OpenSearch `3.6.0` reachable on the host network
 - LLM provider API key
-- Credentials for `artifactory.arondor.cloud` (or access to the Cloudsmith public channel for preview releases)
+- Credentials for `artifactory.arondor.cloud`: the package ZIPs below are distributed through Artifactory only. See [Registry access](../getting_started/registry_access.md)
 
 ## uxopian-ai
 
