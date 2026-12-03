@@ -136,7 +136,7 @@ These properties control the viewer UI. Override them in `configurations/arender
 |----------|---------|-------------|
 | `topPanel.print` | `true` | Enables the print button |
 | `topPanel.search` | `true` | Enables the search box in the toolbar |
-| `topPanel.search.default` | `false` | If `false`, opens the advanced search panel instead of inline search. The search then uses the scope selected in the panel, `advanced.searchexplorer.default.scope` by default. Inline search (`true`) only searches the current document |
+| `topPanel.search.default` | `false` | If `false`, opens the advanced search panel instead of inline search |
 | `topPanel.search.displayResultsInExplorer` | `false` | Displays search results in the advanced search explorer |
 | `topPanel.search.searchByVisiblePage` | `true` | "Next result" jumps to the next match on the visible page |
 | `topPanel.fullscreen` | `true` | Enables the full-screen button |
