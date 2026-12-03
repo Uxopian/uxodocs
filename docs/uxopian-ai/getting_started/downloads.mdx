@@ -73,28 +73,18 @@ See [Getting started with FileNet](./quickstart_filenet.mdx) for the integration
 
 ### Bare archive packages
 
-For hosts without a container runtime only (see [Bare archive](../installation/java.md)). Both ZIPs are hosted on the Arondor Artifactory `arondor-release` repository and require Artifactory credentials.
-
-| Service | Package | URL pattern |
-|---|---|---|
-| uxopian-ai | <a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0/ai-standalone-2026.1.0-complete-package.zip" download="ai-standalone-2026.1.0-complete-package.zip">ai-standalone-2026.1.0-complete-package.zip</a> | `https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/ai/ai-standalone/<version>/ai-standalone-<version>-complete-package.zip` |
-| uxopian-gateway | <a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/gateway/standalone/2026.1.0/standalone-2026.1.0-complete-package.zip" download="standalone-2026.1.0-complete-package.zip">standalone-2026.1.0-complete-package.zip</a> | `https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/gateway/standalone/<version>/standalone-<version>-complete-package.zip` |
-
-To browse the available versions and files in the Artifactory web portal (log in with your Artifactory credentials):
-
-- `ai-standalone` 2026.1.0: [arondor-release/com/uxopian/ai/ai-standalone/2026.1.0](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0)
-- gateway `standalone` 2026.1.0: [arondor-release/com/uxopian/gateway/standalone/2026.1.0](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/gateway/standalone/2026.1.0)
+For hosts without a container runtime only (see [Bare archive](../installation/java.md)). The `ai-standalone` (uxopian-ai) and gateway `standalone` (uxopian-gateway) package ZIPs are available on request: open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 See [Bare archive](../installation/java.md) for the package contents and start commands.
 
 ### Docker images
 
-The `uxopian-ai` and `uxopian-gateway` images are pulled from `artifactory.arondor.cloud:5001` (see [Registry access](./registry_access.md)). To browse their tags in the Artifactory web portal:
+The `uxopian-ai` and `uxopian-gateway` images are pulled from the Uxopian registry, the same one that serves FlowerDocs and ARender:
 
-- [`uxopian-ai` 2026.1.0](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-ai/2026.1.0)
-- [`uxopian-gateway` 2026.1.0](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-gateway/2026.1.0)
+- `docker.uxopian.com/release/uxopian-ai:2026.1.0`
+- `docker.uxopian.com/release/uxopian-gateway:2026.1.0`
 
-FlowerDocs and ARender packages and images are not distributed here: get them from the [Uxopian download portal](https://downloads.uxopian.com).
+Log in with `docker login docker.uxopian.com -u release -p <your-token>`; see [Registry access](./registry_access.md) to get a token. FlowerDocs and ARender packages are available on the [Uxopian download portal](https://downloads.uxopian.com).
 
 ## Related pages
 

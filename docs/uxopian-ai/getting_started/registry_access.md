@@ -8,103 +8,59 @@ last_update:
 content_hash: ee1e4944ef69aa010456bea3082d9aa803eeccb952cf8c6cd8fd5b7ec28b49b6
 ---
 
-Uxopian AI images and packages are distributed through the Arondor Artifactory. FlowerDocs and ARender have their own official channel, the Uxopian download portal. A preview channel for Uxopian AI images also exists on `docker.uxopian.com/preview`.
+Uxopian AI, FlowerDocs and ARender container images are distributed through a single registry: `docker.uxopian.com/release`. You log in to it with an access token.
 
-## Which registry to use
+## Get an access token
 
-| Channel | What it serves | Access | Web portal |
-|---|---|---|---|
-| **Artifactory**: `artifactory.arondor.cloud:5001` (images), `arondor-release` repository (ZIPs) | **Uxopian AI**: `uxopian-ai` and `uxopian-gateway` images, and the bare-archive package ZIPs. Also the ARender images used by the ARender example. Default registry of **all example Docker Compose files** (`${REGISTRY:-artifactory.arondor.cloud:5001}`) | Artifactory credentials (`docker login`), see [Artifactory private registry](#artifactory-private-registry) | 2026.1.0: [`uxopian-ai` image](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-ai/2026.1.0), [`uxopian-gateway` image](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/docker-virtual/uxopian-gateway/2026.1.0), [`ai-standalone` ZIP](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0), [gateway `standalone` ZIP](https://artifactory.arondor.cloud/artifactory/webapp/#/artifacts/browse/tree/General/arondor-release/com/uxopian/gateway/standalone/2026.1.0) |
-| **Uxopian download portal**: `docker.uxopian.com/release` (images) | **FlowerDocs and ARender**: official channel for their packages and Docker images. Uxopian AI is not distributed there | Access token, requested by opening a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59); then `docker login docker.uxopian.com -u release -p <your-token>` | [downloads.uxopian.com](https://downloads.uxopian.com) |
-| **Preview channel**: `docker.uxopian.com/preview` | Uxopian AI preview images: `uxopian-ai`, `uxopian-gateway` | See [Cloudsmith preview registry](#cloudsmith-preview-registry) | None. No example uses it: the Docker Compose and ARender examples carry it only as commented-out image lines |
+Request a token by opening a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). FlowerDocs and ARender packages are also available on the [Uxopian download portal](https://downloads.uxopian.com).
 
-If you follow the [Quickstart](./quickstart.mdx) without changing the compose file, you need Artifactory credentials. The [FlowerDocs quickstart](./quickstart_flowerdocs.mdx) also needs a download portal token, for the FlowerDocs images.
+## Log in
 
-The bare-archive package ZIPs (see [Downloads](./downloads.mdx#bare-archive-packages)) are not container images: they are downloaded over HTTPS from the Artifactory `arondor-release` repository, with the same credentials.
+```bash
+docker login docker.uxopian.com -u release -p <your-token>
+```
 
-## Cloudsmith preview registry
+After successful authentication, Docker stores your credentials locally. You do not need to log in again until the token expires or you log out.
 
-The Cloudsmith registry at `docker.uxopian.com` hosts preview releases under the `/preview/` repository path.
+### Using the token in CI/CD
 
-### Images
+For automated environments, pass the token through an environment variable instead of the command line:
+
+```bash
+echo "$UXOPIAN_REGISTRY_TOKEN" | docker login docker.uxopian.com \
+  --username release \
+  --password-stdin
+```
+
+## Images
 
 | Image | Full name |
 |---|---|
-| uxopian-ai | `docker.uxopian.com/preview/uxopian-ai:VERSION` |
-| uxopian-gateway | `docker.uxopian.com/preview/uxopian-gateway:VERSION` |
-
-### Pull an image
-
-```bash
-docker pull docker.uxopian.com/preview/uxopian-ai:2026.1.0
-docker pull docker.uxopian.com/preview/uxopian-gateway:2026.1.0
-```
-
-If the pull is refused with `401 Unauthorized` or `pull access denied`, the channel requires authentication for your account. Log in with the credentials you were given, then pull again:
-
-```bash
-docker login docker.uxopian.com
-```
-
-If you have no credentials for this registry, use the [Artifactory registry](#artifactory-private-registry) instead.
-
-### Use Cloudsmith images in Docker Compose
-
-The Docker Compose examples include commented-out image lines for the Cloudsmith registry. To switch from Artifactory to Cloudsmith, edit `uxopian-ai-stack.yml` and swap the active image line for each service:
-
-```yaml
-# Comment out the Artifactory line:
-# image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
-# Uncomment the Cloudsmith line:
-image: docker.uxopian.com/preview/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
-```
-
-Repeat for `uxopian-gateway`. The `REGISTRY` variable does not apply to Cloudsmith images because the image path includes the `/preview/` repository segment.
-
----
-
-## Artifactory private registry
-
-The Arondor Artifactory registry at `artifactory.arondor.cloud:5001` hosts enterprise releases. Access requires credentials provided by Arondor.
-
-### Log in
-
-Run the following command and enter your credentials when prompted:
-
-```bash
-docker login artifactory.arondor.cloud:5001
-```
-
-Contact your Arondor representative if you do not have credentials.
-
-After successful authentication, Docker stores your credentials locally. You will not need to log in again until the credentials expire or you log out.
-
-### Using credentials in CI/CD
-
-For automated environments, pass credentials via environment variables:
-
-```bash
-echo "$REGISTRY_PASSWORD" | docker login artifactory.arondor.cloud:5001 \
-  --username "$REGISTRY_USERNAME" \
-  --password-stdin
-```
+| uxopian-ai | `docker.uxopian.com/release/uxopian-ai:<version>` |
+| uxopian-gateway | `docker.uxopian.com/release/uxopian-gateway:<version>` |
 
 ### Verify access
 
 ```bash
-docker pull artifactory.arondor.cloud:5001/uxopian-gateway:2026.1.0
+docker pull docker.uxopian.com/release/uxopian-ai:2026.1.0
+docker pull docker.uxopian.com/release/uxopian-gateway:2026.1.0
 ```
 
-If the pull succeeds, your credentials are correct.
+If the pull succeeds, your token is valid.
 
-### Images
+## Use the release registry in Docker Compose
 
-| Image | Full name |
-|---|---|
-| uxopian-ai | `artifactory.arondor.cloud:5001/uxopian-ai:VERSION` |
-| uxopian-gateway | `artifactory.arondor.cloud:5001/uxopian-gateway:VERSION` |
+The example compose files build each Uxopian AI image name from the `REGISTRY` variable (`${REGISTRY}/uxopian-ai:${UXOPIAN_VERSION}`). Set it in the `.env` file next to `uxopian-ai-stack.yml`:
 
-The Docker Compose examples use `${REGISTRY:-artifactory.arondor.cloud:5001}` as the default registry. Set `REGISTRY=artifactory.arondor.cloud:5001` in your `.env` file to make this explicit.
+```bash
+REGISTRY=docker.uxopian.com/release
+```
+
+Compose then pulls `docker.uxopian.com/release/uxopian-ai:2026.1.0` and `docker.uxopian.com/release/uxopian-gateway:2026.1.0`.
+
+## Bare-archive packages
+
+The Java ZIP packages for hosts without a container runtime are not container images. They are available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). See [Downloads](./downloads.mdx#bare-archive-packages).
 
 ---
 

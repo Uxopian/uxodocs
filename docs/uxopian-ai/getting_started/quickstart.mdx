@@ -17,7 +17,7 @@ This quickstart uses `DevProvider` in the gateway and the `dev` Spring profile o
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Credentials for the Arondor Artifactory registry, which the compose file pulls from by default (or access to the Cloudsmith preview channel). See [Registry access](./registry_access.md).
+- An access token for the Uxopian registry `docker.uxopian.com/release`, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). See [Registry access](./registry_access.md).
 - At least one LLM provider API key (e.g., OpenAI, Anthropic, Gemini)
 
 ## Step flow
@@ -71,13 +71,19 @@ If you want to configure all provider options, copy `config/llm-clients-config.y
 
 ### 3. Log in to the registry
 
-The compose file pulls `uxopian-ai` and `uxopian-gateway` from **Artifactory** by default (`${REGISTRY:-artifactory.arondor.cloud:5001}`). Log in with your Artifactory credentials:
+The compose file pulls `uxopian-ai` and `uxopian-gateway` from the registry set in the `REGISTRY` variable. Add it to your `.env` file:
 
 ```bash
-docker login artifactory.arondor.cloud:5001
+REGISTRY=docker.uxopian.com/release
 ```
 
-To use the Cloudsmith preview channel instead, swap the commented-out image lines in `uxopian-ai-stack.yml`, as described in [Registry access](./registry_access.md#use-cloudsmith-images-in-docker-compose).
+Then log in with your access token:
+
+```bash
+docker login docker.uxopian.com -u release -p <your-token>
+```
+
+See [Registry access](./registry_access.md) to request a token.
 
 ### 4. Start the stack
 
