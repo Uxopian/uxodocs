@@ -28,7 +28,7 @@ flowchart TD
 - Java 21 or later (Java 25 recommended — it is the runtime embedded in the official container images)
 - OpenSearch `3.6.0` reachable on the host network
 - LLM provider API key
-- Credentials for `artifactory.arondor.cloud`: the package ZIPs below are distributed through Artifactory only. See [Registry access](../getting_started/registry_access.md)
+- The uxopian-ai and uxopian-gateway package ZIPs below, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59)
 
 ## uxopian-ai
 
@@ -64,7 +64,7 @@ ai-standalone-2026.1.0/
 The `plugins/` directory is scanned at runtime by `IntegrationLoader`. Only the JARs present at startup are activated. Remove plugin JARs for integrations you do not use.
 
 :::tip[Download]
-**<a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/ai/ai-standalone/2026.1.0/ai-standalone-2026.1.0-complete-package.zip" download="ai-standalone-2026.1.0-complete-package.zip">ai-standalone-2026.1.0-complete-package.zip</a>**
+`ai-standalone-2026.1.0-complete-package.zip`: available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 :::
 
 ### Configure LLM provider
@@ -175,7 +175,7 @@ uxopian-gateway-<version>/
 Providers are scanned from the `provider/` directory at runtime by `AuthProviderLoader`. Remove provider JARs that are not needed.
 
 :::tip[Download]
-**<a href="https://artifactory.arondor.cloud/artifactory/arondor-release/com/uxopian/gateway/standalone/2026.1.0/standalone-2026.1.0-complete-package.zip" download="standalone-2026.1.0-complete-package.zip">standalone-2026.1.0-complete-package.zip</a>**
+`standalone-2026.1.0-complete-package.zip`: available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 :::
 
 ### Configure routes
