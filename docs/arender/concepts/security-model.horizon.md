@@ -58,8 +58,8 @@ Since 2026.5.0, the broker can delegate authentication to a provider. Use this m
 arender:
     security:
         provider-token:
-            header: Authorization
-            provider: filenet
+            header: YOUR_TOKEN_HEADER
+            provider: YOUR_PROVIDER
 ```
 
 | Property                                   | Description                                                                                                                                          |
