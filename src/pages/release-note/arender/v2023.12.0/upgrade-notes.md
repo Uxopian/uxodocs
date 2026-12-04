@@ -17,7 +17,7 @@ This release introduces new property configurations and changes to session manag
 
 Starting with this version, ARender will publish libraries to Uxopian Cloudsmith repositories. Developers must set up the Cloudsmith repositories; otherwise, the Maven project will not build correctly.
 
-Below is the `settings.xml` configuration file, which includes both the Artifactory and Cloudsmith repositories.
+Below is the `settings.xml` configuration file, which includes the Cloudsmith repositories.
 
 \{\{< tag type="code" title="~/.m2/settings.xml" >\}\}
 
@@ -28,11 +28,6 @@ Below is the `settings.xml` configuration file, which includes both the Artifact
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
   <servers>
-    <server>
-      <id>arondor</id>
-      <username>ARTIFACTORY_ID</username>
-      <password>ARTIFACTORY_TOKEN</password>
-    </server>
     <server>
       <id>uxopian-release</id>
       <username>CLOUDSMITH_ID</username>
@@ -46,24 +41,6 @@ Below is the `settings.xml` configuration file, which includes both the Artifact
   </servers>
 
   <profiles>
-    <!-- Arondor Artifactory -->
-    <profile>
-      <id>artifactory</id>
-      <repositories>
-        <repository>
-          <snapshots />
-          <id>arondor</id>
-          <url>https://artifactory.arondor.cloud/artifactory/arondor-all/</url>
-        </repository>
-      </repositories>
-      <pluginRepositories>
-        <pluginRepository>
-          <snapshots />
-          <id>arondor</id>
-          <url>https://artifactory.arondor.cloud/artifactory/arondor-all/</url>
-        </pluginRepository>
-      </pluginRepositories>
-    </profile>
     <!-- Uxopian Cloudsmith Repository -->
     <profile>
       <id>cloudsmith</id>
@@ -81,7 +58,6 @@ Below is the `settings.xml` configuration file, which includes both the Artifact
   </profiles>
 
   <activeProfiles>
-    <activeProfile>artifactory</activeProfile>
     <activeProfile>cloudsmith</activeProfile>
   </activeProfiles>
 </settings>
@@ -89,12 +65,10 @@ Below is the `settings.xml` configuration file, which includes both the Artifact
 
 \{\{< /tag >\}\}
 
-Replace **ARTIFACTORY_ID** with the customer/partner user ID.<br/>
-Replace **ARTIFACTORY_TOKEN** with the customer/partner Artifactory Key.<br/>
 Replace **CLOUDSMITH_ID** with the customer/partner user ID.<br/>
 Replace **CLOUDSMITH_TOKEN** with the customer/partner Cloudsmith API Key.
 
-For Artifactory or Cloudsmith access, please contact the ARender Support Team at arender-support@uxopian.com.
+For Cloudsmith access, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 #### ARender Web-UI
 
@@ -167,14 +141,14 @@ _(Updated on 30/09/2025)_
 
 The Docker images for Alfresco and FileNet in version 2023.12.0 are missing their respective connector JAR file inside the container:
 
-- Alfresco: **artifactory.arondor.cloud/arender-ui-springboot:2023.12.0-alfresco**
-- FileNet: **artifactory.arondor.cloud/arender-ui-springboot:2023.12.0-filenet**
+- Alfresco: **docker.uxopian.com/release/arender-ui-springboot:2023.12.0-alfresco**
+- FileNet: **docker.uxopian.com/release/arender-ui-springboot:2023.12.0-filenet**
 
 #### Workaround
 
 To restore proper functioning, manually add the requred connector JAR to the container:
 
-- Alfresco connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-cmis/2023.12.0/arondor-arender-cmis-2023.12.0-jar-with-dependencies.jar).
-- FileNet connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-filenet-ce/2023.12.0/arondor-arender-filenet-ce-2023.12.0-jar-with-dependencies.jar).
+- Alfresco connector, `arondor-arender-cmis-2023.12.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+- FileNet connector, `arondor-arender-filenet-ce-2023.12.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 Mount the JAR into the container at the following path **/home/arender/lib**

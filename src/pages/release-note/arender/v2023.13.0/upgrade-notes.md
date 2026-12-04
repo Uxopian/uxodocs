@@ -43,14 +43,14 @@ _(Updated on 30/09/2025)_
 
 The Docker images for Alfresco and FileNet in version 2023.13.0 are missing their respective connector JAR file inside the container:
 
-- Alfresco: **artifactory.arondor.cloud/arender-ui-springboot:2023.13.0-alfresco**
-- FileNet: **artifactory.arondor.cloud/arender-ui-springboot:2023.13.0-filenet**
+- Alfresco: **docker.uxopian.com/release/arender-ui-springboot:2023.13.0-alfresco**
+- FileNet: **docker.uxopian.com/release/arender-ui-springboot:2023.13.0-filenet**
 
 #### Workaround
 
 To restore proper functioning, manually add the requred connector JAR to the container:
 
-- Alfresco connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-cmis/2023.13.0/arondor-arender-cmis-2023.13.0-jar-with-dependencies.jar).
-- FileNet connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-filenet-ce/2023.13.0/arondor-arender-filenet-ce-2023.13.0-jar-with-dependencies.jar).
+- Alfresco connector, `arondor-arender-cmis-2023.13.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+- FileNet connector, `arondor-arender-filenet-ce-2023.13.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 Mount the JAR into the container at the following path **/home/arender/lib**

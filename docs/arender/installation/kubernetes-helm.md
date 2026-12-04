@@ -19,7 +19,7 @@ ARender provides Helm charts for deploying to Kubernetes. The chart creates depl
 - Helm 3.x
 - A storage class supporting ReadWriteMany (for the shared tmp volume)
 - Access to the Uxopian Helm repository
-- Docker registry authentication: run `docker login artifactory.arondor.cloud:5001` and create a Kubernetes image pull secret (see [Installation](#installation))
+- Docker registry authentication: run `docker login docker.uxopian.com -u release -p <your-token>` and create a Kubernetes image pull secret (see [Installation](#installation))
 
 ## Chart structure
 
@@ -32,19 +32,19 @@ Each sub-chart can also be installed standalone.
 
 ## Registry authentication
 
-ARender images are hosted on a private registry. Authenticate before pulling images:
+ARender images are hosted on the Uxopian registry `docker.uxopian.com/release`. Request an access token through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59), then authenticate before pulling images:
 
 ```bash
-docker login artifactory.arondor.cloud:5001
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
 For Kubernetes, create an image pull secret so that nodes can pull the images:
 
 ```bash
 kubectl create secret docker-registry arender-registry \
-  --docker-server=artifactory.arondor.cloud:5001 \
-  --docker-username=<your-username> \
-  --docker-password=<your-password> \
+  --docker-server=docker.uxopian.com \
+  --docker-username=release \
+  --docker-password=<your-token> \
   --namespace arender
 ```
 
@@ -59,8 +59,8 @@ global:
 ## Installation
 
 ```bash
-# Add the Helm repository
-helm repo add arondor https://artifactory.arondor.cloud/artifactory/ARenderHelmVirtual --username <your_user> --password <your_password>
+# Add the Helm repository (URL and credentials available on request through the Uxopian support portal)
+helm repo add arondor <uxopian-helm-repository-url> --username <your_user> --password <your_password>
 helm repo update
 
 # Install with default values
@@ -98,7 +98,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-service-broker
+      repository: docker.uxopian.com/release/arender-document-service-broker
       pullPolicy: IfNotPresent
   converter:
     replicaCount: 1
@@ -107,7 +107,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-converter
+      repository: docker.uxopian.com/release/arender-document-converter
 
   handler:
     replicaCount: 1
@@ -116,7 +116,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-text-handler
+      repository: docker.uxopian.com/release/arender-document-text-handler
 
   renderer:
     replicaCount: 1
@@ -125,7 +125,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-renderer-pdfowl
+      repository: docker.uxopian.com/release/arender-document-renderer-pdfowl
 ```
 
 Resources are not set by default. Set them according to your workload:
@@ -176,7 +176,7 @@ viewer:
     maxReplicas: 1
     cpuLimit: 80
   image:
-    repository: artifactory.arondor.cloud:5001/arender-ui-springboot
+    repository: docker.uxopian.com/release/arender-ui-springboot
   rendition:
     hosts: []    # List of rendition broker URLs
   profiles:

@@ -1,5 +1,5 @@
 {
     "uxopianVersion": "2026.1.0",
     "opensearchVersion": "3.6.0",
-    "registry": "artifactory.arondor.cloud:5001"
+    "registry": "docker.uxopian.com/release"
 }

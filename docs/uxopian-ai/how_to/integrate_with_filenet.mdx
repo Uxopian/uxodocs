@@ -31,7 +31,7 @@ flowchart LR
 
 *Figure: The ICN plugin signs a JWT identifying the ICN user; the gateway validates it via `FileNetProvider` and forwards it to `uxopian-ai`, which reuses that same identity for every Content Engine call — so FileNet audits the real end user, not a shared service account (see [Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine) for how the Content Engine comes to trust that token).*
 
-Requires IBM FileNet P8 + ICN 3.0+, Content Engine **5.5.9 or later** (needed for the `OpenTokenCredentials` bearer-token authentication used for per-caller impersonation), and access to the CPE's Liberty configuration to register OIDC trust ([Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine)). Building from source additionally needs Java 8, Maven 3.6+, and access to the Arondor Artifactory.
+Requires IBM FileNet P8 + ICN 3.0+, Content Engine **5.5.9 or later** (needed for the `OpenTokenCredentials` bearer-token authentication used for per-caller impersonation), and access to the CPE's Liberty configuration to register OIDC trust ([Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine)). Building from source additionally needs Java 8, Maven 3.6+, and access to the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 ---
 
@@ -41,7 +41,7 @@ Before installing the ICN plugin, `uxopian-ai` itself must be able to reach the 
 
 ### 0.1 IBM CE Java API dependencies
 
-The `filenet` module depends on two proprietary IBM Content Engine Java API artifacts (`jace`, `p8cel10n`), versioned via the single `filenet.version` property in `uxopian-ai/pom.xml`. Set it to match your CE server's version, and to **5.5.9 or later** (required for `OpenTokenCredentials`, see [0.3](#03-configure-the-filenet-connection)). These jars aren't on Maven Central — the root `pom.xml` already declares the Arondor Artifactory repositories where they're published, so no manual `install:install-file` step is needed as long as the build machine has network access and credentials for `artifactory.arondor.cloud`.
+The `filenet` module depends on two proprietary IBM Content Engine Java API artifacts (`jace`, `p8cel10n`), versioned via the single `filenet.version` property in `uxopian-ai/pom.xml`. Set it to match your CE server's version, and to **5.5.9 or later** (required for `OpenTokenCredentials`, see [0.3](#03-configure-the-filenet-connection)). These jars aren't on Maven Central — the root `pom.xml` already declares the Uxopian Maven repositories where they're published, so no manual `install:install-file` step is needed as long as the build machine has network access and credentials for that repository (available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59)).
 
 ### 0.2 Expose the FileNet tools to the right Application
 

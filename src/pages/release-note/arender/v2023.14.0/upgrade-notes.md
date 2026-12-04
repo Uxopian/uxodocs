@@ -34,15 +34,15 @@ In this release, there is no architecture changes but there are additionnal conf
 
 The Docker images for Alfresco and FileNet in version 2023.14.0 are missing their respective connector JAR file inside the container:
 
-- Alfresco: **artifactory.arondor.cloud/arender-ui-springboot:2023.14.0-alfresco**
-- FileNet: **artifactory.arondor.cloud/arender-ui-springboot:2023.14.0-filenet**
+- Alfresco: **docker.uxopian.com/release/arender-ui-springboot:2023.14.0-alfresco**
+- FileNet: **docker.uxopian.com/release/arender-ui-springboot:2023.14.0-filenet**
 
 #### Workaround
 
 To restore proper functioning, manually add the requred connector JAR to the container:
 
-- Alfresco connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-cmis/2023.14.0/arondor-arender-cmis-2023.14.0-jar-with-dependencies.jar).
-- FileNet connector, download [here](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/arondor-arender-filenet-ce/2023.14.0/arondor-arender-filenet-ce-2023.14.0-jar-with-dependencies.jar).
+- Alfresco connector, `arondor-arender-cmis-2023.14.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+- FileNet connector, `arondor-arender-filenet-ce-2023.14.0-jar-with-dependencies.jar`, available on the [Uxopian download portal](https://downloads.uxopian.com) or on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 Mount the JAR into the container at the following path **/home/arender/lib**
 
@@ -50,6 +50,6 @@ Mount the JAR into the container at the following path **/home/arender/lib**
 
 Please be aware that binaries for this version are not available on Cloudsmith due to a publishing issue during the release process.
 
-However, all binaries for this version are available in Artifactory and can be accessed and used without issue.
+However, all binaries for this version are available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 We apologize for any inconvenience and are working to ensure future versions are consistently published to all distribution channels.
