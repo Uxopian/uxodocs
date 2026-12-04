@@ -1,6 +1,16 @@
 ---
 viewer: horizon
 title: JavaScript API
+description: "ARender Horizon JavaScript API reference (window.ARender): documents, panels, search, download, annotations, events, TypeScript and errors. Replaces the Classic arender.jsapi."
+keywords:
+  - "JavaScript API"
+  - "JS API"
+  - "window.ARender"
+  - "Horizon"
+  - "Web Component"
+  - "TypeScript"
+  - "events"
+  - "errors"
 last_update:
     date: "2026-09-17T13:18:50.000Z"
     author: CI/CD Bot
@@ -307,6 +317,7 @@ A command that reaches the server takes its code from the server's answer: `NOT_
 
 ## Related pages
 
+- [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx) — `arender.jsapi` vs `window.ARender` and the migration path
 - [Web Component](./web-component.md) — embedding, attributes, and the parameter contract
 - [Opening documents](../guides/features/opening-documents.md) — every supported way to request a document
 - [Annotations](../concepts/annotations.md) — the XFDF model behind `annotations.*`

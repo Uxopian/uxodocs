@@ -1,6 +1,19 @@
 ---
 viewer: classic
 title: Spring Boot standalone
+description: "Install ARender Classic 2026 as a Spring Boot standalone application (JAR with embedded Tomcat, no WAR): Java 25 prerequisites, Rendition install, viewer configuration, system service and OAuth2."
+keywords:
+  - "Spring Boot"
+  - "JAR"
+  - "standalone"
+  - "installation"
+  - "embedded Tomcat"
+  - "Java"
+  - "JDK 25"
+  - "prerequisites"
+  - "system service"
+  - "OAuth2"
+  - "Classic"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot
@@ -238,6 +251,8 @@ spring.security.oauth2.resourceserver.jwt.issuer-uri=https://keycloak.example.co
 
 ## Related pages
 
+- [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx): Tomcat and WAR removal, Java version, reverse proxy
+- [Authentication and directory integration](../concepts/authentication-directory.mdx): Active Directory, LDAP and SSO
 - [Docker Compose](./docker-compose.md): recommended for most deployments
 - [Kubernetes Helm](./kubernetes-helm.md): recommended for production
 - [Environment variables](./environment-variables.md): naming convention for configuration overrides
