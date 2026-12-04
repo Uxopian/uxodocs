@@ -47,7 +47,7 @@
     "date": "2026-12-07",
     "description": "A configurable default scope for the advanced search, including all the documents of a set, a fix for comments saved empty in Firefox, and security upgrades.",
     "slug": "/release-note/arender/v2023.25.0/release-notes",
-    "hasUpgradeNotes": false,
+    "hasUpgradeNotes": true,
     "latest": true
   },
   {
