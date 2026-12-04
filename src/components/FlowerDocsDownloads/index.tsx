@@ -18,7 +18,8 @@ const FlowerDocsDownloads: React.FC<FlowerDocsDownloadsProps> = ({
     version,
     arenderVersion = "2023.15.0"
 }) => {
-    const baseUrl = "https://artifactory.arondor.cloud/artifactory/arondor-release";
+    // Files are distributed through the Uxopian download portal (token required).
+    const portalUrl = "https://downloads.uxopian.com";
 
     const downloadItems: DownloadItem[] = [
         {
@@ -90,11 +91,11 @@ const FlowerDocsDownloads: React.FC<FlowerDocsDownloadsProps> = ({
         const itemVersion = item.title.includes("ARender") && !item.title.includes("Connector")
             ? arenderVersion
             : version;
-        return `${baseUrl}/${item.artifactPath}/${itemVersion}/${item.fileName}`;
+        return portalUrl;
     };
 
     const getSha256Url = (item: DownloadItem) => {
-        return `${getDownloadUrl(item)}.sha256`;
+        return portalUrl;
     };
 
     return (

@@ -7,7 +7,7 @@ export default function PlumeDownload(): JSX.Element {
     const version = siteConfig.customFields?.flowerDocsPlumeVersion as string;
     return (
         <Link
-            href={`https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/plume/plume-jar/${version}/plume-jar-${version}.jar`}>
+            href="https://downloads.uxopian.com" title={`plume-jar-${version}.jar`}>
             Plume
         </Link>
     );

@@ -68,7 +68,7 @@ Each item includes:
 ```mdx
 | Description                                                       | Binary                                                                                                                                                                                                | SHA-256                                                                                                                                                                                                     |
 |-------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ARender Rendition Server installer                                | [Download](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/micro/services/rendition-engine-installer/2023.17.0/rendition-engine-installer-2023.17.0-rendition.jar)  | [SHA-256](https://artifactory.arondor.cloud/artifactory/arondor-release/com/arondor/arender/micro/services/rendition-engine-installer/2023.17.0/rendition-engine-installer-2023.17.0-rendition.jar.sha256)  |
+| ARender Rendition Server installer                                | [Download](https://downloads.uxopian.com)  | [SHA-256](https://downloads.uxopian.com)  |
 ```
 
 ### After (React)

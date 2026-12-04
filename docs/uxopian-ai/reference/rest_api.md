@@ -105,7 +105,7 @@ Common error codes and their HTTP status:
 | `OPENSEARCH_UNAVAILABLE` | 503 | OpenSearch is unreachable |
 | `INTERNAL_ERROR` | 500 | Unhandled server error |
 
-:::note Quota, rate limit and timeout (2026.0.0)
+:::note[Quota, rate limit and timeout (2026.0.0)]
 Provider failures now have their own status, for both the blocking and the streaming endpoints:
 
 - **`402 LLM_QUOTA_EXCEEDED`** — the provider is out of credit. The message is a fixed sentence (the provider's own text only goes to the server log, so keys or organization ids it may echo never reach the client). Clients that treated every `5xx` as retryable must not retry a `402`.
@@ -113,7 +113,7 @@ Provider failures now have their own status, for both the blocking and the strea
 - A streaming request that fails **before** the LLM call (no provider, a conversation that is not yours, a quota error before the first token…) now answers with its HTTP status (`404`, `402`, `422`…) instead of opening a `200` stream carrying an error. A failure in the middle of an answer ends the stream.
 :::
 
-:::caution Migrating from a previous version
+:::caution[Migrating from a previous version]
 Clients that previously parsed the plain-text error body must now read the `message` field from the JSON object. Some statuses also changed — notably, **creating a duplicate LLM provider now returns `409 Conflict`** (previously `400`).
 :::
 
@@ -134,7 +134,7 @@ Clients that previously parsed the plain-text error body must now read the `mess
 
 `GET /api/v1/requests` returns request **summaries** (no `contextPayload`); fetch `GET /api/v1/requests/{request_id}` for the whole request. Besides `conversation` it accepts the [pagination parameters](#pagination-filters-and-facets) and `workspaceId`.
 
-:::caution No request-level model override
+:::caution[No request-level model override]
 Since 2026.0.0, `POST /api/v1/requests` takes no query parameter: `llm_provider`, `llm_model`, `temperature` and `reasoning` are ignored, and the web component option `executeRequest(payload, {llm_provider, llm_model})` is gone. The provider and model of a turn come from the **prompt** it runs, otherwise from the [usage profile](#usage-profiles--apiv1adminusage-profiles) of the calling surface. There is no fallback on `llm.default.*` at call time: without a provider on the prompt or the profile, the call fails.
 :::
 
@@ -391,7 +391,7 @@ Since 2026.1.0, replaces `/api/v1/admin/plan-executions`, which no longer exists
 | `POST` | `/api/v1/admin/plan-runs/{id}/signal` | Drive a run — body `{ "signal": "PAUSE" }`, `{ "signal": "RESUME" }` or `{ "signal": "STOP" }`. `PAUSE` lets running nodes finish and starts no other; `RESUME` continues without re-running completed nodes; `STOP` ends the run as `STOPPED`, keeping the partial trace. The signal reaches the child runs. Returns the run. `400` on a missing or unknown signal, `404` if unknown, `409` if the state does not allow it. |
 | `DELETE` | `/api/v1/admin/plan-runs/{id}` | Delete a run (`204`). `409` if it has not ended. |
 
-:::caution Changed in 2026.1.0
+:::caution[Changed in 2026.1.0]
 Moving from `/plan-executions`: `POST …/run` becomes `POST /plan-runs`; the request fields `inputPayload` and `type` become `input` and `signal`; in the run, `nodeExecutions` becomes `nodes`, `outputData` becomes `output`, `controlSignal` becomes `signal`, and the parent fields become a `caller` object. Statuses: `CANCELLED` becomes `STOPPED`, `PENDING` is gone, `EXPIRED` is new; node runs add `READY`, `WAITING_CHILDREN`, `PARTIAL` and `STOPPED`. Runs of 2026.0.0 are not migrated.
 :::
 

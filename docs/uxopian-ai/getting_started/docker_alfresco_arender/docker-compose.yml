@@ -238,7 +238,8 @@ services:
 
   # ── ARender UI ───────────────────────────────────────────────────────────────
   arender-ui:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/arender-ui-uxopian:2023.16.0
+    # ARender UI with the Uxopian AI plugin: available on request through the Uxopian support portal
+    image: ${REGISTRY:-docker.uxopian.com/release}/arender-ui-uxopian:2023.16.0
     container_name: arender-ui
     mem_limit: 2g
     environment:
@@ -271,7 +272,7 @@ services:
 
   # ── ARender Document Service Broker ─────────────────────────────────────────
   service-broker:
-    image: artifactory.arondor.cloud:5001/arender-document-service-broker:2023.16.0
+    image: docker.uxopian.com/release/arender-document-service-broker:2023.16.0
     container_name: service-broker
     environment:
       - "DSB_KUBEPROVIDER_KUBE.HOSTS_DOCUMENT-CONVERTER=19999"
@@ -287,7 +288,7 @@ services:
 
   # ── ARender Document Renderer ────────────────────────────────────────────────
   document-renderer:
-    image: artifactory.arondor.cloud:5001/arender-document-renderer-pdfowl:2023.16.0
+    image: docker.uxopian.com/release/arender-document-renderer-pdfowl:2023.16.0
     container_name: document-renderer
     hostname: drn-service
     environment:
@@ -306,7 +307,7 @@ services:
 
   # ── ARender Document Text Handler ───────────────────────────────────────────
   document-text-handler:
-    image: artifactory.arondor.cloud:5001/arender-document-text-handler:2023.16.0
+    image: docker.uxopian.com/release/arender-document-text-handler:2023.16.0
     container_name: document-text-handler
     environment:
       - "DTH_EUREKA_INSTANCE_METADATA.MAP_HOST.NAME=document-text-handler"
@@ -323,7 +324,7 @@ services:
 
   # ── ARender Document Converter ──────────────────────────────────────────────
   document-converter:
-    image: artifactory.arondor.cloud:5001/arender-document-converter:2023.16.0
+    image: docker.uxopian.com/release/arender-document-converter:2023.16.0
     container_name: document-converter
     environment:
       - "DCV_EUREKA_INSTANCE_METADATA.MAP_HOST.NAME=document-converter"
@@ -376,7 +377,7 @@ services:
   # Pre-built image pulled from the registry — no local build needed.
   # Not exposed directly — accessed through the gateway at /share/uxopian-ai/
   uxopian-ai:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
     container_name: uxopian-ai
     environment:
       - JAVA_OPTS=-Xmx768m -Xms512m
@@ -409,7 +410,7 @@ services:
   # Pre-built image pulled from the registry — no local build needed.
   # Exposes uxopian-ai at /share/uxopian-ai/ — validates Alfresco Share sessions.
   gateway-service:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
     container_name: gateway-service
     environment:
       - JAVA_OPTS=-Xmx768m -Xms512m
