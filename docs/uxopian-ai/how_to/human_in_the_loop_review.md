@@ -273,7 +273,7 @@ By default, uxopian-ai uploads every document it shows to ARender. Since 2026.1.
 
 uxopian-ai still checks the path (tenant folder, extension, symbolic links), then asks ARender to open `<rendition-root>/<tenant>/<path>`. If ARender refuses, it logs a warning and uploads the file as before.
 
-:::danger Keep the rendition broker private
+:::danger[Keep the rendition broker private]
 The broker's REST API needs no authentication and `authorized.paths` knows nothing about tenants: anyone who reaches the broker can download the mounted files. Never expose it outside the cluster or the Docker network, and leave `DefaultURLParser` out of the viewer's `arender.server.url.parsers.beanNames`.
 :::
 

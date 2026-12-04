@@ -10,7 +10,7 @@ content_hash: 7087fd61b611bac9aba79d7d9de4ff0b2c6fcaaceae282ef4b8c08513cac7c56
 
 A custom tool is a Java method that the LLM can call during a conversation. Tools give the LLM the ability to perform actions: query a database, call an external API, read a file. This guide explains how to write a tool, package it, and deploy it.
 
-:::tip No Java needed for small tools
+:::tip[No Java needed for small tools]
 If the tool is a short computation or a data transformation, you can write it in JavaScript from the admin console instead, with no build and no restart. See [Code modules](../how_to/code_modules.md).
 :::
 
@@ -63,7 +63,7 @@ Create a standard Maven project. Add the required dependencies: the LangChain4J 
 </dependency>
 ```
 
-The `integration-api` artifact (named `annotation` before 2026.0.0) is published to the Arondor Artifactory registry (`artifactory.arondor.cloud`). See [Registry access](../getting_started/registry_access.md) for repository configuration. Set `${uxopian-ai.version}` to the Uxopian AI release version you are targeting.
+The `integration-api` artifact (named `annotation` before 2026.0.0) is not on Maven Central: it is available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Set `${uxopian-ai.version}` to the Uxopian AI release version you are targeting.
 
 ### 2. Write the tool class
 
