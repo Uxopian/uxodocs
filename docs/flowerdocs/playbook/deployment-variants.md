@@ -7,6 +7,19 @@ description: Where and how to run FlowerDocs, from a single evaluation VM to a m
 
 # Deployment Variants
 
+:::tip[TL;DR]
+- **On-premise JARs:** one server per component, run as `systemd` services. Run by the customer's IT team, or by the integrator for them.
+- **Docker Compose on one VM:** the fastest way to evaluate FlowerDocs; not a production layout as delivered. Run by the customer's IT team or the integrator.
+- **Kubernetes:** ARender and Uxopian AI ship Helm charts, FlowerDocs ships container images, OpenSearch and Redis stay outside the cluster. Run by the customer's IT team or the integrator.
+- **Your own cloud account:** Option 1 or Option 3 in your AWS, Azure or Google Cloud tenant, self-managed by your team or the integrator.
+- **FlowerSaaS:** a managed platform run by an infrastructure / SaaS operator (a Uxopian partner or the integrator), with Uxopian supplying the software and support.
+- **Multi-tenancy:** one platform and one OpenSearch serve many scopes; each scope gets its own indexes, data model and directory configuration.
+:::
+
+<div align="center">
+<img src="/img/flowerdocs-playbook/deployment-cover.png" alt="The five FlowerDocs deployment options side by side: on-premise JARs, Docker Compose, Kubernetes, your own cloud account and FlowerSaaS, with who operates each one" width="820" />
+</div>
+
 Decide how FlowerDocs will run before you design the first scope. The choice drives who operates the platform, how upgrades happen, and how many customers or business units one installation can serve. FlowerDocs runs in five deployment shapes. This article walks through each one, then explains the multi-tenancy model that matters most to teams evaluating FlowerDocs and to integrators planning deployments for several customers.
 
 Every shape runs the same building blocks (see [Before getting started](/docs/flowerdocs/install/getting-started)):
@@ -18,19 +31,27 @@ Every shape runs the same building blocks (see [Before getting started](/docs/fl
 - A **content store** for the files themselves: a file system (local or NFS) or Amazon S3
 - An **LDAP directory** for users and groups
 
-What changes from one shape to the next is who runs these components, and where.
+What changes from one shape to the next is who runs these components, and where. The diagrams below use four actors: **customer users** (business users working in the FlowerDocs GUI), the **integrator** (the team that installs and configures FlowerDocs), **Uxopian** (the vendor, which supplies the software and support) and the **infrastructure / SaaS operator** (whoever runs the servers: the customer's IT team when the customer hosts the platform itself, or a Uxopian partner or the integrator).
 
 ## Option 1: On-premise with executable JARs
+
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-on-premise-jars.png" alt="Option 1: FlowerDocs GUI, FlowerDocs Core, ARender HMI and ARender Rendition on separate servers inside the enterprise network, with OpenSearch, Redis, the LDAP directory and the content store; customer users reach the GUI, the integrator administers Core, Uxopian supplies the JARs, and the customer IT team or the integrator operates the servers" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
 
 FlowerDocs GUI, FlowerDocs Core and ARender HMI ship as executable JARs (`flower-docs-gui-webapp`, `flower-docs-core-webapp`, `arondor-arender-hmi-spring-boot`), each configured by a properties file in its own directory. They are installed as Linux `systemd` services, the only service model that is tested and supported. The supported and qualified operating system is Amazon Linux 2023; other Linux distributions work if they can install the required JDK ({{javaVersion}} LTS).
 
 The [prerequisites](/docs/flowerdocs/install/prerequisites#sizing) state that FlowerDocs GUI, FlowerDocs Core and ARender HMI must be installed on **separate servers**, and recommend isolating ARender Rendition, Redis and OpenSearch on their own machines as well. A production layout is therefore a set of VMs, one per component, rather than one large server.
 
-This is the shape for teams that do not run containers, or that work in restricted networks where pulling images from a registry is not an option. Every file comes from the [Uxopian download portal](https://downloads.uxopian.com) and can be checked against its `.sha256` file before it is copied inside the perimeter. The cost is operational: you install, patch and upgrade each JVM and each third-party component yourself.
+This is the shape for teams that do not run containers, or that work in restricted networks where pulling images from a registry is not an option. Every file comes from the [Uxopian download portal](https://downloads.uxopian.com) and can be checked against its `.sha256` file before it is copied inside the perimeter. The cost is operational: your IT team, or the integrator for you, installs, patches and upgrades each JVM and each third-party component.
 
 See [Installation process](/docs/flowerdocs/install/install-process) and [Launch](/docs/flowerdocs/install/start).
 
 ## Option 2: Docker Compose on one VM
+
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-docker-compose.png" alt="Option 2: one VM running the flowerdocs-stack.yml containers (FlowerDocs GUI on port 8080, FlowerDocs Core on port 8081, ARender HMI, OpenSearch, Redis, OpenLDAP and the one-shot CLM) on the flowerdocs-net network, the arender-stack.yml ARender Rendition container, and an optional Uxopian AI stack joining flowerdocs-net; images are pulled from docker.uxopian.com/release" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
 
 The fastest way to get a working FlowerDocs. The `flower-templates` package, downloaded from the [Uxopian download portal](https://downloads.uxopian.com), contains a `docker` folder with two Compose stacks:
 
@@ -45,6 +66,10 @@ See [Docker installation](/docs/flowerdocs/install/docker).
 
 ## Option 3: Kubernetes
 
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-kubernetes.png" alt="Option 3: a Kubernetes cluster running the FlowerDocs container images, the ARender Helm chart (rendition and viewer) and the optional Uxopian AI Helm charts (ai-standalone and gateway-service), with OpenSearch and Redis run as external services outside the cluster" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
+
 For teams that already run Kubernetes, the components split into two groups:
 
 - **ARender** ships a Helm chart (an `arender` parent chart with `rendition` and `viewer` sub-charts), with autoscaling, persistent storage, ingress and Hazelcast clustering. See [ARender Kubernetes Helm](/docs/arender/installation/kubernetes-helm).
@@ -58,7 +83,11 @@ When you run several ARender HMI instances for high availability, enable session
 
 ## Option 4: In your own cloud account
 
-FlowerDocs can run in your own AWS, Azure or Google Cloud account. This is **self-managed**, not SaaS: you choose the region, you own the infrastructure, and you operate it, using either of the two shapes above:
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-own-cloud.png" alt="Option 4: a customer cloud account on AWS, Azure or Google Cloud running either VMs as in Option 1 or managed Kubernetes as in Option 3, with content on a file system or Amazon S3; the customer's cloud team or the integrator operates it" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
+
+FlowerDocs can run in your own AWS, Azure or Google Cloud account. This is **self-managed**, not SaaS: you choose the region and own the infrastructure, and your cloud team (or the integrator for you) operates it, using either of the two shapes above:
 
 - **VMs**, following Option 1. On AWS, Amazon Linux 2023 is the qualified operating system.
 - **Managed Kubernetes**, following Option 3, with OpenSearch and Redis run as external services.
@@ -70,13 +99,21 @@ For content storage, FlowerDocs Core supports two connectors (see [Content stora
 
 Pick this shape when data residency, network isolation or existing cloud contracts mean the platform must live in your tenant.
 
-## Option 5: FlowerSaaS, managed by Uxopian
+## Option 5: FlowerSaaS, a managed platform
 
-Uxopian runs the platform for you. You get a managed FlowerDocs with regular updates to the latest FlowerDocs versions, and monitoring and support under an SLA. Your team works on the business side (scopes, data model, workflows, integrations) and does not install, patch or upgrade anything.
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-flowersaas.png" alt="Option 5: FlowerSaaS, a managed FlowerDocs platform run by an infrastructure / SaaS operator (a Uxopian partner or the integrator), with Uxopian supplying the software and support; customer users reach the GUI in a browser, customer systems call the Core REST API, and the integrator configures scopes, data model, workflows and integrations" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
+
+An infrastructure / SaaS operator runs the platform for you: a Uxopian partner or the integrator. Uxopian supplies the software, the regular updates to the latest FlowerDocs versions, and product support. You get a managed FlowerDocs with monitoring and support under an SLA. Your team works on the business side (scopes, data model, workflows, integrations) and does not install, patch or upgrade anything.
 
 Contact Uxopian for availability, hosting region and service terms.
 
 ## Multi-tenancy: one platform, many scopes
+
+<div style={{margin:'1.5rem 0'}}>
+<img src="/img/flowerdocs-playbook/deployment-multi-tenancy.png" alt="Multi-tenancy: one shared FlowerDocs platform (Core and GUI, job engine, platform properties) serves Scope A, Scope B and further scopes, each with its own data model, authentication and directory configuration and caches; one OpenSearch cluster holds a separate index set per scope, so a new scope adds indexes, not a new cluster" style={{width:'100%',height:'auto',display:'block'}} />
+</div>
 
 A [scope](/docs/flowerdocs/concepts/scope) is FlowerDocs' unit of isolation: it separates the data and configuration of different customers or businesses while they use the same platform. Users pick it with the `scope` URL parameter (`/gui?scope=...`), and access to it is controlled by the scope's own access control list.
 
@@ -123,11 +160,11 @@ The FlowerDocs integration of Uxopian AI requires FlowerDocs 2026.
 | Factor | On-prem JARs | Docker Compose | Kubernetes | Your own cloud | FlowerSaaS |
 |---|---|---|---|---|---|
 | **Setup effort** | High | Low | High | Medium to high | Low |
-| **Who operates it** | You | You | You | You | Uxopian |
-| **Scaling** | Add VMs by hand | One VM | Replicas, autoscaling for ARender | VMs or managed Kubernetes | Managed by Uxopian |
+| **Who operates it** | Your IT, or the integrator | Your IT, or the integrator | Your IT, or the integrator | Your cloud team, or the integrator | SaaS operator: a Uxopian partner or the integrator |
+| **Scaling** | Add VMs by hand | One VM | Replicas, autoscaling for ARender | VMs or managed Kubernetes | Managed by the SaaS operator |
 | **Upgrades** | Per JAR, per server | Change image tags | Charts and image tags | As the underlying shape | Done for you |
 | **Best for** | No containers, restricted networks | Evaluation, demos, POCs | Teams with a Kubernetes platform | Data residency in your tenant | Teams that want no infrastructure |
 
 ## Key takeaway
 
-Start with Docker Compose to learn the product, then pick the production shape by who should operate the platform: your own team on premises or in your cloud, or Uxopian through FlowerSaaS. Whatever the shape, plan in scopes, not in installations. One well-sized platform can host many isolated tenants, and that, more than the choice of VMs or containers, is what keeps a multi-customer deployment affordable to run and upgrade.
+Start with Docker Compose to learn the product, then pick the production shape by who should operate the platform: your own team or the integrator, on premises or in your cloud, or a SaaS operator (a Uxopian partner or the integrator) through FlowerSaaS. Whatever the shape, plan in scopes, not in installations. One well-sized platform can host many isolated tenants, and that, more than the choice of VMs or containers, is what keeps a multi-customer deployment affordable to run and upgrade.
