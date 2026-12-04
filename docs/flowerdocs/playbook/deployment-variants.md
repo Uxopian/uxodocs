@@ -10,7 +10,7 @@ description: Where and how to run FlowerDocs, from a single evaluation VM to a m
 :::tip[TL;DR]
 - **On-premise JARs:** one server per component, run as `systemd` services. Run by the customer's IT team, or by the integrator for them.
 - **Docker Compose on one VM:** the fastest way to evaluate FlowerDocs; not a production layout as delivered. Run by the customer's IT team or the integrator.
-- **Kubernetes:** ARender and Uxopian AI ship Helm charts, FlowerDocs ships container images, OpenSearch and Redis stay outside the cluster. Run by the customer's IT team or the integrator.
+- **Kubernetes:** FlowerDocs, ARender and Uxopian AI each deploy with a Helm chart; OpenSearch and Redis stay outside the cluster. Run by the customer's IT team or the integrator.
 - **Your own cloud account:** Option 1 or Option 3 in your AWS, Azure or Google Cloud tenant, self-managed by your team or the integrator.
 - **FlowerSaaS:** a managed platform run by an infrastructure / SaaS operator (a Uxopian partner or the integrator), with Uxopian supplying the software and support.
 - **Multi-tenancy:** one platform and one OpenSearch serve many scopes; each scope gets its own indexes, data model and directory configuration.
@@ -67,15 +67,16 @@ See [Docker installation](/docs/flowerdocs/install/docker).
 ## Option 3: Kubernetes
 
 <div style={{margin:'1.5rem 0'}}>
-<img src="/img/flowerdocs-playbook/deployment-kubernetes.png" alt="Option 3: a Kubernetes cluster running the FlowerDocs container images, the ARender Helm chart (rendition and viewer) and the optional Uxopian AI Helm charts (ai-standalone and gateway-service), with OpenSearch and Redis run as external services outside the cluster" style={{width:'100%',height:'auto',display:'block'}} />
+<img src="/img/flowerdocs-playbook/deployment-kubernetes.png" alt="Option 3: a Kubernetes cluster running the FlowerDocs Helm chart (FlowerDocs GUI, FlowerDocs Core, ARender HMI and the CLM job), the ARender Helm chart (rendition and viewer) and the optional Uxopian AI Helm charts (ai-standalone and gateway-service), with OpenSearch and Redis run as external services outside the cluster" style={{width:'100%',height:'auto',display:'block'}} />
 </div>
 
-For teams that already run Kubernetes, the components split into two groups:
+For teams that already run Kubernetes, FlowerDocs, ARender and Uxopian AI all deploy with Helm charts:
 
+- **FlowerDocs** ships a Helm chart that deploys FlowerDocs Core, FlowerDocs GUI, ARender HMI and the CLM job, from the container images on the Uxopian registry (`flower-docs-core`, `flower-docs-gui`, `flower-docs-arender-hmi`, `flower-docs-clm`). The chart is not yet documented on this site: request the chart and its values from Uxopian through a ticket on the Uxopian support portal.
 - **ARender** ships a Helm chart (an `arender` parent chart with `rendition` and `viewer` sub-charts), with autoscaling, persistent storage, ingress and Hazelcast clustering. See [ARender Kubernetes Helm](/docs/arender/installation/kubernetes-helm).
 - **Uxopian AI**, if you add it, ships two Helm charts: `ai-standalone` for the AI backend and `gateway-service` for the routing and authentication layer. See [Uxopian AI on Kubernetes](/docs/uxopian-ai/installation/kubernetes).
 
-FlowerDocs itself is delivered as container images on the same registry (`flower-docs-core`, `flower-docs-gui`, `flower-docs-clm`, `flower-docs-arender-hmi`). This documentation does not describe a Helm chart for FlowerDocs: the images can be orchestrated on Kubernetes like any other container, with OpenSearch and Redis run as external services rather than inside the cluster. Contact Uxopian for guidance before designing a FlowerDocs deployment on Kubernetes.
+OpenSearch and Redis run as external services rather than inside the cluster.
 
 :::note[ARender HMI behind a load balancer]
 When you run several ARender HMI instances for high availability, enable session affinity on each HMI. Hazelcast in ARender HMI is not functional with FlowerDocs and must not be activated. See [Installation process](/docs/flowerdocs/install/install-process#arender-hmi).
@@ -162,8 +163,8 @@ The FlowerDocs integration of Uxopian AI requires FlowerDocs 2026.
 | **Setup effort** | High | Low | High | Medium to high | Low |
 | **Who operates it** | Your IT, or the integrator | Your IT, or the integrator | Your IT, or the integrator | Your cloud team, or the integrator | SaaS operator: a Uxopian partner or the integrator |
 | **Scaling** | Add VMs by hand | One VM | Replicas, autoscaling for ARender | VMs or managed Kubernetes | Managed by the SaaS operator |
-| **Upgrades** | Per JAR, per server | Change image tags | Charts and image tags | As the underlying shape | Done for you |
-| **Best for** | No containers, restricted networks | Evaluation, demos, POCs | Teams with a Kubernetes platform | Data residency in your tenant | Teams that want no infrastructure |
+| **Upgrades** | Per JAR, per server | Change image tags | Helm charts (FlowerDocs, ARender, Uxopian AI) and image tags | As the underlying shape | Done for you |
+| **Best for** | No containers, restricted networks | Evaluation, demos, POCs | Teams with a Kubernetes platform; charts and values from Uxopian | Data residency in your tenant | Teams that want no infrastructure |
 
 ## Key takeaway
 
