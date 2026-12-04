@@ -185,7 +185,7 @@ The provider exposes annotation CRUD endpoints:
 | `/annotations/{annotationId}` | DELETE | Delete an annotation |
 | `/documents/permissions` | GET | Since 2026.5.0. The user's [permissions](../features/permissions.md) on a document |
 | `/documents/watermarks` | GET | Since 2026.5.0. The [watermarks](../features/watermarks.md) of a document |
-| `/auth/user` | GET | Since 2026.5.0. Validates the user's token for the broker, in the OAuth2 mode. See [Broker authentication](#broker-authentication) |
+| `/auth/user` | GET | Since 2026.5.0. Validates the user's token for the broker, in the OAuth2 mode |
 
 ### Permissions
 
@@ -235,20 +235,6 @@ arender.permissions.facts-cache-ttl=60s
 ```
 
 To change it, set your own `defaults`, `rules` or `annotation-rules`: see [Changing the shipped policy](../features/permissions.md#changing-the-shipped-policy). To watermark documents, see [Watermarks](../features/watermarks.md).
-
-### Broker authentication
-
-In the OAuth2 mode (`oauth2ObjectStoreProvider`), the provider can validate the user's token for the broker. Declare it as the validating provider in the broker configuration:
-
-```yaml title="application.yml (broker)"
-arender:
-    security:
-        provider-token:
-            header: Authorization
-            provider: filenet
-```
-
-The broker then calls `GET /auth/user` on the provider with the user's `Authorization` header, and forwards the token to it. See [Security: Token validated by a provider](../../concepts/security-model.md#token-validated-by-a-provider).
 
 ## 5. Verification
 

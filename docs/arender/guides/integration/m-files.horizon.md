@@ -61,6 +61,8 @@ services:
       - "ARENDER_SERVER_MFILES_AUTHENTICATION_TOKEN=<m-files-rest-api-token>"
     ports:
       - "8789:8789"
+    volumes:
+      - mfiles-annotations:/arender/annotations
 
   service-broker:
     image: artifactory.arondor.cloud:5001/arender-document-service-broker:{{version}}
@@ -72,6 +74,9 @@ services:
       - "REGISTRY_PROVIDERS_MFILES_WHITELISTED_PARAMS=objectType,docId,versionId,fileId,title"
       - "REGISTRY_DEFAULT_PROVIDER=mfiles"
     # ... rendition services omitted for brevity
+
+volumes:
+  mfiles-annotations:
 ```
 
 ## 4. Configuration
@@ -140,6 +145,7 @@ Both modes use a single identity to reach M-Files. Documents are therefore fetch
 | `arender.server.mfiles.authentication.username` | (empty) | Service account login (service-account mode) |
 | `arender.server.mfiles.authentication.password` | (empty) | Service account password (service-account mode) |
 | `arender.server.mfiles.authentication.vault-guid` | (empty) | Target vault GUID (service-account mode) |
+| `arender.server.mfiles.annotations.path` | `annotations` | Since 2026.5.0. Folder of the XFDF annotation files, relative to the working directory (`/arender` in the image) when not absolute. See [Annotation access](#annotation-access) |
 
 ### Request parameters
 
@@ -195,13 +201,36 @@ For the data model, see [Providers — Document model](./providers.md#document-m
 
 ### Annotation access
 
-The `mfiles-provider` implements only the document endpoint:
+The provider exposes annotation CRUD endpoints:
 
 | Endpoint | Method | Description |
 |---|---|---|
 | `/documents` | GET | Retrieve document content |
+| `/annotations` | GET | Since 2026.5.0. Retrieve all annotations for a document |
+| `/annotations/ids` | GET | Since 2026.5.0. Retrieve annotation identifiers |
+| `/annotations/{annotationId}` | GET | Since 2026.5.0. Retrieve a single annotation |
+| `/annotations` | POST | Since 2026.5.0. Create an annotation |
+| `/annotations/{annotationId}` | PUT | Since 2026.5.0. Update an annotation |
+| `/annotations/{annotationId}` | DELETE | Since 2026.5.0. Delete an annotation |
+| `/documents/permissions` | GET | Since 2026.5.0. The user's [permissions](../features/permissions.md) on a document |
+| `/documents/watermarks` | GET | Since 2026.5.0. The [watermarks](../features/watermarks.md) of a document |
 
-It does **not** expose annotation endpoints. Annotations therefore fall back to the broker's default storage (XFDF files or JDBC, depending on your backend configuration). See [Providers — Annotations through providers](./providers.md#annotations-through-providers).
+The annotation endpoints take the same request parameters as `/documents`. See [Providers — Annotations through providers](./providers.md#annotations-through-providers).
+
+The provider stores the annotations of each M-Files file in one XFDF file, the format of the Classic M-Files connector, under `arender.server.mfiles.annotations.path` (`/arender/annotations` in the image). Mount this folder on a persistent volume, shared by every replica of the provider.
+
+- The annotations are keyed by object type, object ID, file ID and file version. They stay on the content they were drawn on, and remain visible on the new object versions that a property change creates.
+- A multi-file object opened as a whole keeps its own annotations, apart from those of its files.
+- Before each call, the provider reads the object version from M-Files with the caller's token, so a caller that M-Files refuses never reaches the annotations.
+
+M-Files does not name the caller, so the provider records no annotation creator. The shipped annotation rule `everybody moderates` lets every user update and delete every annotation and redaction, as the Classic M-Files connector does:
+
+```properties title="application.properties (shipped)"
+arender.permissions.policy.annotation-rules[0].name=everybody moderates
+arender.permissions.policy.annotation-rules[0].grant=ANNOTATION_UPDATE,ANNOTATION_DELETE,REDACTION_UPDATE,REDACTION_DELETE
+```
+
+To restrict it, set your own `annotation-rules`: see [Changing the shipped policy](../features/permissions.md#changing-the-shipped-policy).
 
 ### Permissions
 
