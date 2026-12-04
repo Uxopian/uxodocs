@@ -354,7 +354,7 @@ filenet:
   #     multiValued: false
 ```
 
-The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and resolved from the Arondor Artifactory, not Maven Central.
+The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and not on Maven Central: they are resolved from the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 See [Integrate with FileNet](../how_to/integrate_with_filenet.mdx) for deployment steps, including the ICN plugin and the gateway's `FileNetProvider` JWT settings.
 

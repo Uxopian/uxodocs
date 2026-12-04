@@ -56,9 +56,9 @@ flowchart LR
 
 ```bash
 kubectl create secret docker-registry regcred \
-  --docker-server=artifactory.arondor.cloud:5001 \
-  --docker-username=<your-username> \
-  --docker-password=<your-password> \
+  --docker-server=docker.uxopian.com \
+  --docker-username=release \
+  --docker-password=<your-token> \
   --namespace=<your-namespace>
 ```
 
@@ -70,7 +70,7 @@ Create a `values-ai.yaml` overriding the defaults for your environment:
 
 ```yaml
 image:
-  registry: artifactory.arondor.cloud:5001
+  registry: docker.uxopian.com/release
   repository: uxopian-ai
   tag: "2026.1.0"
 
@@ -226,7 +226,7 @@ Create a `values-gateway.yaml`. The most important section is `files.application
 
 ```yaml
 image:
-  repository: artifactory.arondor.cloud:5001/uxopian-gateway
+  repository: docker.uxopian.com/release/uxopian-gateway
   tag: "2026.1.0"
 
 hazelcast:
