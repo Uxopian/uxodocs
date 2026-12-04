@@ -27,6 +27,7 @@ content_hash: 5304c287cc5d91e3c940c6475bfda507b055ca1ecbbf80c0e49c27868c269cb6
 | advanced.searchexplorer.max.characterLength      | Sets up the maximum character length allowed                                                     | integer | 255     |
 | advanced.searchexplorer.updates.enabled          | If true, search is updated on annotation refresh when the the advanced search explorer is active | boolean | false   |
 | advanced.searchexplorer.search.highlight.enabled | If true, the button for search and highlight is enabled                                          | boolean | true    |
+| advanced.searchexplorer.default.scope            | Search scope selected by default in the advanced search explorer: AllDocuments (every open document, searched one after the other), AllPages (current document) or CurrentPage. The explorer returns to this scope when the search is cleared. Any other value falls back to AllPages | string  | AllPages |
 
 ## annotation
 

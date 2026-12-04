@@ -58,6 +58,26 @@ The drop-down list on the left allows you to choose the scope of the search:
 - Current page
 - All documents
 
+The scope selected when the search explorer opens is configurable. The explorer returns to this scope when the search is reset.
+It is also the scope of the search from the top panel when `topPanel.search.default` is `false`, since that search opens in the search explorer.
+
+| Property                              | Description                                                                                                                                                                                      | Default value |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| advanced.searchexplorer.default.scope | Scope selected by default: `AllPages` (the whole document), `CurrentPage` or `AllDocuments` (all the documents of a set, searched one after the other). Any other value falls back to `AllPages` | AllPages      |
+
+```properties
+advanced.searchexplorer.default.scope=AllDocuments
+```
+
+:::note
+If you ship your own full copy of `arender-hmi-configuration.xml`, add the `defaultScope` property to the `advancedSearchOptions` bean. Otherwise, `advanced.searchexplorer.default.scope` is ignored and the search starts on the current document.
+
+```xml
+<property name="defaultScope" value="${advanced.searchexplorer.default.scope}" />
+```
+
+:::
+
 The drop-down list on the right allows you to choose the target content of the search:
 
 - With annotations

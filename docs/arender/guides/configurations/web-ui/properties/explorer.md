@@ -99,6 +99,7 @@ The table below enumerates specific configuration related to thumbs.
 | Sets up the maximum character length allowed                                        | advanced.searchexplorer.max.characterLength      | 255           | Integer |
 | Search is updated on annotation refresh when the advanced search explorer is active | advanced.searchexplorer.updates.enabled          | false         | Boolean |
 | The button for search and highlight is enabled                                      | advanced.searchexplorer.search.highlight.enabled | true          | Boolean |
+| Search scope selected by default in the advanced search explorer: AllDocuments (every open document, searched one after the other), AllPages (current document) or CurrentPage. The explorer returns to this scope when the search is cleared. Any other value falls back to AllPages | advanced.searchexplorer.default.scope            | AllPages      | String  |
 
 ## Hyperlink explorer
 
