@@ -5,7 +5,7 @@
     "date": "2026-12-07",
     "description": "Fifth minor on the 2026 line: user permissions and watermarks for provider-based deployments, followed by ARender Horizon, links in documents, multi-view drag and drop, and Classic, Rendition and security fixes.",
     "slug": "/release-note/arender/v2026.5.0/release-notes",
-    "hasUpgradeNotes": false,
+    "hasUpgradeNotes": true,
     "latest": true
   },
   {
