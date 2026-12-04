@@ -58,8 +58,7 @@ services:
       start_period: 20s
 
   uxopian-ai:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
-    # image: docker.uxopian.com/preview/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
       opensearch:
         condition: service_healthy
@@ -79,8 +78,7 @@ services:
       - ./config:/app/config:ro
 
   uxopian-gateway:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
-    # image: docker.uxopian.com/preview/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
       - uxopian-ai
     ports:
@@ -95,7 +93,7 @@ volumes:
   opensearch-data:
 ```
 
-The Cloudsmith public registry (`docker.uxopian.com/preview/`) does not require login. Uncomment the `docker.uxopian.com` image lines and remove the default registry lines to use it instead of Artifactory.
+The images come from `docker.uxopian.com/release`. Log in before starting the stack with `docker login docker.uxopian.com -u release -p <your-token>`; see [Registry access](../getting_started/registry_access.md) to request a token.
 
 ## Gateway configuration
 

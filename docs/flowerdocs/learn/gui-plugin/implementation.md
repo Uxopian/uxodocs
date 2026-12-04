@@ -15,8 +15,7 @@ This plugin can be consumed from and through **FlowerDocs GUI**. It will expose 
 
 ## Prerequisites
 
-This tutorial is based on Maven and requires the use of the Arondor Artifactory in which the FlowerDocs libraries are implemented.
-If you are extern to Arondor, please ask the FlowerDocs support to get the mentioned librairies.
+This tutorial is based on Maven and requires the FlowerDocs libraries, available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 ## Set up
 

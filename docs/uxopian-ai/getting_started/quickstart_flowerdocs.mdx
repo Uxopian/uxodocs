@@ -79,7 +79,7 @@ Run the same `flower-docs-clm` image your FlowerDocs deployment uses, on its net
 ```bash
 docker run --rm --network=flowerdocs-net \
   --volume="$PWD/conf:/clm/uxopian-ai-scope/conf" \
-  artifactory.arondor.cloud:5001/flower-docs-clm:{{version}} \
+  docker.uxopian.com/release/flower-docs-clm:<flowerdocs-version> \
   update-config --template=uxopian-ai-scope --scope=DEFAULT --password=<yourPassword> \
   --ws.url=http://flower-docs-core:8081/core/rest --data.dir=/clm/
 ```

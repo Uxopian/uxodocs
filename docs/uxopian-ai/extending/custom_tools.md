@@ -63,7 +63,7 @@ Create a standard Maven project. Add the required dependencies: the LangChain4J 
 </dependency>
 ```
 
-The `integration-api` artifact (named `annotation` before 2026.0.0) is published to the Arondor Artifactory registry (`artifactory.arondor.cloud`). See [Registry access](../getting_started/registry_access.md) for repository configuration. Set `${uxopian-ai.version}` to the Uxopian AI release version you are targeting.
+The `integration-api` artifact (named `annotation` before 2026.0.0) is not on Maven Central: it is available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Set `${uxopian-ai.version}` to the Uxopian AI release version you are targeting.
 
 ### 2. Write the tool class
 

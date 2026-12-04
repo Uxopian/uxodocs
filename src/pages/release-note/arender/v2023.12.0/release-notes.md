@@ -49,7 +49,7 @@ The ARender Web-UI now correctly load-balances requests across all configured re
 This release introduces a few changes that may require action:
 
 **Maven Repository Update**
-To support the extended security support with Spring 5.x/Spring Boot 2.x, developers and integrators must add the dedicated Uxopian Cloudsmith repository to their `Maven settings.xml` configuration file. Without this, Maven projects using ARender dependencies may fail to build correctly with only the Artifactory repositories.
+To support the extended security support with Spring 5.x/Spring Boot 2.x, developers and integrators must add the dedicated Uxopian Cloudsmith repository to their `Maven settings.xml` configuration file. Without this, Maven projects using ARender dependencies may fail to build correctly without it.
 
 **Session Management Changes**
 A change to session management was implemented to disable Spring Session Hazelcast as ARender FileNet for FlowerDocs connector already uses Spring Session Redis which caused some conflict. This may impact integrators who are using session affinity.

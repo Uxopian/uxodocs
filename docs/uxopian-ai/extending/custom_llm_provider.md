@@ -68,7 +68,7 @@ Add the `model` module from uxopian-gateway as a dependency. It contains the `Au
 </project>
 ```
 
-The `model` artifact is published to the Arondor Artifactory registry (`artifactory.arondor.cloud`). Set `${uxopian-gateway.version}` to the gateway release version you are targeting.
+The `model` artifact is not on Maven Central: it is available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Set `${uxopian-gateway.version}` to the gateway release version you are targeting.
 
 ### 2. Implement the AuthProvider interface
 

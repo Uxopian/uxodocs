@@ -2,7 +2,7 @@
 # Documentation: https://doc.uxopian.com/docs/arender/installation/docker-compose
 #
 # Usage:
-#   docker login artifactory.arondor.cloud:5001
+#   docker login docker.uxopian.com -u release -p <your-token>
 #   docker-compose up -d
 #
 # Verify:
@@ -10,7 +10,7 @@
 
 services:
   service-broker:
-    image: artifactory.arondor.cloud:5001/arender-document-service-broker:${ARENDER_VERSION:-2026.0.0}
+    image: docker.uxopian.com/release/arender-document-service-broker:${ARENDER_VERSION:-2026.0.0}
     ports:
       - "8761:8761"
     environment:
@@ -22,7 +22,7 @@ services:
       - arender-tmp:/arender/tmp
 
   document-converter:
-    image: artifactory.arondor.cloud:5001/arender-document-converter:${ARENDER_VERSION:-2026.0.0}
+    image: docker.uxopian.com/release/arender-document-converter:${ARENDER_VERSION:-2026.0.0}
     environment:
       - "DCV_EUREKA_INSTANCE_METADATA.MAP_HOST.NAME=document-converter"
       - "DCV_APP_EUREKA_HOSTNAME=service-broker"
@@ -31,7 +31,7 @@ services:
       - arender-tmp:/arender/tmp
 
   document-renderer:
-    image: artifactory.arondor.cloud:5001/arender-document-renderer-pdfowl:${ARENDER_VERSION:-2026.0.0}
+    image: docker.uxopian.com/release/arender-document-renderer-pdfowl:${ARENDER_VERSION:-2026.0.0}
     environment:
       - "DRN_EUREKA_INSTANCE_METADATA.MAP_HOST.NAME=document-renderer"
       - "DRN_EUREKA_INSTANCE_HOSTNAME=service-broker"
@@ -40,7 +40,7 @@ services:
       - arender-tmp:/arender/tmp
 
   document-text-handler:
-    image: artifactory.arondor.cloud:5001/arender-document-text-handler:${ARENDER_VERSION:-2026.0.0}
+    image: docker.uxopian.com/release/arender-document-text-handler:${ARENDER_VERSION:-2026.0.0}
     environment:
       - "DTH_EUREKA_INSTANCE_METADATA.MAP_HOST.NAME=document-text-handler"
       - "DTH_EUREKA_INSTANCE_HOSTNAME=service-broker"
