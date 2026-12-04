@@ -223,29 +223,39 @@ The provider stores the annotations of each M-Files file in one XFDF file, the f
 - A multi-file object opened as a whole keeps its own annotations, apart from those of its files.
 - Before each call, the provider reads the object version from M-Files with the caller's token, so a caller that M-Files refuses never reaches the annotations.
 
-M-Files does not name the caller, so the provider records no annotation creator. The shipped annotation rule `everybody moderates` lets every user update and delete every annotation and redaction, as the Classic M-Files connector does:
-
-```properties title="application.properties (shipped)"
-arender.permissions.policy.annotation-rules[0].name=everybody moderates
-arender.permissions.policy.annotation-rules[0].grant=ANNOTATION_UPDATE,ANNOTATION_DELETE,REDACTION_UPDATE,REDACTION_DELETE
-```
-
-To restrict it, set your own `annotation-rules`: see [Changing the shipped policy](../features/permissions.md#changing-the-shipped-policy).
+M-Files does not name the caller, so the provider records no annotation creator. The shipped annotation rule `everybody moderates` lets every user update and delete every annotation and redaction, as the Classic M-Files connector does. See [Permissions](#permissions) to restrict it.
 
 ### Permissions
 
 Since 2026.5.0, the provider answers the user's [permissions](../features/permissions.md) from its [permission policy](../features/permissions.md#permission-policy), on `GET /documents/permissions`, and the [watermarks](../features/watermarks.md) on `GET /documents/watermarks`.
 
-The shipped policy grants every permission except `DOCUMENT_UPLOAD`. Nothing is watermarked.
+M-Files does not name the caller, so the same answer serves every user and every document:
+
+- The provider supports no [condition](../features/permissions.md#conditions). A policy holds `defaults` and unconditional `rules` only.
+- No [repository limit](../features/permissions.md#repository-limits) applies: the policy alone decides.
+- The answer is reused for `arender.permissions.facts-cache-ttl`.
+
+#### Shipped policy
+
+| Users | Permissions |
+|---|---|
+| Every user | `DOCUMENT_READ`, `DOWNLOAD`, `DOWNLOAD_RENDERED`, `PRINT`, `VIEW_UNMARKED`, `DOWNLOAD_UNMARKED`, `PRINT_UNMARKED`, `DOCUMENT_CREATE`, `VERSION_CREATE`, `ANNOTATION_READ`, `ANNOTATION_CREATE`, `REDACTION_CREATE`, `REDACTION_SEE_THROUGH` |
+| Every user, on the annotations of other users | `ANNOTATION_UPDATE`, `ANNOTATION_DELETE`, `REDACTION_UPDATE`, `REDACTION_DELETE` |
+
+Every permission is granted except `DOCUMENT_UPLOAD`, as the broker granted before the provider answered permissions. Nothing is watermarked.
 
 ```properties title="application.properties (shipped)"
 arender.permissions.policy.defaults=\
   DOCUMENT_READ,DOWNLOAD,DOWNLOAD_RENDERED,PRINT,VIEW_UNMARKED,DOWNLOAD_UNMARKED,PRINT_UNMARKED,\
   DOCUMENT_CREATE,VERSION_CREATE,\
   ANNOTATION_READ,ANNOTATION_CREATE,REDACTION_CREATE,REDACTION_SEE_THROUGH
+arender.permissions.policy.annotation-rules[0].name=everybody moderates
+arender.permissions.policy.annotation-rules[0].grant=\
+  ANNOTATION_UPDATE,ANNOTATION_DELETE,REDACTION_UPDATE,REDACTION_DELETE
+arender.permissions.facts-cache-ttl=60s
 ```
 
-To change what the users may do, set your own `defaults`. For example, to watermark every view and every print, and forbid downloads:
+To change what the users may do, set your own `defaults` or `annotation-rules`. For example, to watermark every view and every print, and forbid downloads:
 
 ```yaml title="application.yml (provider)"
 arender:
