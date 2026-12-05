@@ -75,3 +75,5 @@ Redis is an in-memory database used mainly as a message broker.
 With FlowerDocs, it is used to manage certain caches as well as for its OperationHandler asynchronous processing queue mechanism.
 
 Default port : 6379.
+
+To compare the ways to deploy these components, from a single evaluation VM to a managed platform, see [Deployment variants](/docs/flowerdocs/playbook/deployment-variants).
