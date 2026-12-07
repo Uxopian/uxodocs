@@ -2,6 +2,16 @@
 viewer: horizon
 slug: /overview/horizon
 title: ARender Horizon
+description: "ARender Horizon overview: the React Web Component viewer (arender-ui), how it differs from ARender Classic, its backend and deployment."
+keywords:
+  - "Horizon"
+  - "Classic"
+  - "Classic vs Horizon"
+  - "React"
+  - "Web Component"
+  - "arender-ui"
+  - "npm"
+  - "reverse proxy"
 last_update:
   date: '2026-04-17T14:38:23.664Z'
   author: CI/CD Bot
@@ -64,3 +74,4 @@ If your host application supplies documents directly (for example, by uploading 
 - [Configuration](../installation/configuration.md): CORS setup, reverse proxy, backend connection
 - [Providers](../guides/integration/providers.md): load documents from Alfresco, FileNet, M-Files, or custom repositories
 - [Migrating from the Classic viewer](../guides/upgrade/migration-from-gwt.md): concept mapping and checklist
+- [What changes from 2023 to 2026: Classic vs Horizon](../guides/upgrade/2023-to-2026-classic-vs-horizon.mdx): side-by-side comparison for upgrade planning
