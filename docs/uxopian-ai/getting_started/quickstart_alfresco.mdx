@@ -10,14 +10,14 @@ content_hash: a91b765503239da27a852e976095b96d862c1d97aa7d30cb62c886413142d95c
 
 This guide starts a full Alfresco + ARender + Uxopian AI stack using Docker Compose. The result is an Alfresco Share instance where users can trigger AI actions (chat, summarize, translate, compare) from the Document Library context menu.
 
-:::warning Development stack only
+:::warning[Development stack only]
 This quickstart runs with the `dev` Spring profile. The gateway uses `AlfrescoProvider` to validate Alfresco Share sessions, but uxopian-ai itself has no authentication. Do not use this configuration in production. See [Integrate with Alfresco](../how_to/integrate_with_alfresco.mdx) for the production-ready setup.
 :::
 
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Access to the Arondor Artifactory registry (`artifactory.arondor.cloud:5001`). See [Registry access](./registry_access.md).
+- An access token for the Uxopian registry `docker.uxopian.com/release`, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). See [Registry access](./registry_access.md).
 - At least one LLM provider API key
 
 ## Step flow
@@ -25,7 +25,7 @@ This quickstart runs with the `dev` Spring profile. The gateway uses `AlfrescoPr
 ```mermaid
 flowchart LR
     A["Download ZIP<br/>+ alfresco-arender-files"] --> B["Set LLM key<br/>(.env)"]
-    B --> C["docker login<br/>(Artifactory)"]
+    B --> C["docker login<br/>(docker.uxopian.com)"]
     C --> D["docker compose build"]
     D --> E["docker compose up -d"]
     E --> F["AI actions in<br/>Alfresco Share"]
@@ -88,10 +88,10 @@ Then open `config/llm-clients-config.yml` and confirm `llm.default.provider` mat
 ### 3. Log in to the registry
 
 ```bash
-docker login artifactory.arondor.cloud:5001
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
-See [Registry access](./registry_access.md) for credentials.
+See [Registry access](./registry_access.md) to request a token.
 
 ### 4. Build the custom images
 

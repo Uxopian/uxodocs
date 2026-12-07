@@ -57,21 +57,21 @@ For production, allocate at least 1 Gi heap to OpenSearch and configure persiste
 | ARender (rendition broker) | Rendering documents in the [human review screen](../how_to/human_in_the_loop_review.md), reading non-PDF files with the document tools, OCR |
 | uxopian-code-sandbox | Running [code modules](../how_to/code_modules.md). Without it the feature is off |
 | A writable shared folder | The filesystem file connector and request attachments kept with `persist` |
+| FlowerDocs 2026 | The [FlowerDocs integration](../how_to/integrate_with_flowerdocs.mdx). Earlier FlowerDocs versions proxy through Zuul, which buffers streamed answers until they time out |
 
 ## Image registry access
 
-Container images are distributed through two registries:
+Container images are distributed through one registry:
 
 | Registry | Access | Images |
 |---|---|---|
-| `artifactory.arondor.cloud:5001` | Credentials required | `uxopian-ai`, `uxopian-gateway`, ARender images |
-| `docker.uxopian.com` | Public (preview channel) | `uxopian-ai`, `uxopian-gateway` |
+| `docker.uxopian.com/release` | Access token, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59); see [Registry access](../getting_started/registry_access.md) | `uxopian-ai`, `uxopian-gateway`, FlowerDocs and ARender images |
 
 For Kubernetes deployments, create an image pull secret named `regcred` pointing to the registry you use. See [Kubernetes deployment](./kubernetes.mdx).
 
 ## LLM provider
 
-At least one LLM provider API key is required. Supported providers: OpenAI, Anthropic, Azure OpenAI, Google Gemini, NuExtract. The provider and model are configured at runtime — no rebuild is needed to switch.
+At least one LLM provider API key (or a reachable local model server, such as Ollama) is required. Supported providers: OpenAI, Anthropic, Azure OpenAI, AWS Bedrock, Google Gemini, Mistral AI, HuggingFace, Ollama and NuExtract — see [LLM providers](../understanding/llm_providers.md), the reference list. The provider and model are configured at runtime — no rebuild is needed to switch.
 
 ## Network
 

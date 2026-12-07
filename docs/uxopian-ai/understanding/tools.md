@@ -201,7 +201,7 @@ Since 2026.0.0-ft4, two built-in tools let the assistant present **clickable cho
 
 When the assistant calls one of these tools, the chat and [Quick Prompt](./quick_prompt.md) components render the options as buttons. The user's selection is sent back as an ordinary follow-up message, so the conversation continues normally. These tools are also used to obtain **explicit confirmation before destructive operations** (such as `revertToVersion` or applying a redaction): the description of a destructive tool tells the model to ask for confirmation through `presentChoices` (plain text renders no control) and what to do if the user refuses. This is carried by the tool description, not enforced by the server.
 
-:::note Custom chat UIs
+:::note[Custom chat UIs]
 The assistant emits the choices as a JSON block in its message content; the standard chat and Quick Prompt components parse and render it automatically. A custom UI that displays raw assistant message content should detect and handle this JSON block.
 :::
 

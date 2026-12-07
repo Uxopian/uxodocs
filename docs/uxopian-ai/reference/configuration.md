@@ -43,7 +43,7 @@ tools:
 
 Since 2026.0.0-ft5, requests can carry a gateway-issued `X-Gateway-Auth` assertion instead of bare `X-User-*` headers.
 
-:::danger The secret is mandatory since 2026.0.0
+:::danger[The secret is mandatory since 2026.0.0]
 `internal-auth.jwt.secret` is required in **every** profile, `dev` included: `ai-standalone` **refuses to start** without it. Before, a missing secret simply switched verification off and let any caller choose its tenant and roles with bare `X-User-*` headers. Every non-Helm deployment (Docker, plain Java, Compose) must now set `INTERNAL_AUTH_JWT_SECRET` (at least 32 bytes) on `ai-standalone` **and** on the gateway, with the same value. The Helm chart already required it; it also accepts an existing Secret through `appConfig.internalAuth.existingSecret` (the Secret must carry the key `INTERNAL_AUTH_JWT_SECRET`). With the `dev` profile the assertion itself is still not verified.
 :::
 
@@ -86,7 +86,7 @@ opensearch:
   password: ${OPENSEARCH_PASSWORD:}
 ```
 
-:::note Removed in 2026.0.0
+:::note[Removed in 2026.0.0]
 `opensearch.force-refresh-index` (`OPENSEARCH_FORCE_REFRESH_INDEX`) no longer exists. If it is still set in your files or Helm values (`appConfig.openSearch.forceRefresh`), it is harmless but does nothing.
 :::
 
@@ -283,7 +283,7 @@ Properties of the [plan](../understanding/agentic_plans.md) engine, under `agent
 | `agentic.run-cache-size` | `500` | Runs kept in that cache |
 | `agentic.ready-hints-enabled` | `true` | Wake workers through Hazelcast when a node becomes ready |
 
-:::caution Removed in 2026.1.0
+:::caution[Removed in 2026.1.0]
 `agent.execution.reservation-millis`, `agent.execution.pickup-interval-millis` and `agent.execution.supervisor-enabled` are ignored. Use `agentic.node-reservation-millis` and `agentic.pickup-interval-millis`.
 :::
 
@@ -354,7 +354,7 @@ filenet:
   #     multiValued: false
 ```
 
-The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and resolved from the Arondor Artifactory, not Maven Central.
+The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and not on Maven Central: they are resolved from the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 See [Integrate with FileNet](../how_to/integrate_with_filenet.mdx) for deployment steps, including the ICN plugin and the gateway's `FileNetProvider` JWT settings.
 

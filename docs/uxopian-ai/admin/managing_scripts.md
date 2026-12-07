@@ -65,7 +65,7 @@ Open a script to reach its detail page, which provides a code editor and the scr
 | **Force publish** | (In the Scan & publish dropdown.) Deploys the current draft **without** scanning. Use with care — the action is logged and attributed. |
 | **Delete** | Removes the script after confirmation. |
 
-:::note Content is edited through the draft only
+:::note[Content is edited through the draft only]
 You cannot modify a script's deployed content directly. All edits go through the draft; publishing promotes the draft to the deployed content.
 :::
 

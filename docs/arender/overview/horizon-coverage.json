@@ -1,5 +1,5 @@
 {
-  "asOf": "2026.4.0",
+  "asOf": "2026.5.0",
   "profiles": [
     {
       "id": "view",
@@ -29,7 +29,8 @@
     {
       "id": "rights",
       "title": "Control who can do what",
-      "summary": "Authentication by the host application or OAuth2. In development for 2026.5.0: permissions per user and per document from your repository (view, download, print, upload, annotate)."
+      "summary": "Permissions per user and per document from your repository: view, download, print, upload, annotate.",
+      "newIn": "2026.5.0"
     },
     {
       "id": "advanced",
@@ -132,7 +133,8 @@
       "profile": "view",
       "classic": "Available",
       "horizon": "Available",
-      "version": "2026.0.0"
+      "version": "2026.0.0",
+      "note": "Since 2026.5.0, users without annotation rights can rotate pages too."
     },
     {
       "id": "full-screen-mode",
@@ -184,7 +186,7 @@
       "classic": "Available",
       "horizon": "Available",
       "version": "2026.4.0",
-      "note": "Resizable views, open a document in a new view from its thumbnail, annotate in any view."
+      "note": "Resizable views, open a document in a new view from its thumbnail, annotate in any view. Since 2026.5.0: drag a thumbnail into the views and reorder views by drag and drop."
     },
     {
       "id": "open-several-documents-as-one-set",
@@ -204,7 +206,7 @@
       "classic": "Available",
       "horizon": "Available",
       "version": "2026.0.0",
-      "note": "Classic can also open a URL typed by the user."
+      "note": "Since 2026.5.0, requires the upload permission. Classic can also open a URL typed by the user."
     },
     {
       "id": "reason-shown-when-a-document-cannot-be-opened-password-prote",
@@ -266,7 +268,7 @@
       "feature": "Follow links inside PDF documents (to a page or a web address)",
       "profile": "view",
       "classic": "Available",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0"
     },
     {
@@ -305,7 +307,7 @@
       "classic": "Available",
       "horizon": "Available",
       "version": "2026.0.0",
-      "note": "New print dialog in 2026.4.0."
+      "note": "New print dialog in 2026.4.0. Since 2026.5.0, follows the print permission of each document."
     },
     {
       "id": "print-with-annotations",
@@ -636,7 +638,7 @@
       "feature": "Watermark on the spreadsheet data view",
       "profile": "view",
       "classic": "n/a",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0"
     },
     {
@@ -673,7 +675,7 @@
       "feature": "Per-user and per-document permissions (view, download, print, upload, annotate)",
       "profile": "rights",
       "classic": "Available",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0",
       "note": "Read from the document repository through the provider."
     },
@@ -683,7 +685,7 @@
       "feature": "Read-only and locked annotations",
       "profile": "rights",
       "classic": "Available",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0"
     },
     {
@@ -692,7 +694,7 @@
       "feature": "Annotation visibility by user rights (security levels)",
       "profile": "rights",
       "classic": "Available",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0"
     },
     {
@@ -701,7 +703,7 @@
       "feature": "Annotation permissions (create, reply, change status)",
       "profile": "rights",
       "classic": "Available",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0"
     },
     {
@@ -729,7 +731,7 @@
       "feature": "Custom request headers from the host page (for example a CSRF token)",
       "profile": "rights",
       "classic": "n/a",
-      "horizon": "Now",
+      "horizon": "Available",
       "version": "2026.5.0",
       "note": "Set through the JavaScript API."
     },
@@ -806,7 +808,8 @@
       "profile": "embed",
       "classic": "Available",
       "horizon": "Available",
-      "version": "2026.4.0"
+      "version": "2026.4.0",
+      "note": "Moving a view added in 2026.5.0."
     },
     {
       "id": "javascript-events-page-document-load-failure-annotation-chan",
