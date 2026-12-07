@@ -76,4 +76,4 @@ With FlowerDocs, it is used to manage certain caches as well as for its Operatio
 
 Default port : 6379.
 
-To compare the ways to deploy these components, from a single evaluation VM to a managed platform, see [Deployment variants](/docs/flowerdocs/playbook/deployment-variants).
+To compare the ways to deploy these components, from a single development machine to a managed platform, see [Deployment variants](/docs/flowerdocs/playbook/deployment-variants).

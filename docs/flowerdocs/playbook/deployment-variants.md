@@ -53,7 +53,11 @@ See [Installation process](/docs/flowerdocs/install/install-process) and [Launch
 <img src="/img/flowerdocs-playbook/deployment-docker-compose.png" alt="Option 2, for development and evaluation only: one machine running the flowerdocs-stack.yml containers (FlowerDocs GUI on port 8080, FlowerDocs Core on port 8081, ARender HMI, OpenSearch, Redis, OpenLDAP and the one-shot CLM) on the flowerdocs-net network, the arender-stack.yml ARender Rendition container, and an optional Uxopian AI stack joining flowerdocs-net; images are pulled from docker.uxopian.com/release" style={{width:'100%',height:'auto',display:'block'}} />
 </div>
 
-Docker Compose is for **development and evaluation only**, not for production. It is the fastest way to get a working FlowerDocs. The `flower-templates` package, downloaded from the [Uxopian download portal](https://downloads.uxopian.com), contains a `docker` folder with two Compose stacks:
+:::caution[Development and testing only]
+Docker Compose is for development, testing and evaluation only. It is not supported for production. For production, use [on-premise JARs on machines](#option-1-on-premise-with-executable-jars), [Kubernetes with the Helm charts](#option-3-kubernetes), [your own cloud account](#option-4-in-your-own-cloud-account) or [FlowerSaaS](#option-5-flowersaas-a-managed-platform).
+:::
+
+Docker Compose is the fastest way to get a working FlowerDocs. The `flower-templates` package, downloaded from the [Uxopian download portal](https://downloads.uxopian.com), contains a `docker` folder with two Compose stacks:
 
 - `arender-stack.yml` starts ARender Rendition.
 - `flowerdocs-stack.yml` starts FlowerDocs Core, FlowerDocs GUI and ARender HMI, together with **OpenSearch, Redis and OpenLDAP**.
