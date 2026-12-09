@@ -82,7 +82,7 @@ No sensitive document data is ever exposed.
 The viewer loads the Mixpanel SDK from the ARender server and sends the analytics to `https://api-eu.mixpanel.com`. That host is the only address the user's browser must reach: allow it in your proxy and, if you set a Content-Security-Policy, in its `connect-src` directive.
 
 :::note
-Before 2026.6.0, the viewer also downloaded the SDK from `https://cdn.mxpnl.com`. Where that address was blocked, product analytics never started.
+Before 2026.6.0, the viewer also downloaded the SDK from `https://cdn.mxpnl.com`, so two addresses had to be allowed: `https://cdn.mxpnl.com` for the SDK and `https://api-eu.mixpanel.com` for the analytics. With only the API host allowed, product analytics never started.
 :::
 
 To disable product analytics, set `arender.data.analytics.enabled` to `false`. Neither the SDK nor any event is then requested.
