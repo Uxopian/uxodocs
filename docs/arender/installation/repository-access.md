@@ -10,14 +10,14 @@ ARender artifacts are distributed through several channels, depending on whether
 
 **Uxopian Cloudsmith is the distribution channel for every ARender artifact** — binaries, Maven libraries, Docker images and the npm package. The former Arondor Artifactory repository is not available outside Uxopian: if you are upgrading from a version older than 2023.12.0, replace your Artifactory configuration with the Cloudsmith configuration below.
 
-| What you need | Channel | Credentials |
+| What you need | Channel | Access |
 |---|---|---|
-| Installers and application binaries | Cloudsmith `uxopian/release` | Cloudsmith user ID and API key |
-| Maven libraries (connector and API development) | Cloudsmith `uxopian/release` and `uxopian/herodevs-proxy` | Cloudsmith user ID and API key |
-| Docker images | Cloudsmith `uxopian/release` | Cloudsmith user ID and API key |
+| Installers and application binaries | Cloudsmith `uxopian/release`, through the [Uxopian download portal](https://downloads.uxopian.com) | Download portal token |
+| Maven libraries (connector and API development) | Cloudsmith `uxopian/release` and `uxopian/herodevs-proxy` | One token per repository |
+| Docker images | Cloudsmith `uxopian/release`, served from `docker.uxopian.com` | Registry access token |
 | `arender-ui` npm package | Cloudsmith `uxopian/uxopian-public` | None — public registry |
 
-A single Cloudsmith account covers all of them. To request access, contact the ARender Support Team at arender-support@uxopian.com.
+Each Cloudsmith repository has its own access rights: a token issued for one repository does not open the others, so request access to every channel you need. To request access, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 ## Maven libraries
 
@@ -28,7 +28,7 @@ Maven libraries are published to two Cloudsmith repositories:
 | `uxopian-release` | `https://dl.cloudsmith.io/basic/uxopian/release/maven/` | ARender libraries and APIs |
 | `uxopian-herodevs` | `https://dl.cloudsmith.io/basic/uxopian/herodevs-proxy/maven/` | Extended-support third-party dependencies |
 
-Both repositories require authentication. Add the following to your `settings.xml`, located at `~/.m2/`:
+Both repositories require authentication, each with its own token. Add the following to your `settings.xml`, located at `~/.m2/`:
 
 ```xml title="~/.m2/settings.xml"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -40,12 +40,12 @@ Both repositories require authentication. Add the following to your `settings.xm
     <server>
       <id>uxopian-release</id>
       <username>CLOUDSMITH_ID</username>
-      <password>CLOUDSMITH_TOKEN</password>
+      <password>RELEASE_TOKEN</password>
     </server>
     <server>
       <id>uxopian-herodevs</id>
       <username>CLOUDSMITH_ID</username>
-      <password>CLOUDSMITH_TOKEN</password>
+      <password>HERODEVS_TOKEN</password>
     </server>
   </servers>
 
@@ -71,14 +71,14 @@ Both repositories require authentication. Add the following to your `settings.xm
 </settings>
 ```
 
-Replace **CLOUDSMITH_ID** with your Cloudsmith user ID and **CLOUDSMITH_TOKEN** with your Cloudsmith API key.
+Replace **CLOUDSMITH_ID** with your Cloudsmith user ID, **RELEASE_TOKEN** with the token issued for `uxopian-release` and **HERODEVS_TOKEN** with the token issued for `uxopian-herodevs`.
 
-:::note
-Use your Cloudsmith username without the leading `@` — `jane-doe`, not `@jane-doe`, which is rejected with a 401 error. Your email address is accepted as well. Authenticate with your API key, not your account password.
+:::warning
+The two tokens are distinct: the `uxopian-release` token does not give access to `uxopian-herodevs`. Set the token matching each repository on its own `<server>`.
 :::
 
 :::note
-One API key covers every repository your Cloudsmith account can reach, so the same user ID and key work for `uxopian-release` and `uxopian-herodevs`. If you were issued per-repository entitlement tokens instead of an account API key, set the token matching each repository on its own `<server>`.
+Use your Cloudsmith username without the leading `@` — `jane-doe`, not `@jane-doe`, which is rejected with a 401 error. Your email address is accepted as well. Authenticate with the repository token, not your account password.
 :::
 
 :::note
@@ -89,9 +89,9 @@ Connector and API development that consumes these libraries is covered in the [i
 
 ## Binaries
 
-Installers and packaged applications — the Rendition engine installer, the Spring Boot WEB-UI package, the connector JARs and the API Javadoc — are published to the Cloudsmith `uxopian/release` repository and require the same Cloudsmith credentials as the Maven libraries.
+Installers and packaged applications — the Rendition engine installer, the Spring Boot WEB-UI package, the connector JARs and the API Javadoc — are published to the Cloudsmith `uxopian/release` repository. Download them from the [Uxopian download portal](https://downloads.uxopian.com), which requires a token.
 
-Per-version download links are listed in the release notes of each version, under the **Download** section. See the [ARender release notes](/release-note/arender/).
+The release notes of each version link to the portal under the **Download** section. See the [ARender release notes](/release-note/arender/).
 
 ## npm package
 
@@ -111,10 +111,10 @@ The same registry also serves `@uxopian/arender-rendition-mcp`. The full integra
 
 ## Docker images
 
-Docker images are published to the Cloudsmith `uxopian/release` repository, served from the `docker.uxopian.com` registry. Authenticate with the same Cloudsmith user ID and API key as the Maven repositories:
+Docker images are published to the Cloudsmith `uxopian/release` repository, served from the `docker.uxopian.com` registry. Log in with the registry access token issued to you:
 
 ```bash
-docker login docker.uxopian.com
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
 Images are then addressed as `docker.uxopian.com/release/<image>:<version>`:
@@ -130,9 +130,8 @@ docker pull docker.uxopian.com/release/arender-ui-springboot:{{version}}
 | `arender-document-converter` | Format conversion |
 | `arender-document-renderer-pdfowl` | Page rendering |
 | `arender-document-text-handler` | Text extraction |
-| `arender-alfresco-provider` | Alfresco provider (Horizon) |
-| `arender-filenet-provider` | FileNet provider (Horizon) |
-| `arender-mfiles-provider` | M-Files provider (Horizon) |
+
+The Horizon provider images (`arender-alfresco-provider`, `arender-filenet-provider`, `arender-mfiles-provider`) are not addressed this way: their registry path is available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 Deployment manifests using these images are covered in [Docker Compose](./docker-compose.md).
 
