@@ -79,6 +79,16 @@ No sensitive document data is ever exposed.
 
 ## Configuration
 
-For product analytics to function, ensure that the URL `https://api-eu.mixpanel.com` is reachable from the user's machine.
+The viewer loads the Mixpanel SDK from the ARender server and sends the analytics to `https://api-eu.mixpanel.com`. That host is the only address the user's browser must reach: allow it in your proxy and, if you set a Content-Security-Policy, in its `connect-src` directive.
 
-To disable product analytics, set `arender.data.analytics.enabled` to `false`. To send the analytics to your own Mixpanel project instead of the Uxopian one, set `arender.data.analytics.token` to the token of that project. See [Viewer configuration](../reference/viewer-configuration.md#global-display) for the full list of properties.
+:::note
+Before 2026.6.0, the viewer also downloaded the SDK from `https://cdn.mxpnl.com`. Where that address was blocked, product analytics never started.
+:::
+
+To disable product analytics, set `arender.data.analytics.enabled` to `false`. Neither the SDK nor any event is then requested.
+
+To send the analytics to your own Mixpanel project instead of the Uxopian one, set `arender.data.analytics.token` to the token of that project.
+
+Since 2026.6.0, to send the analytics through a proxy or to another collector, set `arender.data.analytics.api.host` to its URL, for example `https://analytics-proxy.example.com`. The viewer then posts each event to `<host>/track/`, in the Mixpanel format (`data=` followed by the event in JSON). Leave it empty to use `https://api-eu.mixpanel.com`.
+
+See [Viewer configuration](../reference/viewer-configuration.md#global-display) for the full list of properties.
