@@ -3,10 +3,10 @@ viewer: horizon
 slug: /guides/upgrade/migration-from-gwt
 title: Migration from GWT
 last_update:
-  date: '2026-04-17T14:38:23.664Z'
+  date: '2026-09-29T08:57:33.869Z'
   author: CI/CD Bot
 sidebar_position: 7
-content_hash: f2276defaa63f3c301d9a922cf4a553ac48ad0924e8c788d974df28bf3e012e9
+content_hash: b15d023733f05f9ace2c4a7c86be2e31fedc3c3e75bb3d581309b5e6ace6efd7
 ---
 
 # Migration from GWT
@@ -32,6 +32,8 @@ This page maps GWT viewer concepts to their React UI equivalents. Use it as a re
 | Server-side annotation storage config | Same (backend is shared) | XFDF, JDBC, or REST storage |
 | Rendition properties | Same (backend is shared) | Broker and rendition services are unchanged |
 
+This table maps concepts. For entry points — what to call instead of each `arender.jsapi` method — see the [Classic to Horizon call table](./classic-to-horizon-call-table.md).
+
 ## What stays the same
 
 The entire backend stack is shared between both viewers:
@@ -56,10 +58,10 @@ You do not need to change your backend deployment when switching viewers.
 
 ## Migration checklist
 
-1. Install the `arender-ui` npm package (or a framework wrapper) in your host application
+1. Install the `arender-ui` npm package in your host application
 2. Replace `<iframe>` embeds with `<arender-element>` Web Component
 3. Set up a reverse proxy or CORS configuration for the broker API routes
 4. Update JavaScript integrations to use the `window.ARender` / `element.ARender` API, moving the document parameters out of the iframe URL and into `openDocument(params)` — URL-encoding every value
-5. If using repository connectors (Alfresco, FileNet), deploy the corresponding provider microservice and register it in the broker
-6. Test core workflows: viewing, annotation, search, redaction
-7. Verify features you depend on are available in the React UI (see [key capabilities](../../overview/horizon.md#key-capabilities))
+5. If using repository connectors (Alfresco, FileNet, M-Files), deploy the corresponding provider microservice and register it in the broker
+6. Test core workflows: viewing, annotation, search
+7. Verify features you depend on are available in the React UI (see [key capabilities](../../overview/horizon.md#feature-availability))

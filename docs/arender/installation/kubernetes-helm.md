@@ -19,7 +19,7 @@ ARender provides Helm charts for deploying to Kubernetes. The chart creates depl
 - Helm 3.x
 - A storage class supporting ReadWriteMany (for the shared tmp volume)
 - Access to the Uxopian Helm repository
-- Docker registry authentication: run `docker login docker.uxopian.com` and create a Kubernetes image pull secret (see [Installation](#installation))
+- Docker registry authentication: run `docker login docker.uxopian.com -u release -p <your-token>` and create a Kubernetes image pull secret (see [Installation](#installation))
 
 ## Chart structure
 
@@ -32,10 +32,10 @@ Each sub-chart can also be installed standalone.
 
 ## Registry authentication
 
-ARender images are hosted on a private registry. Authenticate before pulling images:
+ARender images are hosted on the Uxopian registry `docker.uxopian.com/release`. Request an access token through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59), then authenticate before pulling images:
 
 ```bash
-docker login docker.uxopian.com
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
 For Kubernetes, create an image pull secret so that nodes can pull the images:
@@ -43,8 +43,8 @@ For Kubernetes, create an image pull secret so that nodes can pull the images:
 ```bash
 kubectl create secret docker-registry arender-registry \
   --docker-server=docker.uxopian.com \
-  --docker-username=<your-username> \
-  --docker-password=<your-password> \
+  --docker-username=release \
+  --docker-password=<your-token> \
   --namespace arender
 ```
 
@@ -59,8 +59,8 @@ global:
 ## Installation
 
 ```bash
-# Add the Helm repository
-helm repo add uxopian https://dl.cloudsmith.io/basic/uxopian/release/helm/charts/ --username <your_user> --password <your_api_key>
+# Add the Helm repository (URL and credentials available on request through the Uxopian support portal)
+helm repo add uxopian <uxopian-helm-repository-url> --username <your_user> --password <your_password>
 helm repo update
 
 # Install with default values
@@ -253,6 +253,8 @@ viewer:
 
 Hazelcast is configured for all charts. The service exposes port 5701 for inter-node communication.
 
+Clustering is enabled for the viewer when `viewer.replicaCount` is 2 or more or `viewer.autoscale.enabled` is `true`, and for the Document Service Broker when `rendition.broker.replicaCount` is 2 or more or `rendition.broker.autoscale.enabled` is `true`.
+
 ## Health probes
 
 All services have configurable liveness and readiness probes:
@@ -286,6 +288,24 @@ helm upgrade arender uxopian/arender \
   --namespace arender \
   -f my-values.yaml
 ```
+
+The deployments use the default `RollingUpdate` strategy: new pods start while the old ones are still running. This is fine as long as both versions embed the same Hazelcast minor version.
+
+:::warning Upgrades that change the Hazelcast minor version
+A Hazelcast member cannot join a cluster of another minor version. ARender 2026.4.0 moves from Hazelcast 5.5 to 5.7, so when clustering is enabled for the viewer or the broker, a rolling upgrade from 2026.3.x leaves the new pods restarting in a loop.
+
+Stop the old pods before upgrading:
+
+```bash
+kubectl get deployments --namespace arender
+kubectl scale deployment <viewer-deployment> <broker-deployment> --replicas=0 --namespace arender
+helm upgrade arender uxopian/arender \
+  --namespace arender \
+  -f my-values.yaml
+```
+
+`helm upgrade` restores the replica count set in your values. The HTTP sessions and the document cache held in Hazelcast are lost: users reopen their documents.
+:::
 
 ## Next steps
 

@@ -16,7 +16,7 @@ There is also no dev-mode shortcut to "just try it": every FileNet Content Engin
 
 - **IBM FileNet P8 + ICN 3.0+**, with **Content Engine 5.5.9 or later** (required for the `OpenTokenCredentials` bearer-token authentication used for per-caller impersonation).
 - Access to the CPE's **Liberty configuration**, to register OIDC trust for the plugin's signed JWT.
-- To build the plugin from source: **Java 8**, **Maven 3.6+**, and access to the Arondor Artifactory.
+- To build the plugin from source: **Java 8**, **Maven 3.6+**, and access to the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 - A running `uxopian-ai` + `uxopian-gateway` stack — the [Docker Compose quickstart](./quickstart.mdx) works as a base; you will point it at your FileNet deployment instead of using it standalone.
 
 ## The integration path
@@ -43,6 +43,10 @@ flowchart LR
 :::tip[Download — ICN plugin source]
 **<a href={require('../how_to/uxopian-icn-plugin.zip').default} download="uxopian-icn-plugin.zip">uxopian-icn-plugin.zip</a>** — Maven source project to build for your environment. Does not bundle IBM's proprietary `navigatorAPI.jar` (see [Phase 1.1](../how_to/integrate_with_filenet.mdx#11-supply-navigatorapijar)).
 :::
+
+## Admin console session
+
+The **AI Admin** button opens the console on a session built from a 30-second ICN token. When that session lapses, the console asks the ICN window for a fresh login by itself, provided the plugin is the 2026.0.0 build. See [Keep the admin console session alive](../how_to/integrate_with_filenet.mdx#keep-the-admin-console-session-alive).
 
 ## Next step
 

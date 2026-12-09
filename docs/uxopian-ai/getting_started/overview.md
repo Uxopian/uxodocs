@@ -24,6 +24,18 @@ Uxopian AI is a framework for embedding AI assistants inside legacy enterprise a
 | Prompt or assistant developer | [Prompts and templating](../understanding/prompts_and_templating.md) |
 | Gateway / route configuration | [Configure gateway routes](../how_to/configure_gateway_routes.md) |
 
+## Choose your installation mode
+
+For a **test or evaluation environment, use Docker Compose**: it is the path the quickstarts follow, and it starts OpenSearch, uxopian-ai and uxopian-gateway with one command. Use the bare archive only on hosts that have no container runtime.
+
+| Mode | Use it when | What you need to download | Start here |
+|---|---|---|---|
+| **Docker Compose** (recommended default) | Test, evaluation or single-host deployment, with Docker available | An example package from [Downloads](./downloads.mdx), and the container images from a registry | [Quickstart with Docker Compose](./quickstart.mdx), then [Docker Compose](../installation/docker.md) for a real authentication provider |
+| **Kubernetes (Helm)** | Production cluster, several replicas | The Helm charts, and the container images from a registry | [Kubernetes (Helm)](../installation/kubernetes.mdx) |
+| **Bare archive** (Java ZIP) | Only when the host has no container runtime | The uxopian-ai and uxopian-gateway package ZIPs, available on request (see [Downloads](./downloads.mdx#bare-archive-packages)) | [Bare archive](../installation/java.md) |
+
+Container images for Uxopian AI, FlowerDocs and ARender come from one registry, `docker.uxopian.com/release`, with an access token requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). The bare-archive ZIPs are available on request through the same portal. See [Registry access](./registry_access.md), and check [Requirements](../installation/requirements.md) before you start.
+
 ## System components
 
 ```mermaid
@@ -76,7 +88,7 @@ Nine providers are supported out of the box:
 | Mistral AI | `mistral-ai` |
 | HuggingFace | `huggingface` |
 | Ollama | `ollama` |
-| NuExtract | `nu-extract` |
+| NuExtract (document extraction, no streaming) | `nu-extract` |
 
 See [LLM providers](../understanding/llm_providers.md) for configuration details.
 

@@ -152,7 +152,7 @@ Set up a Maven module with the ARender rendition API as a dependency. For a comp
 
 Use `provided` scope because the HMI application already includes the API at runtime. Refer to the [sample connector POM](https://github.com/arondor-connectors/sample-connectors/blob/master/arender-sample-v2023/arender-sample-hmi-connector-v2023/pom.xml) for a complete list of dependencies.
 
-ARender libraries are published to the Uxopian Cloudsmith Maven repositories. Declare the `uxopian-release` and `uxopian-herodevs` repositories in your `~/.m2/settings.xml` before building — see [Repository access](../../installation/repository-access.md#maven-libraries) for the configuration and the credentials.
+ARender libraries are published to two Uxopian Cloudsmith Maven repositories, `uxopian-release` and `uxopian-herodevs`, each with its own access token. Declare both in your `~/.m2/settings.xml` before building: see [Repository access](../../installation/repository-access.md#maven-libraries) for the configuration and the credentials.
 
 Package the connector as a fat JAR using the `maven-assembly-plugin`:
 

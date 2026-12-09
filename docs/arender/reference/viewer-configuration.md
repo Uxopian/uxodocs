@@ -43,6 +43,7 @@ These properties control the viewer UI. Override them in `configurations/arender
 | `arender.pollLastVersion` | `true` | Enables ARender version check |
 | `arender.white.labeling` | `false` | Removes any ARender branding from the application |
 | `arender.data.analytics.enabled` | `true` | Enables data analytics |
+| `arender.data.analytics.token` | _(empty)_ | Mixpanel project token the analytics are sent to. Leave empty to send them to the Uxopian project |
 | `startup.loading.label` | `ARender` | Label displayed while the document starts to open |
 | `ui.legacy.enabled` | `true` | Enables the legacy GWT UI; set to `false` to use ReactJS components |
 | `notifications.duration` | `500` | Duration (ms) of legacy notifications |
@@ -346,6 +347,7 @@ These properties control the viewer UI. Override them in `configurations/arender
 | `advanced.searchexplorer.max.characterLength` | `255` | Maximum characters allowed |
 | `advanced.searchexplorer.updates.enabled` | `false` | Updates search results when annotations are refreshed |
 | `advanced.searchexplorer.search.highlight.enabled` | `false` | Enables the search and highlight button |
+| `advanced.searchexplorer.default.scope` | `AllDocuments` | Search scope selected by default in the advanced search panel: `AllDocuments` (every open document, searched one after the other), `AllPages` (current document) or `CurrentPage`. The panel returns to this scope when the search is cleared. Any other value falls back to `AllDocuments`.|
 
 ---
 

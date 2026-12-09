@@ -10,14 +10,14 @@ content_hash: 28e2343d9364293ef5576e9db4076430d1391d6cad3d1dfbdabbdbd497061a17
 
 This guide walks through running a local Uxopian AI stack with Docker Compose. The result is a working deployment with OpenSearch, uxopian-ai, and uxopian-gateway, accessible at `http://localhost:8085`.
 
-:::warning Development stack only
+:::warning[Development stack only]
 This quickstart uses `DevProvider` in the gateway and the `dev` Spring profile on `uxopian-ai`. Authentication is disabled. Do not use this configuration in a production or publicly accessible environment.
 :::
 
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Access to a Uxopian AI Docker registry (Cloudsmith public or Arondor Artifactory). See [Registry access](./registry_access.md).
+- An access token for the Uxopian registry `docker.uxopian.com/release`, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). See [Registry access](./registry_access.md).
 - At least one LLM provider API key (e.g., OpenAI, Anthropic, Gemini)
 
 ## Step flow
@@ -28,7 +28,7 @@ flowchart LR
     B --> C["docker compose up -d"]
     C --> D["Wait for health checks"]
     D --> E["Open http://localhost:8085"]
-    E --> F["Access admin UI"]
+    E --> F["Access admin UI<br/>(/admin)"]
 ```
 
 *Figure: Steps from download to a running stack.*
@@ -71,15 +71,19 @@ If you want to configure all provider options, copy `config/llm-clients-config.y
 
 ### 3. Log in to the registry
 
-**Cloudsmith (public preview):** no login required. The compose file includes the Cloudsmith image lines as comments — see [Registry access](./registry_access.md) to switch.
-
-**Artifactory (enterprise):**
+The compose file pulls `uxopian-ai` and `uxopian-gateway` from the registry set in the `REGISTRY` variable. Add it to your `.env` file:
 
 ```bash
-docker login artifactory.arondor.cloud:5001
+REGISTRY=docker.uxopian.com/release
 ```
 
-See [Registry access](./registry_access.md) for credentials and for instructions on switching to the Cloudsmith registry.
+Then log in with your access token:
+
+```bash
+docker login docker.uxopian.com -u release -p <your-token>
+```
+
+See [Registry access](./registry_access.md) to request a token.
 
 ### 4. Start the stack
 
@@ -111,9 +115,13 @@ Expected response:
 
 Open `http://localhost:8085` in your browser. The gateway is listening on port 8085.
 
-To access the admin UI, open the admin element page. Since 2026.0.0-ft5, `DevProvider` always injects a fixed development identity (`dev`, tenant `dev`, role `ADMIN`) regardless of any client-supplied headers — a hardening fix so it can never be used to forge an arbitrary user. There is no way to pick a different tenant through `DevProvider` headers anymore; use `FlowerDocsProvider`/`Fast2Provider` (or a real deployment) to test multi-tenant behavior.
+To access the admin UI, open `http://localhost:8085/admin`. Since 2026.0.0-ft5, `DevProvider` always injects a fixed development identity (`dev`, tenant `dev`, role `ADMIN`) regardless of any client-supplied headers — a hardening fix so it can never be used to forge an arbitrary user. There is no way to pick a different tenant through `DevProvider` headers anymore; use `FlowerDocsProvider`/`Fast2Provider` (or a real deployment) to test multi-tenant behavior.
 
 ## Configuration notes
+
+**Internal authentication secret.** The compose file sets `INTERNAL_AUTH_JWT_SECRET` on both `uxopian-ai` and `uxopian-gateway`, with a demo default. uxopian-ai refuses to start without it, in every profile. Put your own value (`openssl rand -base64 48`) in `.env` for anything but a local test.
+
+**Usage profile.** The first request of a surface (chat, Quick Prompt) creates a *usage profile* for it, which holds its tool permissions and its default provider and model. `LLM_DEFAULT_PROVIDER` and `LLM_DEFAULT_MODEL` only fill that profile. A prompt that names its own provider and model uses them instead. Edit the profile in the admin console under **Usage profiles**. See [Configure LLM providers](../how_to/configure_llm_providers.md#which-provider-and-model-runs-a-call).
 
 The gateway configuration (`gateway-application.yaml`) routes all traffic to `uxopian-ai:8080` using `DevProvider`. The admin API routes (`/api/v1/admin/**`) are marked public in this example.
 

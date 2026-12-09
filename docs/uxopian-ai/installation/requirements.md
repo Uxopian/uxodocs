@@ -17,7 +17,7 @@ flowchart TD
     C --> D[Obtain LLM provider API key]
     D --> E{Choose deployment model}
     E -->|Container runtime available| F[Kubernetes or Docker Compose]
-    E -->|No container runtime| G[Bare JAR on Java 21]
+    E -->|No container runtime| G[Bare JAR on Java 21+]
 ```
 
 *Figure: Prerequisite checklist before choosing a deployment model.*
@@ -29,9 +29,20 @@ flowchart TD
 | uxopian-ai | 512 Mi RAM, 0.5 CPU | JVM heap: `-Xmx768m -Xms512m` |
 | uxopian-gateway | 256 Mi RAM | JVM heap: `-Xmx256m -Xms256m` |
 | OpenSearch | 1 Gi RAM (single node) | Version `3.6.0` required |
-| Java | 21 | Required for bare JAR deployment only |
+| Java | 21 or later | Required for bare JAR deployment only. Container images ship their own Temurin 25 runtime. |
 
 For multi-replica deployments, both services use Hazelcast for session state distribution. See [Kubernetes deployment](./kubernetes.mdx) for cluster configuration.
+
+## Java runtime
+
+Both services are compiled for Java 21 bytecode, which is the **minimum** supported runtime, not a pinned version. Any later JDK runs them.
+
+| Deployment model | Java on the host | Runtime actually used |
+|---|---|---|
+| Kubernetes / Docker Compose | Not required | Temurin 25 (LTS), embedded in the container images |
+| Bare archive | Required, 21 or later | The JDK installed on the host |
+
+On Java 24 and later, start the JARs with `--enable-native-access=ALL-UNNAMED`. Without it the JVM emits restricted native access warnings for the dependencies that call native code. The container images already apply this flag. See [Bare archive](./java.md).
 
 ## OpenSearch
 
@@ -39,20 +50,28 @@ OpenSearch `3.6.0` is the supported version. uxopian-ai connects to OpenSearch o
 
 For production, allocate at least 1 Gi heap to OpenSearch and configure persistent volumes for the data directory.
 
+## Optional components
+
+| Component | Needed for |
+|---|---|
+| ARender (rendition broker) | Rendering documents in the [human review screen](../how_to/human_in_the_loop_review.md), reading non-PDF files with the document tools, OCR |
+| uxopian-code-sandbox | Running [code modules](../how_to/code_modules.md). Without it the feature is off |
+| A writable shared folder | The filesystem file connector and request attachments kept with `persist` |
+| FlowerDocs 2026 | The [FlowerDocs integration](../how_to/integrate_with_flowerdocs.mdx). Earlier FlowerDocs versions proxy through Zuul, which buffers streamed answers until they time out |
+
 ## Image registry access
 
-Container images are distributed through two registries:
+Container images are distributed through one registry:
 
 | Registry | Access | Images |
 |---|---|---|
-| `artifactory.arondor.cloud:5001` | Credentials required | `uxopian-ai`, `uxopian-gateway`, ARender images |
-| `docker.uxopian.com` | Public (preview channel) | `uxopian-ai`, `uxopian-gateway` |
+| `docker.uxopian.com/release` | Access token, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59); see [Registry access](../getting_started/registry_access.md) | `uxopian-ai`, `uxopian-gateway`, FlowerDocs and ARender images |
 
 For Kubernetes deployments, create an image pull secret named `regcred` pointing to the registry you use. See [Kubernetes deployment](./kubernetes.mdx).
 
 ## LLM provider
 
-At least one LLM provider API key is required. Supported providers: OpenAI, Anthropic, Azure OpenAI, Google Gemini, NuExtract. The provider and model are configured at runtime — no rebuild is needed to switch.
+At least one LLM provider API key (or a reachable local model server, such as Ollama) is required. Supported providers: OpenAI, Anthropic, Azure OpenAI, AWS Bedrock, Google Gemini, Mistral AI, HuggingFace, Ollama and NuExtract — see [LLM providers](../understanding/llm_providers.md), the reference list. The provider and model are configured at runtime — no rebuild is needed to switch.
 
 ## Network
 

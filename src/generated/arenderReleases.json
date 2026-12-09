@@ -1,12 +1,37 @@
 [
   {
+    "version": "v2026.5.0",
+    "title": "ARender v2026.5.0 - Release Notes",
+    "date": "2026-12-07",
+    "description": "Fifth minor on the 2026 line: user permissions and watermarks for provider-based deployments, followed by ARender Horizon, links in documents, multi-view drag and drop, and Classic, Rendition and security fixes.",
+    "slug": "/release-note/arender/v2026.5.0/release-notes",
+    "hasUpgradeNotes": true,
+    "latest": true
+  },
+  {
+    "version": "v2026.4.0",
+    "title": "ARender v2026.4.0 - Release Notes",
+    "date": "2026-11-02",
+    "description": "Fourth minor on the 2026 line: multi-view, a table of contents, comment zones and a refreshed interface in ARender Horizon, protected and corrupted document reporting, and Classic, Rendition and security fixes.",
+    "slug": "/release-note/arender/v2026.4.0/release-notes",
+    "hasUpgradeNotes": true
+  },
+  {
+    "version": "v2026.3.0",
+    "title": "ARender v2026.3.0 - Release Notes",
+    "date": "2026-10-02",
+    "description": "Third minor on the 2026 line: an Excel data view, a public JavaScript API and arrow, freehand and strikethrough annotations in ARender Horizon, redaction and PDF engine improvements, and Classic, Rendition and security fixes.",
+    "slug": "/release-note/arender/v2026.3.0/release-notes",
+    "hasUpgradeNotes": true,
+    "downloadVersion": "2026.3.1"
+  },
+  {
     "version": "v2026.2.0",
     "title": "ARender v2026.2.0 - Release Notes",
     "date": "2026-07-31",
     "description": "Second minor on the 2026 line: a new M-Files provider, underline and circle annotations plus a single document-opening API in ARender Horizon, and Classic annotation fixes, Rendition fixes and security hardening.",
     "slug": "/release-note/arender/v2026.2.0/release-notes",
-    "hasUpgradeNotes": true,
-    "latest": true
+    "hasUpgradeNotes": true
   },
   {
     "version": "v2026.1.0",
@@ -25,13 +50,38 @@
     "hasUpgradeNotes": true
   },
   {
-    "version": "v2023.22.0",
-    "title": "ARender v2023.22.0 - Release Notes",
-    "date": "2026-07-15",
-    "description": "Redaction fixes for scanned and large pages, annotation loading and interaction fixes, watermark positioning, EML conversion robustness, URL document-id handling, and a security upgrade.",
-    "slug": "/release-note/arender/v2023.22.0/release-notes",
+    "version": "v2023.25.0",
+    "title": "ARender v2023.25.0 - Release Notes",
+    "date": "2026-12-07",
+    "description": "A configurable default scope for the advanced search, including all the documents of a set, a fix for comments saved empty in Firefox, and security upgrades.",
+    "slug": "/release-note/arender/v2023.25.0/release-notes",
     "hasUpgradeNotes": true,
     "latest": true
+  },
+  {
+    "version": "v2023.24.0",
+    "title": "ARender v2023.24.0 - Release Notes",
+    "date": "2026-11-02",
+    "description": "Top-of-view option for page navigation in the JavaScript API, annotation display, signature check and search progress fixes, and security upgrades.",
+    "slug": "/release-note/arender/v2023.24.0/release-notes",
+    "hasUpgradeNotes": true
+  },
+  {
+    "version": "v2023.23.0",
+    "title": "ARender v2023.23.0 - Release Notes",
+    "date": "2026-10-08",
+    "description": "Redaction now removes vector graphics and form fields, PDFOwl and LibreOffice upgrades, email, HEIC and copy-paste fixes, Document Builder and annotation fixes, and security upgrades.",
+    "slug": "/release-note/arender/v2023.23.0/release-notes",
+    "hasUpgradeNotes": true,
+    "downloadVersion": "2023.23.1"
+  },
+  {
+    "version": "v2023.22.0",
+    "title": "ARender v2023.22.0 - Release Notes",
+    "date": "2026-07-17",
+    "description": "Redaction fixes for scanned and large pages, annotation loading and interaction fixes, watermark positioning, EML conversion robustness, URL document-id handling, and a security upgrade.",
+    "slug": "/release-note/arender/v2023.22.0/release-notes",
+    "hasUpgradeNotes": true
   },
   {
     "version": "v2023.21.0",

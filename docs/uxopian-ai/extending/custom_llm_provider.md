@@ -38,7 +38,7 @@ flowchart LR
 
 ## Prerequisites
 
-- Java 21
+- Java 21 or later (the provider JAR must target Java 21 bytecode)
 - Maven with access to the Uxopian AI artifact registry (see [Registry access](../getting_started/registry_access.md))
 
 ## Steps
@@ -68,7 +68,7 @@ Add the `model` module from uxopian-gateway as a dependency. It contains the `Au
 </project>
 ```
 
-The `model` artifact is published to the Arondor Artifactory registry (`artifactory.arondor.cloud`). Set `${uxopian-gateway.version}` to the gateway release version you are targeting.
+The `model` artifact is not on Maven Central: it is available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Set `${uxopian-gateway.version}` to the gateway release version you are targeting.
 
 ### 2. Implement the AuthProvider interface
 
@@ -293,7 +293,7 @@ cp target/my-auth-provider-1.0.0.jar ./provider/
 Alternatively, build a custom Docker image:
 
 ```dockerfile
-FROM artifactory.arondor.cloud:5001/uxopian-gateway:2026.0.0-ft3
+FROM docker.uxopian.com/release/uxopian-gateway:2026.1.0
 
 COPY ./target/my-auth-provider-1.0.0.jar /app/provider/
 ```

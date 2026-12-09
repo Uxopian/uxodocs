@@ -18,17 +18,17 @@ This guide assumes the React viewer is already integrated. If not, follow [Getti
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Access to the ARender Docker registry (credentials provided by Uxopian)
+- An access token for the Uxopian registry `docker.uxopian.com/release`, requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59)
 
 Log in to the ARender Docker registry. Docker will use these credentials to pull the ARender images when you start the stack in Step 4:
 
 ```bash
-docker login docker.uxopian.com
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
 All ARender artifacts — images, installers, Maven libraries and the `arender-ui` npm package — are distributed through Cloudsmith. See [Repository access](./repository-access.md) for the registry, the credentials and the migration from Artifactory.
 
-## Step 1 — Set up the rendition backend
+## Step 1: Set up the rendition backend
 
 The rendition backend is made up of four Docker images:
 
@@ -90,7 +90,7 @@ volumes:
 The `arender-tmp` volume must be accessible by all backend services. Documents are stored on this volume during processing. See [System architecture](../overview/architecture.md#shared-volume-constraints) for details.
 :::
 
-## Step 2 — Set up the reverse proxy
+## Step 2: Set up the reverse proxy
 
 The React viewer runs in the browser and calls the ARender broker's REST API. Since they run on different ports, browsers block these requests as cross-origin (CORS). A reverse proxy makes the three ARender API routes appear same-origin to the browser.
 
@@ -164,7 +164,7 @@ For other bundlers (webpack-dev-server, Angular CLI, etc.), refer to their equiv
 If OAuth2 is enabled on the rendition backend, use a BFF instead of a plain reverse proxy. See [Advanced configuration](./configuration.md#authentication-and-bff).
 :::
 
-## Step 3 — Configure authorized document sources
+## Step 3: Configure authorized document sources
 
 When loading documents by URL (via `openDocument()` or the `document` attribute with a `url` parameter), the broker must authorize the source domain. Add `DSB_AUTHORIZED_URLS` to the broker service in your `docker-compose.yml`:
 
@@ -182,7 +182,7 @@ Multiple origins are comma-separated:
 ```
 
 
-## Step 4 — Start the stack
+## Step 4: Start the stack
 
 Run the following command. Docker Compose pulls the ARender images from the registry (using the credentials from the login step) and starts all four containers:
 
@@ -198,9 +198,11 @@ docker-compose ps
 
 Then open [http://localhost:8761/health/records](http://localhost:8761/health/records) — all services should show as UP.
 
-## Optional — Providers
+## Connect a document repository (optional)
 
-To load documents from an external repository (Alfresco, FileNet), add a provider service and register it on the broker:
+To load documents from an external repository, the broker needs an endpoint that exposes the [Provider API](../reference/rest-api/provider-api.md). If your repository exposes this API itself, register its URL on the broker with `REGISTRY_PROVIDERS_<NAME>_BASE_URL` and skip the provider service.
+
+Otherwise (Alfresco, FileNet, M-Files), add a provider service and register it on the broker:
 
 ```yaml
 services:
@@ -211,7 +213,8 @@ services:
       - "REGISTRY_PROVIDERS_ALFRESCO_BASE_URL=http://alfresco-provider:8788"
 
   alfresco-provider:
-    image: docker.uxopian.com/release/arender-alfresco-provider:{{version}}
+    # Registry path of this image: available on request through the Uxopian support portal
+    image: <uxopian-registry>/arender-alfresco-provider:{{version}}
     ports:
       - 8788:8788
     environment:

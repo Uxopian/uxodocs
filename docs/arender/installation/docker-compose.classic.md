@@ -25,14 +25,14 @@ A full Classic deployment requires five containers:
 | Document Renderer | arender-document-renderer-pdfowl | 9091 | Page rendering |
 | Document Text Handler | arender-document-text-handler | 8899 | Text extraction |
 
-All images are available from `docker.uxopian.com`.
+All images are available from the Uxopian registry `docker.uxopian.com/release`. Request an access token by opening a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Packages are available on the [Uxopian download portal](https://downloads.uxopian.com).
 
 ## Prerequisites
 
-Log in to the ARender Docker registry before pulling images:
+Log in to the Uxopian registry with your access token before pulling images:
 
 ```bash
-docker login docker.uxopian.com
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
 All ARender artifacts — images, installers, Maven libraries and the npm package — are distributed through Cloudsmith. See [Repository access](./repository-access.md) for the registry, the credentials and the migration from Artifactory.

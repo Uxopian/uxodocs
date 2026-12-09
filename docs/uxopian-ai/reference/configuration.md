@@ -21,8 +21,10 @@ Controls the base URL, server port, Spring profiles, and tool settings.
 | `server.servlet.context-path` | `CONTEXT_PATH` | (empty) | Optional servlet context path prefix |
 | `tools.enabled` | `TOOLS_ENABLED` | `true` | Set to `false` to disable all tool execution |
 | `plugins.root.path` | `PLUGINS_ROOT_PATH` | `plugins/` | Directory scanned at startup for plugin JARs |
-| `plugins.tools.enabled-tags` | `PLUGINS_TOOLS_ENABLED_TAGS` | `flowerdocs,files` | Since 2026.0.0-ft5, this no longer gates which tools get *registered* at startup — every `@ToolService` in every plugin JAR present in `plugins/` is always registered. It now only seeds the default tool-tag whitelist on an auto-created [Application](../admin/managing_applications.md) (empty = `allowAllTools`). See [Plugin system](../understanding/plugin_system.md#filtering-tools-by-tag). |
+| `plugins.tools.enabled-tags` | `PLUGINS_TOOLS_ENABLED_TAGS` | `flowerdocs,files,interaction` | Since 2026.0.0-ft5, this no longer gates which tools get *registered* at startup — every `@ToolService` in every plugin JAR present in `plugins/` is always registered. It now only seeds the default tool-tag whitelist on an auto-created [usage profile](../admin/managing_applications.md) (empty = `allowAllTools`). See [Plugin system](../understanding/plugin_system.md#filtering-tools-by-tag). |
 | `spring.profiles.active` | `SPRING_PROFILES_ACTIVE` | (empty) | Active Spring profiles. Add `dev` to disable auth. |
+| `app.security.secret-key` | `APP_SECURITY_SECRET_KEY` | (built-in key) | AES key that encrypts the stored LLM provider secrets and, since 2026.1.0, the user token kept with a plan run. Base64 of 16, 24 or 32 bytes (`openssl rand -base64 32`); since 2026.1.0 any other value stops the startup. Unset, a built-in key is used and a warning is logged: that key is public, set your own in production. Every replica must use the same key |
+| `app.security.previous-secret-key` | `APP_SECURITY_PREVIOUS_SECRET_KEY` | (empty) | Since 2026.1.0. The former key, still accepted for decryption; values are encrypted again with the new key on their next save. When you set your first key, put the built-in one here: `RGFucyBsZSBkb3V0ZSwgcmVib290Li4u` |
 
 Example:
 
@@ -39,11 +41,17 @@ tools:
 
 ### Gateway-signed request authentication
 
-Since 2026.0.0-ft5, requests can carry a gateway-issued `X-Gateway-Auth` assertion instead of bare `X-User-*` headers. Verification is inactive until a secret is set (matches the gateway's own opt-in behavior — see [gateway-application.yaml](#gateway-applicationyaml)), but the **official Helm chart makes the secret mandatory** (the chart fails to render without `appConfig.internalAuth.secret`).
+Since 2026.0.0-ft5, requests can carry a gateway-issued `X-Gateway-Auth` assertion instead of bare `X-User-*` headers.
+
+:::danger[The secret is mandatory since 2026.0.0]
+`internal-auth.jwt.secret` is required in **every** profile, `dev` included: `ai-standalone` **refuses to start** without it. Before, a missing secret simply switched verification off and let any caller choose its tenant and roles with bare `X-User-*` headers. Every non-Helm deployment (Docker, plain Java, Compose) must now set `INTERNAL_AUTH_JWT_SECRET` (at least 32 bytes) on `ai-standalone` **and** on the gateway, with the same value. The Helm chart already required it; it also accepts an existing Secret through `appConfig.internalAuth.existingSecret` (the Secret must carry the key `INTERNAL_AUTH_JWT_SECRET`). With the `dev` profile the assertion itself is still not verified.
+:::
+
+An assertion without an `exp` claim is refused (`401`). The official gateway always sets one (30 s lifetime by default), so only hand-made tokens are affected.
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
-| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (empty, verification off) | HS256 shared secret, **at least 32 bytes**, must be **byte-for-byte identical** to the gateway's own `internal-auth.jwt.secret`. Generate with `openssl rand -base64 48`. |
+| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (none — **required**) | HS256 shared secret, **at least 32 bytes**, must be **byte-for-byte identical** to the gateway's own `internal-auth.jwt.secret`. Generate with `openssl rand -base64 48`. |
 | `internal-auth.jwt.issuer` | `INTERNAL_AUTH_JWT_ISSUER` | `uxopian-gateway-internal` | Expected `iss` claim on the incoming assertion. |
 | `internal-auth.jwt.clock-skew-seconds` | `INTERNAL_AUTH_JWT_CLOCK_SKEW_SECONDS` | `5` | Allowed clock drift when validating the assertion's expiry. |
 
@@ -60,8 +68,12 @@ OpenSearch connection settings.
 | `opensearch.scheme` | `OPENSEARCH_SCHEME` | `http` | Connection scheme (`http` or `https`) |
 | `opensearch.username` | `OPENSEARCH_USERNAME` | (empty) | Username for authenticated OpenSearch |
 | `opensearch.password` | `OPENSEARCH_PASSWORD` | (empty) | Password for authenticated OpenSearch |
-| `opensearch.force-refresh-index` | `OPENSEARCH_FORCE_REFRESH_INDEX` | `false` | Force index refresh after each write (slow; for testing only) |
 | `opensearch.index-prefix` | `OPENSEARCH_INDEX_PREFIX` | `uxopian-ai` | Prefix used in index names: `{tenant}-{prefix}-{base}` |
+| `opensearch.index.auto-expand-replicas` | `OPENSEARCH_INDEX_AUTO_EXPAND_REPLICAS` | `0-1` | Since 2026.1.0. `auto_expand_replicas` of the indices created from now on: no replica on a single node, one as soon as a second node joins. Empty: one fixed replica. Existing indices keep their settings |
+| `opensearch.max-connections` | `OPENSEARCH_MAX_CONNECTIONS` | `100` | Since 2026.1.0. Size of the connection pool to OpenSearch (`0`: the client library's pool of 10) |
+| `opensearch.index-shards` | `OPENSEARCH_INDEX_SHARDS` | (empty) | Since 2026.1.0. Shards per index, applied when the index is created, e.g. `plan_run_nodes=3,plan_runs=3` |
+| `opensearch.async-translog-indexes` | `OPENSEARCH_ASYNC_TRANSLOG_INDEXES` | (empty) | Since 2026.1.0. Indices written with an asynchronous translog, faster at the cost of the last second of writes on a crash. Suggested for heavy plan use: `plan_runs,plan_run_nodes` |
+| `opensearch.async-translog-sync-interval` | — | `1s` | Since 2026.1.0. Sync interval of those indices |
 
 Example:
 
@@ -72,8 +84,11 @@ opensearch:
   scheme: ${OPENSEARCH_SCHEME:http}
   username: ${OPENSEARCH_USERNAME:}
   password: ${OPENSEARCH_PASSWORD:}
-  force-refresh-index: ${OPENSEARCH_FORCE_REFRESH_INDEX:false}
 ```
+
+:::note[Removed in 2026.0.0]
+`opensearch.force-refresh-index` (`OPENSEARCH_FORCE_REFRESH_INDEX`) no longer exists. If it is still set in your files or Helm values (`appConfig.openSearch.forceRefresh`), it is harmless but does nothing.
+:::
 
 ## llm-clients-config.yml
 
@@ -83,11 +98,18 @@ LLM provider configurations, default provider/model, and context size.
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
-| `llm.default.provider` | `LLM_DEFAULT_PROVIDER` | `openai` | Default LLM provider identifier |
-| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Default model name |
-| `llm.default.base-prompt` | `LLM_DEFAULT_PROMPT` | `basePrompt` | Default base prompt ID |
-| `llm.context` | `LLM_CONTEXT_SIZE` | `10` | Number of previous requests included in each LLM call |
+| `llm.default.provider` | `LLM_DEFAULT_PROVIDER` | `openai` | Provider written into the [usage profile](../admin/managing_applications.md) that is auto-created for a connection provider that has none. It is **not** a fallback at call time: a call whose prompt and usage profile name no provider fails. |
+| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model written into that auto-created usage profile. If these two properties are unset, the profile takes the tenant's first LLM provider configuration and its default model. |
+| `llm.default.base-prompt` | `LLM_DEFAULT_PROMPT` | `basePrompt` | Default base prompt ID. A usage profile's own `prompt` **replaces** it for the calls of that profile (one base prompt per call); a missing or unpublished profile prompt falls back to this one, with a warning. Agents get no base prompt. |
+| `llm.context.size` | `LLM_CONTEXT_SIZE` | `10` | Number of previous requests included in each LLM call |
 | `llm.debug.enabled` | `LLM_DEBUG` | `false` | Enable verbose LLM request/response logging |
+| `llm.inline.max-size` | — | `5MB` | Largest inline `base64` file accepted in a request. Beyond it: `413 PAYLOAD_TOO_LARGE`, nothing is stored. |
+| `llm.document.max-size` | — | `20MB` | Largest file or document sent to a model; it also sets the multipart `max-file-size` (the whole multipart request is capped at 100 MB). A model or provider can lower it with `maxDocumentSizeMb`. Beyond it: `422 DOCUMENT_TOO_LARGE`. |
+| `llm.files.retention` | — | `1d` | How long the files sent with a request (inline contents and attachments converted to PDF) are kept so that a retry can send them again. A nightly job purges older files and marks their contents `expired`. `0` keeps nothing. Files sent with `persist: true` are not concerned. |
+
+The three `llm.inline.max-size`, `llm.document.max-size` and `llm.files.retention` keys have no environment variable of their own in the shipped files; set them in `application.yml`, or through Spring's relaxed binding (`LLM_FILES_RETENTION=2d`).
+
+Whether a model reads documents is a flag on the model itself, `documentSupported` (default `false`), set in the model parameters of the LLM provider in the admin UI.
 
 ### Provider configuration structure
 
@@ -121,9 +143,35 @@ llm:
 | Provider | Extra keys | Description |
 |---|---|---|
 | `bedrock` | `AwsRegion`, `AwsAccessKey`, `AwsSessionToken` | AWS credentials and region |
-| `nu-extract` | `modelId` | Model ID override (defaults to `modelName` if absent) |
+| `nu-extract` | `project`, `output`, `rasterizationDPI`, `enableThinking`, `thinkingTokenBudget`, `loopDetection` | NuExtract runs on the NuMind platform — see [NuExtract](#nuextract) below. |
 
 Azure OpenAI (`azure-openai`) does not use extras. The `modelName` field is passed as the deployment name.
+
+#### NuExtract
+
+Since 2026.0.0, a NuExtract model that receives a PDF runs a structured extraction job on the NuMind platform (endpoint `https://bbox.nuextract.ai`, which is also the default in the shipped example). The legacy call (`https://nuextract.ai/api/projects/`) is removed, together with the `modelId` extra and the `model-id` key: set the endpoint to `https://bbox.nuextract.ai`, drop `modelId`, and either set the `project` extra or start the prompt with the JSON template.
+
+| Extra | Description |
+|---|---|
+| `project` | Id of the NuMind project (starting with `sprj_`); its template and instructions replace the message's. Empty: the message carries the template, as JSON at its very start (e.g. `{"invoiceNumber":"string","total":"number"}`), optionally followed by instructions. |
+| `output` | `values`, `positions` or `values-and-positions` (default). With `positions` alone a localization failure is raised; otherwise the values are returned without positions. |
+| `rasterizationDPI` | Resolution the pages are read at: automatic, or 1 to 600. |
+| `enableThinking` | `true` or `false`: let the model reason before answering. |
+| `thinkingTokenBudget` | Most tokens the model may reason with when thinking is enabled. |
+| `loopDetection` | `true` or `false`: stop the model when it repeats itself. |
+
+```yaml
+nu-extract:
+  api-key: ${NUEXTRACT_API_KEY:}
+  base-url: https://bbox.nuextract.ai
+  model-name: nuextract
+  supported-models:
+    - modelName: nuextract
+      extras:
+        project: sprj_your-numind-project-id
+```
+
+The answer is JSON, `{ "result": { ... }, "localization": { ... } }`. The provider does not stream: `POST /api/v1/requests/stream` with a NuExtract model answers `422`; use `POST /api/v1/requests`. A message without a document only tests the key (this is what the admin "test" does). The model temperature, seed and maximum tokens are sent to the job.
 
 ### Tenant overrides
 
@@ -162,8 +210,8 @@ Prompts live only as versioned documents in OpenSearch (see [Managing prompts](.
   requiresMultiModalModel: false
   requiresFunctionCallingModel: false
   reasoningDisabled: false
-  defaultLlmProvider: ""       # optional: override provider for this prompt
-  defaultLlmModel: ""          # optional: override model for this prompt
+  defaultLlmProvider: ""       # provider that answers this prompt (else the usage profile's)
+  defaultLlmModel: ""          # model that answers this prompt (else the usage profile's)
 ```
 
 ## metrics.yml
@@ -182,18 +230,82 @@ Micrometer metrics and actuator configuration.
 
 ## hazelcast.yml
 
-Hazelcast cluster configuration. Used by the gateway for session caching.
+Hazelcast cluster configuration. Used for the session cache and, since 2026.1.0, to pass plan run signals and wake-ups between the uxopian-ai replicas: the replicas of one deployment must form one cluster.
+
+Since 2026.0.0, Hazelcast **auto-detection is always disabled**: only the explicit mechanisms below (Kubernetes discovery, or multicast when enabled) are used. A deployment that silently relied on auto-detection — for instance a Docker network without multicast and without Kubernetes mode — no longer forms a cluster. Set `HAZELCAST_MULTICAST_ENABLED=false` for single-node or Docker Compose setups on a shared network, so that a node never tries to join the cluster of another `uxopian-ai`.
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
 | `hazelcast.cluster-name` | — | `uxopian-ai-cluster` | Hazelcast cluster name |
+| `hazelcast.multicast.enabled` | `HAZELCAST_MULTICAST_ENABLED` | `true` | Multicast discovery. Only applies in local (non-Kubernetes) mode. |
 | `hazelcast.kubernetes.enabled` | `HAZELCAST_KUBERNETES_ENABLED` | `false` | Enable Kubernetes service discovery |
 | `hazelcast.kubernetes.service-dns` | `HAZELCAST_KUBERNETES_SERVICE_DNS` | `ai-standalone-headless` | Kubernetes headless service DNS name |
 | `hazelcast.kubernetes.namespace` | `HAZELCAST_KUBERNETES_NAMESPACE` | `default` | Kubernetes namespace for discovery |
 
+## File connector, review tasks and rendition
+
+Properties of `application.yml` (or any file imported by it) for the file connectors, the human review task queue and the ARender relay.
+
+| Key | Env variable | Default | Description |
+|---|---|---|---|
+| `file-connector.filesystem.root` | `FILECONNECTOR_FILESYSTEM_ROOT` | (unset — connector off) | Root folder of the filesystem file connector. Files live under `<root>/<tenant>/`. Absolute paths, `..`, hidden segments, disallowed extensions and symbolic links that leave the root are refused. The application **fails to start** if the root is not a folder, or is not readable and writable by the application user. Without it, `persist: true` is refused with `422 FILE_STORAGE_UNAVAILABLE`. |
+| `file-connector.filesystem.allowed-extensions` | `FILECONNECTOR_FILESYSTEM_ALLOWEDEXTENSIONS` | `pdf,png,jpg,jpeg,tif,tiff` | Extensions the filesystem connector accepts (comma-separated). |
+| `task.reservation-seconds` | — | `900` | How long a reservation on a review [task](./rest_api.md#tasks--apiv1tasks) lasts. |
+| `task.max-payload-bytes` | — | `262144` | Largest task payload (`413` beyond). |
+| `rendition.base-url` | `RENDITION_BASE_URL` | (unset) | ARender base URL. `uxopian-ai` relays it at `<app>/rendition/` behind the same gateway authentication, so the review screen needs no direct browser access to ARender. |
+| `file-connector.filesystem.rendition-root` | `FILECONNECTOR_FILESYSTEM_RENDITIONROOT` | (unset) | Since 2026.1.0. Folder where the ARender rendition broker mounts the same documents. Set, ARender reads `<rendition-root>/<tenant>/<path>` instead of receiving an upload, and uxopian-ai falls back to the upload when ARender refuses. See [Let ARender read the documents from a shared folder](../how_to/human_in_the_loop_review.md#let-arender-read-the-documents-from-a-shared-folder) |
+
+With Helm, set `fileConnector.filesystem.existingClaim` (a PersistentVolumeClaim), `mountPath` (default `/data/documents`), `allowedExtensions` and `renditionRoot`: the chart mounts the claim and sets the environment variables. Without a claim nothing is mounted and `persist` stays disabled.
+
+Since 2026.1.0, `rendition.base-url` is the default ARender: a gateway route can replace it for its requests with the `ARENDER_ENDPOINT` attribute, and `ws.url` (`FD_WS_URL`) with `FLOWERDOCS_ENDPOINT`. See [Per-client routes](../how_to/configure_gateway_routes.md#per-client-routes-host-and-attributes).
+
+## Agentic plan engine
+
+Properties of the [plan](../understanding/agentic_plans.md) engine, under `agentic.*`, since 2026.1.0. None is in the shipped `application.yml`: add the ones you change. As environment variables, write them in upper case without dashes, for example `AGENTIC_ROLE` or `AGENTIC_RUNVALIDITYMINUTES`.
+
+| Key | Default | Description |
+|---|---|---|
+| `agentic.role` | `both` | `both`, `broker` (serves the API, runs no node) or `worker` (runs nodes, answers `404` on `/api/**`, runs no scheduled job). Every role uses the same image |
+| `agentic.slots` | `1024` | Nodes a replica runs at once. Also caps its concurrent LLM calls |
+| `agentic.pickup-interval-millis` | `2000` | How often a worker looks for nodes to run when no wake-up arrives |
+| `agentic.node-reservation-millis` | `60000` | Lease a worker holds on a node before another may take it over |
+| `agentic.node-timeout-seconds` | `900` | Longest time a node may run |
+| `agentic.max-node-output-bytes` | `1048576` | Largest node output |
+| `agentic.node-token-limit` | `1000000` | Input and output tokens an agent's tool loop may use |
+| `agentic.run-validity-minutes` | `1440` | How long a run may last when its plan sets no validity. `0`: runs never expire |
+| `agentic.fan-out-max-parallel-elements` | `32` | Elements of a fan-out run at once when the node sets no value |
+| `agentic.conversation-wait-seconds` | `300` | How long a conversation waits for a plan it called as a tool |
+| `agentic.signal-reconcile-interval-millis` | `30000` | How often a replica checks the signals it may have missed |
+| `agentic.save-interval-millis` | `2` | Delay between two batches of node writes |
+| `agentic.save-queue-capacity` | `50` | Node writes batched together |
+| `agentic.finished-children-window-millis` | `20` | Window in which finished fan-out elements are counted together |
+| `agentic.run-flags-ttl-millis` | `3000` | How long a replica trusts the run state it cached. `0` turns the cache and the wake-up hints off |
+| `agentic.run-cache-size` | `500` | Runs kept in that cache |
+| `agentic.ready-hints-enabled` | `true` | Wake workers through Hazelcast when a node becomes ready |
+
+:::caution[Removed in 2026.1.0]
+`agent.execution.reservation-millis`, `agent.execution.pickup-interval-millis` and `agent.execution.supervisor-enabled` are ignored. Use `agentic.node-reservation-millis` and `agentic.pickup-interval-millis`.
+:::
+
+The replicas of one deployment must form one Hazelcast cluster and run in the same time zone.
+
+## code-sandbox
+
+[Code modules](./rest_api.md#code-modules--apiv1admincode-modules) run JavaScript in a separate **uxopian-code-sandbox** service. The feature is opt-in: with no `code-sandbox.url`, the sandbox is off and no code tool is offered. The domains a module may reach are configured on the sandbox side (`code-sandbox.network.allowed-domains` there), not per module.
+
+| Key | Env variable | Default | Description |
+|---|---|---|---|
+| `code-sandbox.url` | `CODESANDBOX_URL` | (unset — sandbox off) | Base URL of uxopian-code-sandbox. |
+| `code-sandbox.secret` | `CODESANDBOX_SECRET` | (unset) | Shared secret used to call the sandbox. |
+| `code-sandbox.caller-name` | `CODESANDBOX_CALLERNAME` | `uxopian-ai` | Caller name presented to the sandbox. |
+| `code-sandbox.capability-profile` | `CODESANDBOX_CAPABILITYPROFILE` | `uxoai` | Sandbox capability profile the code runs with. |
+| `code-sandbox.max-active-sessions` | `CODESANDBOX_MAXACTIVESESSIONS` | `16` | Executions allowed at once; one more fails immediately, asking to try again later. |
+
+The environment variable names follow Spring's relaxed binding of the property names; the shipped `application.yml` does not declare them.
+
 ## alfresco
 
-Configuration for the Alfresco plugin. Since 2026.0.0-ft5, its tools are always registered when the JAR is present in `plugins/`; whether they're exposed to a given caller is controlled by that caller's [Application](../admin/managing_applications.md) tool/tag whitelist, not by `plugins.tools.enabled-tags`.
+Configuration for the Alfresco plugin. Since 2026.0.0-ft5, its tools are always registered when the JAR is present in `plugins/`; whether they're exposed to a given caller is controlled by that caller's [usage profile](../admin/managing_applications.md) tool/tag whitelist, not by `plugins.tools.enabled-tags`.
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
@@ -217,7 +329,7 @@ See [Integrate with Alfresco](../how_to/integrate_with_alfresco.mdx) for deploym
 
 ## filenet
 
-Configuration for the FileNet plugin. Since 2026.0.0-ft5, its tools are always registered when the JAR is present in `plugins/`; whether they're exposed to a given caller is controlled by that caller's [Application](../admin/managing_applications.md) tool/tag whitelist, not by `plugins.tools.enabled-tags`.
+Configuration for the FileNet plugin. Since 2026.0.0-ft5, its tools are always registered when the JAR is present in `plugins/`; whether they're exposed to a given caller is controlled by that caller's [usage profile](../admin/managing_applications.md) tool/tag whitelist, not by `plugins.tools.enabled-tags`.
 
 There is no object store setting: the object store is the tenant, resolved per request by the ICN plugin and carried in its JWT — see [How the tenant is resolved](../how_to/integrate_with_filenet.mdx#how-the-tenant-is-resolved).
 
@@ -242,7 +354,7 @@ filenet:
   #     multiValued: false
 ```
 
-The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and resolved from the Arondor Artifactory, not Maven Central.
+The IBM Content Engine Java API dependencies (`com.filenet:jace`, `com.filenet:p8cel10n`) required to build this plugin are proprietary and not on Maven Central: they are resolved from the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 See [Integrate with FileNet](../how_to/integrate_with_filenet.mdx) for deployment steps, including the ICN plugin and the gateway's `FileNetProvider` JWT settings.
 
@@ -298,6 +410,10 @@ Gateway (uxopian-gateway) configuration.
 | `app.routes[].prefix` | Base prefix prepended to all security rule paths for matching against incoming requests |
 | `app.routes[].rewritePath` | Comma-separated `regex, replacement` — rewrites the request path **before** forwarding to the backend. Uses Java named capture groups (`(?<name>...)`), referenced as `$\{name}` in the replacement. |
 | `app.routes[].provider` | AuthProvider bean name — either a built-in singleton (`DevProvider`, `FlowerDocsProvider`, `Fast2Provider`, `AlfrescoProvider`, `FileNetProvider`) or a name declared under `app.providers` below |
+| `app.routes[].host` | Since gateway 2026.1.0. Pattern of the request's `Host` header (`.` separated, `*.example.com`). Empty: any host |
+| `app.routes[].attributes` | Since gateway 2026.1.0. Flat map of strings signed into the `X-Gateway-Auth` assertion (claim `attrs`). uxopian-ai reads `FLOWERDOCS_ENDPOINT` and `ARENDER_ENDPOINT`. At most 16 entries, keys up to 64 characters, values up to 512; checked at startup |
+| `app.routes[].login-url` | Since gateway 2026.1.0. Where a browser that is not authenticated is sent (`302`). API calls still get `401` |
+| `app.routes[].login-redirect-param` | Since gateway 2026.1.0. Query parameter of `login-url` that receives the path to come back to |
 | `app.routes[].security[].path` | Path pattern for security rule (relative — combined with `prefix` at startup) |
 | `app.routes[].security[].public` | If `true`, no authentication required for this path |
 | `app.routes[].security[].roles` | List of required roles for this path |
@@ -336,7 +452,7 @@ Since 2026.0.0-ft5, a provider type that ships an `AuthProviderFactory` (current
 | `app.providers.<name>.type` | One of the provider types above that supports named instances |
 | `app.providers.<name>.config.*` | Arbitrary key/value configuration passed to that provider type's factory (same keys as the type's own dedicated config block) |
 
-Config keys mirror each provider's own dedicated block, kebab-cased: `public-key` / `issuer` / `tenant-id` / `clock-skew-seconds` for `FileNetProvider`, `share-url` / `tenant-id` / `cache-ttl-minutes` for `AlfrescoProvider`, `public-key-url` / `tenant-id` for `Fast2Provider`. These are the **gateway's** JWT-validation settings — not to be confused with `uxopian-ai`'s own FileNet connector settings (`filenet.ce-api-url`, `filenet.oidc-realm`, configured on the `ai-standalone` side, see [Integrate with FileNet](../how_to/integrate_with_filenet.mdx#03-configure-the-filenet-connection)).
+Config keys mirror each provider's own dedicated block, kebab-cased: `public-key` / `issuer` / `tenant-id` / `clock-skew-seconds` for `FileNetProvider`, `share-url` / `tenant-id` / `cache-ttl-minutes` for `AlfrescoProvider`, `public-key-url` / `tenant-id` for `Fast2Provider` (since gateway 2026.1.0 and 2026.0.1, the Fast2 tenant comes from the `tenantId` claim of the token, and `tenant-id` is only used for tokens without it). These are the **gateway's** JWT-validation settings — not to be confused with `uxopian-ai`'s own FileNet connector settings (`filenet.ce-api-url`, `filenet.oidc-realm`, configured on the `ai-standalone` side, see [Integrate with FileNet](../how_to/integrate_with_filenet.mdx#03-configure-the-filenet-connection)).
 
 ```yaml
 app:
@@ -378,7 +494,7 @@ Since 2026.0.0-ft5, the gateway can sign every proxied request so uxopian-ai no 
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
-| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (empty, signing off) | HS256 shared secret, **at least 32 bytes**. Signing is simply inactive when unset — no error. |
+| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (empty, signing off) | HS256 shared secret, **at least 32 bytes**. Signing is simply inactive when unset — no error. Since 2026.0.0 `uxopian-ai` will not start without its own copy of this secret, so set it here too, with the same value. |
 | `internal-auth.jwt.issuer` | `INTERNAL_AUTH_JWT_ISSUER` | `uxopian-gateway-internal` | `iss` claim stamped on the issued assertion. |
 | `internal-auth.jwt.ttl-seconds` | `INTERNAL_AUTH_JWT_TTL_SECONDS` | `30` | Assertion lifetime. |
 

@@ -17,15 +17,15 @@ Get ARender running locally using Docker Compose. This guide takes about 5 minut
 
 - Docker Engine 20.10+ and Docker Compose v2
 - At least 8 GB of available RAM
-- Access to the Uxopian Docker registry (`docker.uxopian.com`)
+- An access token for the Uxopian registry (`docker.uxopian.com/release`), requested through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59)
 
-Log in to the ARender Docker registry:
+Log in to the Uxopian registry with your access token:
 
 ```bash
-docker login docker.uxopian.com
+docker login docker.uxopian.com -u release -p <your-token>
 ```
 
-You will be prompted for your Cloudsmith user ID and API key. All ARender artifacts — images, installers, Maven libraries and the npm package — are distributed through Cloudsmith; see [Repository access](../installation/repository-access.md) for how to request access.
+If you do not have a token yet, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). All ARender artifacts — images, installers, Maven libraries and the npm package — are distributed through Cloudsmith; see [Repository access](../installation/repository-access.md) for the credentials of each repository.
 
 ## Start the services
 

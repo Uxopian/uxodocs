@@ -4,7 +4,7 @@ title: "Uxopian AI release notes - 2026.0.0-ft5"
 date: 2026-08-04
 version: "2026.0.0-ft5"
 major_version: "2026"
-latest: true
+latest: false
 description: "Agentic Plan engine, gateway-signed request authentication, prompt versioning, Applications, named multi-tenant gateway providers, and FileNet search/write tools."
 ---
 
@@ -143,7 +143,7 @@ The gateway can now sign every proxied request with a short-lived HS256 JWT (cla
 
 7. **OpenSearch client bumped to 3.6.0** (from 3.5.0). Verify your OpenSearch server version is compatible before upgrading.
 
-8. **Base image bumped to `uxopian-base-image:1.0.8`**, now served from `artifactory.arondor.cloud:5004` (the `internal-tools` prefix was dropped from the path). Rebuild any derived images against the new base image and registry path.
+8. **Base image bumped to `uxopian-base-image:1.0.8`**, now served from a new registry path (the `internal-tools` prefix was dropped from the path). Rebuild any derived images against the new base image.
 
 9. **New `ApplicationConf` concept.** No action required unless you call uxopian-ai from more than one application context — in which case, consider setting `X-Application-Id` and configuring per-application defaults and tool whitelists. Note that a Prompt used as a base prompt or as an Application's system prompt can no longer be deleted while referenced.
 

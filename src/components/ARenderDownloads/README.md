@@ -37,13 +37,8 @@ Example : `"2023.15.0"`, `"2023.16.0"`, `"2023.17.0"`, etc.
 Restricts the list to the given item ids. Use it when a version does not have every artifact
 published.
 
-Links resolve against the Cloudsmith `uxopian/release` Maven repository
-(`https://dl.cloudsmith.io/basic/uxopian/release/maven`), which requires credentials, so the
-browser prompts for the Cloudsmith user ID and API key on download.
-
-`2023.18.1` is the one version with an incomplete set: its rendition installer, FileNet connector,
-Client API and Rendition API are absent from Cloudsmith, so that page filters them out. Every
-version from `2023.20.0` onwards has the full set.
+Every link points to the Uxopian download portal (`https://downloads.uxopian.com`), which requires
+a token.
 
 ## Examples
 
@@ -85,7 +80,7 @@ Each item includes:
 ```mdx
 | Description                                                       | Binary                                                                                                                                                                                                | SHA-256                                                                                                                                                                                                     |
 |-------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ARender Rendition Server installer                                | [Download](https://dl.cloudsmith.io/basic/uxopian/release/maven/com/arondor/arender/micro/services/rendition-engine-installer/2023.17.0/rendition-engine-installer-2023.17.0-rendition.jar)  | [SHA-256](https://dl.cloudsmith.io/basic/uxopian/release/maven/com/arondor/arender/micro/services/rendition-engine-installer/2023.17.0/rendition-engine-installer-2023.17.0-rendition.jar.sha256)  |
+| ARender Rendition Server installer                                | [Download](https://downloads.uxopian.com)  | [SHA-256](https://downloads.uxopian.com)  |
 ```
 
 ### After (React)

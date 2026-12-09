@@ -19,7 +19,8 @@ const ARenderDownloads: React.FC<ARenderDownloadsProps> = ({
     version,
     filter
 }) => {
-    const baseUrl = "https://dl.cloudsmith.io/basic/uxopian/release/maven";
+    // Files are distributed through the Uxopian download portal (token required).
+    const portalUrl = "https://downloads.uxopian.com";
 
     const downloadItems: DownloadItem[] = [
         {
@@ -101,11 +102,11 @@ const ARenderDownloads: React.FC<ARenderDownloadsProps> = ({
         : downloadItems;
 
     const getDownloadUrl = (item: DownloadItem) => {
-        return `${baseUrl}/${item.artifactPath}/${version}/${item.fileName}`;
+        return portalUrl;
     };
 
     const getSha256Url = (item: DownloadItem) => {
-        return `${getDownloadUrl(item)}.sha256`;
+        return portalUrl;
     };
 
     return (

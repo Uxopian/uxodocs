@@ -1,12 +1,13 @@
 import React from "react";
 import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import styles from "./styles.module.css";
 
 const ProductList = [
     {
         title: "ARender",
-        version: "v2026.2.0",
+        versionField: "arenderVersion",
         logo: "/img/arender/arender_logo_white.png",
         description:
             "High-performance document viewer to display and annotate all types of documents",
@@ -28,7 +29,7 @@ const ProductList = [
     },
     {
         title: "FlowerDocs",
-        version: "v2026.1.0",
+        version: "v2026.2.0",
         logo: "/img/flowerdocs/logo_flower_white.png",
         description:
             "Electronic document management (EDM) solution to organize, manage and exploit your document content",
@@ -117,6 +118,7 @@ function ConnectorCard({ title, logo, description, link }) {
 }
 
 export default function ProductCards() {
+    const { siteConfig } = useDocusaurusContext();
     const uxoLogo = useBaseUrl("/img/uxo_white.png");
     const sunsetBg = useBaseUrl("/img/uxopian-sunset-background3.jpg");
     const nightBg = useBaseUrl("/img/uxopian-night-background4.jpg");
@@ -145,8 +147,16 @@ export default function ProductCards() {
                 </p>
 
                 <div className={styles.cardsGrid}>
-                    {ProductList.map((props, idx) => (
-                        <ProductCard key={idx} {...props} />
+                    {ProductList.map(({ versionField, ...props }, idx) => (
+                        <ProductCard
+                            key={idx}
+                            {...props}
+                            version={
+                                versionField
+                                    ? `v${siteConfig.customFields[versionField]}`
+                                    : props.version
+                            }
+                        />
                     ))}
                 </div>
             </div>

@@ -41,7 +41,7 @@ Three built-in providers are included:
 |---|---|
 | `DevProvider` | Local development only. Since 2026.0.0-ft5, always returns a **fixed** identity (`dev`, tenant `dev`, role `ADMIN`) — it no longer reads any client-supplied header, so it can never be used to forge an arbitrary user or tenant (previously it trusted `X-User-Id`/`X-User-Roles`/`X-User-Tenant` with no validation). |
 | `FlowerDocsProvider` | FlowerDocs deployments. Validates FlowerDocs JWTs from `Authorization: Bearer` or `SESSION` cookie. Caches sessions in Hazelcast. |
-| `Fast2Provider` | Fast2 deployments. Validates Fast2 JWT tokens from `Authorization: Bearer`. |
+| `Fast2Provider` | Fast2 deployments. Validates Fast2 JWT tokens from `Authorization: Bearer`. Since gateway 2026.1.0 (and 2026.0.1), the tenant is the `tenantId` claim of the token; `fast2.tenant.id` (or the `tenant-id` of a named instance) is only used for tokens without that claim. A token whose `token_use` claim is present and is not `access` (a refresh or worker token) is refused. |
 
 The active provider is set per route in `gateway-application.yaml`:
 
@@ -65,17 +65,25 @@ After authentication, the gateway forwards four headers to `uxopian-ai`:
 | `X-User-Roles` | Comma-separated list of user roles |
 | `X-User-Token` | Original credential token (forwarded for integrations that call back into the source system) |
 
-Since 2026.0.0-ft5, `AuthFilter` also reads an optional **`X-Application-Id`** header — not an identity header, but a caller-supplied selector that forces which [Application](../admin/managing_applications.md) (`ApplicationConf`) the request resolves to, overriding the default that is otherwise derived from the connection provider.
+`AuthFilter` also reads an optional **`X-Usage-Profile-Id`** header — not an identity header, but a caller-supplied selector that forces which [usage profile](../admin/managing_applications.md) the request resolves to, overriding the default that is otherwise derived from the connection provider. This header replaces `X-Application-Id` (2026.0.0-ft5): since 2026.0.0, *Applications* are called usage profiles and the old header is no longer read.
 
 ## Gateway-signed request authentication
 
-The identity headers above are, by themselves, just headers: anything able to reach `uxopian-ai` directly (bypassing the gateway) could set `X-User-Id`/`X-User-TenantId`/`X-User-Roles` to impersonate any user. Since 2026.0.0-ft5, the gateway can close that gap by **signing** every request it forwards with a short-lived HS256 JWT, carried in a new `X-Gateway-Auth` header, which `uxopian-ai` verifies before trusting the identity headers alongside it.
+The identity headers above are, by themselves, just headers: anything able to reach `uxopian-ai` directly (bypassing the gateway) could set `X-User-Id`/`X-User-TenantId`/`X-User-Roles` to impersonate any user. To close that gap, the gateway **signs** every request it forwards with a short-lived HS256 JWT, carried in the `X-Gateway-Auth` header, which `uxopian-ai` verifies before trusting the identity headers alongside it.
 
-The assertion carries `sub` (user id), `tenantId`, `roles`, and `provider` as claims, with a default 30-second lifetime. Both sides share one secret — the gateway signs with `internal-auth.jwt.secret`, `uxopian-ai` verifies with the same key under the identical property name — and verification is inactive on either side until its secret is set, so a non-signing deployment keeps working exactly as before. The official Helm charts make the secret **mandatory** on the `uxopian-ai` side (the chart fails to render without it). See [Configuration — gateway-signed request authentication](../reference/configuration.md#gateway-signed-request-authentication) for every key and the exact rotation procedure.
+The assertion carries `sub` (user id), `tenantId`, `roles`, and `provider` as claims, plus, since gateway 2026.1.0, `attrs`: the `attributes` of the route that served the request (see [Per-client routes](../how_to/configure_gateway_routes.md#per-client-routes-host-and-attributes)). The claim is left out when the route has none, with a default 30-second lifetime. It must carry an `exp` claim: an assertion without one is refused with `401`. The official gateway always sets it, so only hand-made tokens are affected. Both sides share one secret — the gateway signs with `internal-auth.jwt.secret`, `uxopian-ai` verifies with the same key under the identical property name (environment variable `INTERNAL_AUTH_JWT_SECRET`).
+
+Since 2026.0.0, this secret is **mandatory** on `uxopian-ai` in every profile, `dev` included: the service refuses to start without it (previously, a missing secret silently disabled verification and bare `X-User-*` headers were accepted). The secret must be at least 32 bytes and identical on the gateway and on `uxopian-ai`; `internal-auth.jwt.issuer` defaults to `uxopian-gateway-internal`. Docker, Docker Compose and plain Java deployments must therefore set `INTERNAL_AUTH_JWT_SECRET` on both services; the official Helm charts already required it. See [Configuration — gateway-signed request authentication](../reference/configuration.md#gateway-signed-request-authentication) for every key and the exact rotation procedure.
 
 ## AuthFilter in uxopian-ai
 
 `AuthFilter` (`OncePerRequestFilter`) reads these headers on every incoming request. It builds an `AuthenticatedUser` and opens an `AiResourceContext` scope using `AiContext.builder().withUser(authUser).open()`. All downstream services read tenant identity from `AiContext` rather than receiving it as parameters.
+
+Since 2026.1.0, `AuthFilter` also copies the `attrs` claim of the assertion into `AiContext` (string values only). The FlowerDocs connector reads `FLOWERDOCS_ENDPOINT` from it instead of `ws.url`, and the ARender connector reads `ARENDER_ENDPOINT` instead of `rendition.base-url`. Without the attribute, the connector uses its own setting.
+
+## Login redirect
+
+Since gateway 2026.1.0, a route with a `login-url` sends a browser that is not authenticated, or whose session expired, to that login page (`302`) instead of answering `401`. Only page loads (`Accept: text/html`) are redirected: API and `fetch` calls still get `401`, and a missing role still gets `403`. See [Send the browser to the login page](../how_to/configure_gateway_routes.md#send-the-browser-to-the-login-page).
 
 If `X-User-TenantId` is absent and the `dev` profile is not active, the request proceeds without a security context. Operations that require tenant data will fail because no tenant is resolvable.
 
@@ -86,7 +94,7 @@ When `SPRING_PROFILES_ACTIVE=dev` is set on `uxopian-ai`, `AuthFilter` injects f
 - `userId` defaults to `User-development`
 - `tenantId` defaults to `Tenant-development`
 
-This means any request reaches the backend without authentication. Never use the `dev` profile in a production or publicly accessible environment.
+This means any request reaches the backend without authentication (the gateway assertion itself is not verified in this profile, but `INTERNAL_AUTH_JWT_SECRET` must still be set for the service to start). Never use the `dev` profile in a production or publicly accessible environment.
 
 In the Docker Compose quickstart, the gateway uses `DevProvider`, which reads identity from request headers. Combined with the `dev` profile on `uxopian-ai`, this allows browser testing without any credentials.
 
@@ -104,6 +112,16 @@ Admin API routes (`/api/v1/admin/**`) can be restricted by role using the `roles
 ## Session-cookie login (`/auth/login`)
 
 Providers that need an explicit login exchange (FileNet's ICN plugin hand-off, for example) POST or GET `app.gateway.login-path` (default `/auth/login`) with a `providerId` and a token to mint a `GATEWAY_SESSION` cookie. Since 2026.0.0-ft5, this endpoint only accepts a `providerId` that's actually declared on one of the gateway's own routes — previously any registered `AuthProvider` bean name worked here, which meant `DevProvider` (a fixed, credential-less identity) could mint a session even on a deployment configured for a real provider. See [Integrate with FileNet](../how_to/integrate_with_filenet.mdx) for a worked example.
+
+### Renewing an expired session from the opener window
+
+When the admin console is opened from IBM Content Navigator with a short-lived (30-second) ICN token, the gateway session it creates lapses after 30 idle minutes and every call then answers `401`. Since 2026.0.0, the console renews the session itself through the window that opened it, using two `postMessage` messages:
+
+1. On a `401`, the console posts `{ "type": "uxopian-ai:session-request" }` to its opener window.
+2. The opener answers with `{ "type": "uxopian-ai:session", "loginUrl": "<url>" }`, a ready-to-open login URL.
+3. The console accepts the URL only if it is on **its own origin**, opens it to get a new session cookie, then replays the failed request once. Several parallel failures share a single renewal.
+
+If the opener does not answer within 5 seconds, the console shows a toast asking the user to reopen it from the application. A console opened on its own (no opener) keeps the plain `401` behavior. The ICN plugin answers only requests coming from the configured Uxopian AI host, and only to the window that asked, so the plugin must be updated to the version matching 2026.0.0 for renewal to work. Any other host application that opens the console can implement the same contract.
 
 ## Custom auth providers
 

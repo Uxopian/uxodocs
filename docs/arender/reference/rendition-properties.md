@@ -105,7 +105,7 @@ The broker communicates with rendition services over HTTP using a reactive clien
 | `arender.format.nativeMimeTypes` | `application/pdf,image/tiff,video/mp4,...` | MIME types that do not need conversion |
 | `arender.format.documentExtractorBeanNames.mailExtractor` | `application/mbox,...` | MIME types handled by the mail extractor |
 | `arender.format.documentExtractorBeanNames.archiveExtractor` | `application/zip,...` | MIME types handled by the archive extractor |
-| `arender.format.conversionTargetMimeTypes.application-pdf` | _(long MIME type list)_ | MIME types to convert to PDF (Office, images, HTML, text, etc.) |
+| `arender.format.conversionTargetMimeTypes.application-pdf` | _(long MIME type list)_ | MIME types to convert to PDF (Office, images, HTML, text, etc.). Includes `.xlsb` (`application/vnd.ms-excel.sheet.binary.macroEnabled.12`): keep it if you override the list |
 | `arender.format.conversionTargetMimeTypes.video-mp4` | `audio/x-wav,video/quicktime,...` | MIME types to convert to MP4 video |
 
 ### Microservice memory and JVM
@@ -138,6 +138,7 @@ These properties configure REST providers used by ARender Horizon.
 | `registry.default-provider` | — | Default provider name when `X-Provider-ID` header is absent |
 | `registry.providers.<name>.base-url` | — | Base URL of the provider microservice |
 | `registry.providers.<name>.whitelisted-params` | — | Comma-separated parameter names used for document ID generation and request filtering |
+| `registry.providers.<name>.denied-permissions` | _(empty)_ | Since 2026.5.0. Permissions withdrawn from every user of the provider, whatever it grants. See [Permissions: Broker deny-list](/docs/arender-horizon/guides/features/permissions#broker-deny-list) |
 
 The `whitelisted-params` property serves two purposes:
 
@@ -153,6 +154,28 @@ REGISTRY_PROVIDERS_FILENET_WHITELISTED_PARAMS=objectStoreName,id,vsId,objectType
 REGISTRY_PROVIDERS_ALFRESCO_BASE_URL=http://alfresco-provider:8788
 REGISTRY_PROVIDERS_ALFRESCO_WHITELISTED_PARAMS=nodeRef,alf_ticket,user,versionLabel
 ```
+
+### Permissions, watermarks and redactions
+
+Since 2026.5.0, the broker enforces the [permissions](/docs/arender-horizon/guides/features/permissions) that providers grant on the documents they serve. Watermarking and redaction are always on; these properties tune how long their results are reused.
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `watermark.on-the-fly.route-ttl-ms` | `600000` | How long a viewing session keeps its view decision and its watermarked view copy. It is the time a revoked `VIEW_UNMARKED` or a changed view watermark takes to reach the page images. See [Watermarks](/docs/arender-horizon/guides/features/watermarks) |
+| `watermark.on-the-fly.build-timeout-ms` | `60000` | How long a request waits for a watermarked copy to be built (ms) |
+| `redaction.on-the-fly.route-ttl-ms` | `600000` | How long the broker reuses what it knows of a document's redactions. It is the time a redaction changed directly in the repository takes to be seen. See [Permissions: Redactions](/docs/arender-horizon/guides/features/permissions#redactions) |
+| `redaction.on-the-fly.build-timeout-ms` | `60000` | How long a request waits for the redacted copy of a document to be built (ms) |
+
+### Authentication
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `arender.security.enabled` | `false` | Requires every request to carry a valid JWT, or the provider token below. Requests without one get `401` |
+| `spring.security.oauth2.resourceserver.jwt.issuer-uri` | `${keycloak.realm-url}` | Issuer of the JWTs the broker accepts |
+| `arender.security.provider-token.header` | — | Since 2026.5.0. Request header carrying a token that a provider validates. Requests carrying it are authenticated by the provider, even with `arender.security.enabled=false` |
+| `arender.security.provider-token.provider` | — | Since 2026.5.0. Registry provider that validates the token on `GET /auth/user`. Set together with the header |
+
+See [Security](/docs/arender-horizon/concepts/security-model) for the authentication modes.
 
 ### Docker/Kubernetes runtime mode
 
@@ -227,7 +250,7 @@ The Document Converter (`arender-document-converter`) runs on port 19999.
 | `video.conversion.timeout` | `300` | Timeout for video conversion (seconds) |
 | `rendition.avconv.path` | `ffmpeg` | ffmpeg executable path |
 | `rendition.avprobe.path` | `ffprobe` | ffprobe executable path |
-| `tools.ffmpeg.options` | `-vcodec,h264,...` | ffmpeg command-line options |
+| `tools.ffmpeg.options` | `-vcodec,h264,-acodec,aac,-strict,-2,-pix_fmt,yuv420p,-vf,crop=floor(iw/2)*2:floor(ih/2)*2,-preset,ultrafast,-aac_coder,fast` | ffmpeg command-line options, comma-separated. If you override them, keep `-aac_coder,fast`: without it, audio conversion is two to three times slower with the ffmpeg version shipped in the 2026 converter image |
 
 ### Text-to-PDF
 
@@ -331,8 +354,9 @@ The Document Renderer (`arender-document-renderer-pdfowl`) runs on port 9091.
 | `pdfowl.path` | `lib/pdfowl` | Path to the PDFOwl binary |
 | `pdfowl.client.watchdog` | `10000` | Timeout for PDFOwl command execution (ms) |
 | `pdfowl.client.ttl` | `30000` | Idle timeout before closing a PDFOwl client (ms) |
-| `pdfowl.memlimit.mb` | `1024` | Memory limit per rendering thread (MB) |
+| `pdfowl.memlimit.mb` | _(unset)_ | Memory ceiling hint for each PDFOwl process (MB), passed when the process starts. PDFOwl derives its hard limit from it. Unset: PDFOwl applies its own default. Values above `2047` are capped to `2047` with a warning |
 | `pdfowl.recycling.enable` | `true` | Recycle PDFOwl processes in the pool |
+| `pdfowl.client.max-idle` | `16` | Maximum number of idle PDFOwl processes kept for reuse. The oldest idle processes beyond this limit are stopped |
 
 ### Health
 
