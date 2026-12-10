@@ -35,6 +35,8 @@ Log in to the Uxopian registry with your access token before pulling images:
 docker login docker.uxopian.com -u release -p <your-token>
 ```
 
+All ARender artifacts — images, installers, Maven libraries and the npm package — are distributed through Cloudsmith. See [Repository access](./repository-access.md) for the registry, the credentials and the migration from Artifactory.
+
 ## Service discovery
 
 In Docker Compose, the broker discovers microservices via static configuration. Each microservice is configured with environment variables that set its hostname and port (using the legacy `eureka.instance.*` property namespace). The broker polls each service's health endpoint to track availability. No Eureka server is involved.
