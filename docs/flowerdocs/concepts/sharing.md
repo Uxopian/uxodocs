@@ -39,9 +39,29 @@ A share lasts at most 90 days and ends at the end of its last day. The duration 
 The **Share created successfully** popup shows the title of the share, its number of documents, its end date, its status and the **Share link**:
 
 - **Copy link** copies the link.
-- **Send by email** opens a message to the recipients in the default mail client.
+- **Send by email** opens a message to the recipients in the default mail client, see [Send the link by email](#send-the-link-by-email).
 
 While the share is in progress, its link can be copied again from **My shares**, from the share detail and from the active shares of a document.
+
+### Send the link by email
+
+**Send by email** opens a new message in the default mail client of the workstation:
+
+- the recipients in Bcc, so that they do not see each other
+- the subject *Documents shared with you:* followed by the share name
+- the message for the recipient, then the link, in the body
+
+When the whole text is too long for an email link, the message is shortened; the link is always kept whole. The message is sent from the mail client, not by **FlowerDocs**.
+
+When the workstation has no default mail client, the button does nothing and no error is shown. To check, type `mailto:test@example.com` in the address bar of the browser: if no new message opens, the workstation has no default mail client. On a workstation managed by an IT department, the default mail client may be set by policy: contact the IT department.
+
+Only one default mail client is used at a time. To set it:
+
+| Mail client                                 | Setting                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop mail client, whatever the browser   | Windows: **Settings > Apps > Default apps**, search `MAILTO` and choose the mail client.                                                                                                                                                                                                |
+| Webmail in Chrome or Edge                   | Open the webmail and accept the browser prompt to open email links. Then set the webmail as the default email handler in `chrome://settings/handlers` (`edge://settings/content/handlers` in Edge), and set the browser as the `MAILTO` default application of the operating system. |
+| Webmail in Firefox                          | **Settings > General > Applications**, `mailto`, choose the webmail.                                                                                                                                                                                                                   |
 
 ## My shares
 
