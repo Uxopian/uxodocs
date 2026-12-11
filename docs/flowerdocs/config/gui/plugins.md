@@ -27,7 +27,15 @@ A GUI plugin can be configured for a specific scope or for all the scopes of a F
 
 ### Scope-specific plugin
 
-A plugin can be configured through a `Route` class document with `Path` and `URL` tags.
+A plugin can be configured through a `Route` class document with the following tags:
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `Path` | String | Path of the requests to redirect to the plugin, for example `/my-route/**` (mandatory) |
+| `URL` | String | URL of the plugin the requests are redirected to (mandatory) |
+| `TokenMode` | Choice list | Token sent to the plugin: `full` or `light`, described in [Security](#security) (default: `full`). An empty or unknown value sends the full token. |
+
+Choose `light` when the plugin only needs to know who is calling it and never calls FlowerDocs with the token it receives: the token is smaller and does not carry the user's groups. A plugin that calls FlowerDocs on behalf of the user needs `full`.
 
 The configuration of these plugins is described in the _Administration > Configuration > Plugins_ section of the administration console.
 
@@ -54,4 +62,15 @@ By default, several plugins are added to consume FlowerDocs resources. They are 
 
 ## Security
 
-To access a plugin via FlowerDocs GUI, the client making the request must be authenticated (via the `SESSION`cookie). This authentication is transmitted to the plugin in the form of an HTTP header `token` whose value is the token of the user making the request.
+To access a plugin via FlowerDocs GUI, the client making the request must be authenticated (via the `SESSION` cookie). FlowerDocs GUI sends the user's token to the plugin in the `token` HTTP header, according to the `TokenMode` of the route:
+
+| Mode | Token in the `token` header |
+| ---- | --------------------------- |
+| `full` | The session token of the user. The plugin can use it to call FlowerDocs on behalf of the user. |
+| `light` | A token generated for each call that names the user by identifier, display name, scope and profiles only (no groups, delegators, attributes or password), and expires with the session token. It replaces any token the client sent. FlowerDocs refuses it as a credential with `T01026` (HTTP 403). |
+
+The default `rest`, `arender` and `plume` routes always send the full token.
+
+To find out who is calling it, with either token, a plugin sends the token to the [token identity endpoint](/docs/flowerdocs/apis/core/token-identity).
+
+FlowerDocs GUI also sends the path the browser uses to reach the route in the `X-Forwarded-Prefix` header, for example `/gui/plugins/<scope>/my-route`, so that the plugin can build links and redirects that go through FlowerDocs GUI. FlowerDocs GUI sets this value from the route and never passes on one sent by the client.
