@@ -30,7 +30,7 @@ The **Share documents** popup asks for:
 | **Authorised recipients**            | Required. The email addresses that may open the link.                                                                                                |
 | **Message for recipient (optional)** | Up to 800 characters. Recipients see it on the access page.                                                                                         |
 
-A share lasts at most 90 days and ends at the end of its last day. The duration selected when the popup opens is the default one set by the administrator, see [External sharing settings](/docs/flowerdocs/config/core/sharing).
+A share lasts at most 90 days and ends at the end of its last day. The duration selected when the popup opens is the default one set by the administrator, see [External sharing settings](/docs/flowerdocs/config/core/external-sharing).
 
 **Create share** creates the share and opens the confirmation popup.
 
