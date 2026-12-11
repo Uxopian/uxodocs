@@ -17,7 +17,7 @@ Each component category has its own icon in **FlowerDocs GUI**. For tasks, the i
 
 In certain situations, it may be necessary to define an icon based on a component's tags.
 To do this, you can define an _Icon Resolver_ to define the icon to be applied to a component.
-_multiple Icon Resolvers can be defined, in which case the first one to respond with a value will be taken into account._
+Several _Icon Resolvers_ can be defined. Each of them must answer for every component, including when it defines no icon: the icon is applied once all of them have answered, and the first value answered is used.
 
 _Icon Resolvers_ are used to resolve a component's icon when it is displayed in **FlowerDocs GUI**.
 
@@ -27,7 +27,9 @@ An _Icon Resolver_ can be registered using the function `registerComponentIconRe
 The `resolver` parameter corresponds to a function accepting two parameters:
 
 - `component`: the component whose icon is to be defined
-- `callback`: object whose `onSuccess()` function must be called **once per component**, when the icon calculation has been completed. When the _Icon Resolver_ defines no icon for the component, call `onSuccess()` with no value or with `null`: the default icon of the component is shown. Only the first call counts, later calls are ignored.
+- `callback`: object whose `onSuccess()` function must be called **once per component**, when the icon calculation has been completed. When the _Icon Resolver_ defines no icon for the component, call `onSuccess()` with no value, with `null` or with an empty string: the default icon of the component is shown. Only the first call counts: a later call for the same component is ignored and reported as a warning in the browser console.
+
+An _Icon Resolver_ that throws an error is treated as defining no icon, and the error is reported as a warning in the browser console.
 
 The `tags` parameter corresponds to the list of tags according to which the icon will be resolved.
 <br/>
