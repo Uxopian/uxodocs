@@ -167,7 +167,7 @@ LLM_DEFAULT_MODEL=gpt-5.1
 
 If these are unset, the automatically created usage profile takes the first LLM provider configuration of the tenant and that provider's default model. A usage profile entered in the admin console must name a provider and a model.
 
-:::caution Upgrading from 2026.0.0-ft5
+:::caution[Upgrading from 2026.0.0-ft5]
 A prompt that relied on the system default at call time, without a provider of its own, now fails until you set a provider on the prompt or on its usage profile. Clients that passed `llm_provider` or `llm_model` on `POST /api/v1/requests` must set them on the prompt instead.
 :::
 
@@ -217,6 +217,10 @@ The `nu-extract` provider reads a PDF through the NuMind platform and answers wi
 
 The provider runs an extraction job on the platform, polls it every second and gives up after 10 minutes, then asks for the positions of the extracted values. It works in two modes.
 
+:::note[Positions missing in 2026.0.0]
+NuMind changed its localization API after 2026.0.0 was released: with 2026.0.0, extractions come back without positions. 2026.1.0 uses the new API and gets them again, with no configuration change. A value NuMind leaves empty arrives without a result, and a position without a box carries its page only; the review screen accepts both.
+:::
+
 | Mode | How to select it | What the message carries |
 |---|---|---|
 | Template | Leave `project` empty | The message text starts with a JSON template such as `{"invoiceNumber": "string", "total": "number"}`. Anything after the template is sent as extraction instructions. Text before the template is refused |
@@ -246,11 +250,11 @@ Extras, set on the provider or on a model (empty means inherit from the provider
 
 The model temperature, seed and maximum output tokens are sent to the job. A request without a document only checks the API key (and reads the project), which is what the **Test** tab of the admin console does. When a job fails, the error carries the reason given by NuMind, for example a quota error.
 
-:::warning Streaming is not supported
+:::warning[Streaming is not supported]
 `POST /api/v1/requests/stream` with a NuExtract model answers `422`. Use `POST /api/v1/requests`.
 :::
 
-:::caution Upgrading from 2026.0.0-ft5
+:::caution[Upgrading from 2026.0.0-ft5]
 The legacy call to `https://nuextract.ai/api/projects/` was removed together with the `modelId` extra and the `model-id` YAML key. Change the endpoint to `https://bbox.nuextract.ai`, drop `modelId`, set the `project` extra or start your prompt with a JSON template, and expect a different answer shape and no streaming. Prompts written for the legacy flow need rewriting.
 :::
 

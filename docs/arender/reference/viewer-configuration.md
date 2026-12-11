@@ -347,6 +347,7 @@ These properties control the viewer UI. Override them in `configurations/arender
 | `advanced.searchexplorer.max.characterLength` | `255` | Maximum characters allowed |
 | `advanced.searchexplorer.updates.enabled` | `false` | Updates search results when annotations are refreshed |
 | `advanced.searchexplorer.search.highlight.enabled` | `false` | Enables the search and highlight button |
+| `advanced.searchexplorer.default.scope` | `AllDocuments` | Search scope selected by default in the advanced search panel: `AllDocuments` (every open document, searched one after the other), `AllPages` (current document) or `CurrentPage`. The panel returns to this scope when the search is cleared. Any other value falls back to `AllDocuments`.|
 
 ---
 

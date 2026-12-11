@@ -16,9 +16,24 @@ For configuration of OpenSearch, Redis and OpenLDAP applications, please refer t
 
 ### Prerequisites
 
-- If you are external to Arondor/Uxopian, please contact FlowerDocs support to obtain the Docker images.
-- Get the `flower-templates-{{version}}-package.zip` package.
-- Unzip the package
+FlowerDocs packages and Docker images are distributed through the [Uxopian download portal](https://downloads.uxopian.com). Access requires a token: request one by opening a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+
+- **Docker images:** log in to the Uxopian registry with your token, then pull the FlowerDocs images from `docker.uxopian.com/release`:
+
+  ```bash
+  docker login docker.uxopian.com -u release -p <your-token>
+  ```
+
+  | Image | Path |
+  | ----- | ---- |
+  | FlowerDocs Core | `docker.uxopian.com/release/flower-docs-core:{{version}}` |
+  | FlowerDocs GUI | `docker.uxopian.com/release/flower-docs-gui:{{version}}` |
+  | FlowerDocs CLM | `docker.uxopian.com/release/flower-docs-clm:{{version}}` |
+  | FlowerDocs ARender HMI | `docker.uxopian.com/release/flower-docs-arender-hmi:{{version}}` |
+
+  The list of images is also shown on the [FlowerDocs Docker page of the portal](https://downloads.uxopian.com/?product=flowerdocs-docker&version={{version}}). The ARender images are published on the same registry (product *ARender Docker* on the portal).
+- **Templates package:** download `flower-templates-{{version}}.jar` from the [FlowerDocs {{version}} page of the portal](https://downloads.uxopian.com/?product=flowerdocs&version={{version}}), and check it against its `.sha256` file (see [Verification of downloaded application integrity](/docs/flowerdocs/install/prerequisites#verification-of-downloaded-application-integrity)).
+- Extract the package (a JAR is a ZIP archive), for example: `unzip flower-templates-{{version}}.jar -d flower-templates-{{version}}-package`
 
 In the `docker` folder, a `.env` file is present. It may be hidden, depending on your system. This file defines the variables used in Docker Compose files.
 
@@ -48,7 +63,7 @@ The rest of this documentation allows you to start up a FlowerDocs application w
 - Open the `flower-templates-{{version}}-package` folder.
 - Run the following command, adapting the value of the `ldapPassword` variable:
 
-`docker run --volume=${PWD}\default-scope:/clm/default-scope --network=flowerdocs-net artifactory.arondor.cloud:5001/flower-docs-clm:{{version}} delete create --template=default-scope --scope=DEFAULT --password=yourPassword --ws.url=http://flower-docs-core:8081/core/rest --data.dir=/clm/ --ldap.type=OPENLDAP --ldap.baseDN="dc=flowerdocs,dc=com" --ldap.user="cn=admin,dc=flowerdocs,dc=com" --ldap.url=ldap://openldap-flowerdocs:389 --ldap.password=changeme --ldap.attributes.id=CN --ldap.attributes.search=displayName --ldap.attributes.displayName=displayName --ldap.attributes.members=uniqueMember`
+`docker run --volume=${PWD}\default-scope:/clm/default-scope --network=flowerdocs-net docker.uxopian.com/release/flower-docs-clm:{{version}} delete create --template=default-scope --scope=DEFAULT --password=yourPassword --ws.url=http://flower-docs-core:8081/core/rest --data.dir=/clm/ --ldap.type=OPENLDAP --ldap.baseDN="dc=flowerdocs,dc=com" --ldap.user="cn=admin,dc=flowerdocs,dc=com" --ldap.url=ldap://openldap-flowerdocs:389 --ldap.password=changeme --ldap.attributes.id=CN --ldap.attributes.search=displayName --ldap.attributes.displayName=displayName --ldap.attributes.members=uniqueMember`
 
 ### Access
 
