@@ -9,7 +9,7 @@ Every error FlowerDocs Core returns carries a code: `F00xxx` for **functional** 
 (something about the request, the data or the caller's rights — usually fixable by the
 caller) and `T00xxx` for **technical** errors (the platform itself failed — search engine,
 storage, directory). The tables below list every code, when it is returned and what to do
-about it.
+about it. Deprecated codes are not listed.
 
 ## How an error reaches the caller
 
@@ -148,6 +148,8 @@ about it.
 | `F00332` | `Only a system administrator is authorized to unlock an account` | 500  | Only a system administrator can unlock an account.                                                             | Unlocking an account.                                                                                                                           | Use a SYSTEM_ADMIN account.                                                          |
 | `F00333` | `Not allowed to modify the privileged profile {profileName}` | 403  | The user cannot add people to a privileged profile (e.g. ADMIN, SYSTEM_ADMIN).                                 | Editing users, groups or scope profiles.                                                                                                        | Ask someone who holds that profile's role.                                           |
 | `F00335` | `Your {userRole} role lets you change the profiles of the scope {scopeId}, not {field}. This action is reserved for the ADMIN or SYSTEM_ADMIN profile.` | 403  | An identity manager may change the scope's profiles, not the scope itself.                                     | Updating a scope's description, languages, display names or ACL.                                                                                | Ask an ADMIN or SYSTEM_ADMIN.                                                        |
+| `F00336` | `You cannot restore {componentId}: its class '{classId}' is technical. Restoring or purging the documents, folders and tasks of a technical class is reserved for the ADMIN or SYSTEM_ADMIN profile.` | 403 | A recovery bin manager cannot restore, purge or change a component of a technical class held in the recovery bin. The message says purge or change instead of restore accordingly. | Restoring, purging or updating a document, folder or task of a technical class in the recovery bin. | Ask an ADMIN or SYSTEM_ADMIN. |
+| `F00337` | `The team id {teamId} is already used by another team of the scope. Team ids must be unique.` | 409 | A scope update repeats a team id. | Updating a scope. | Give each team of the scope its own id. |
 
 ### F004xx · Tasks
 
@@ -189,7 +191,7 @@ about it.
 |---|---|---|---|---|---|
 | `F00802` | `The ending date {endDate} is after the current date {currentDate}` | 500 | The share's end date is in the past. | Creating a share. | Pick an end date in the future. |
 | `F00804` | `The ending date must be set` | 500 | The share has no end date. | Creating a share. | Set an end date. |
-| `F00805` | `The ending date {endDate} is beyond the maximum share duration of {maxDurationDays} days` | 500 | The share's end date is beyond the maximum share duration. | Creating a share. | Pick an earlier end date, or raise the maximum duration. |
+| `F00805` | `The maximum duration of a share is {maxDurationDays} days.` | 500 | The share's end date is beyond the maximum duration of a share, 90 days. | Creating a share. | Pick an end date within 90 days. The maximum cannot be raised. |
 | `F00806` | `The share cannot be created without a recipient: add at least one recipient email address.` | 500 | The share has no recipient. | Creating a share. | Add at least one recipient email address. |
 | `F00807` | `The recipient address '{recipientAddress}' is not a valid email address. Enter it in the form name@example.com.` | 500 | A recipient address is not a valid email address. | Creating a share. | Enter it as name@example.com. |
 | `F00808` | `The address {address} is not allowed to open share {shareId}: only the addresses chosen by the person who shared it can.` | 403 | The address given is not a recipient of the share. | A recipient signing in to a share; recording a recipient's view or download. | Use the address the share was sent to. |
@@ -202,9 +204,18 @@ about it.
 | `F00825` | `The share {shareId} does not exist: it may have been deleted, or the link is wrong. Ask the sender for a new link.` | 404 | The share does not exist. | Getting or opening a share. | Check the link, or ask the sender for a new one. |
 | `F00826` | `The link to share {shareId} is not valid: it was changed or comes from another share. Open the link exactly as you received it, or ask the sender for a new one.` | 403 | The share link is not valid for this share. | A recipient opening a share. | Open the link exactly as received. |
 | `F00827` | `Share {shareId} was revoked: its link no longer opens it. Ask the sender to share the documents with you again.` | 403 | The share was cancelled by its sender. | A recipient opening a share. | Ask the sender to share the documents again. |
+| `F00828` | `Share {shareId} cannot be revoked: it already ended on {endDate}, so its recipients can no longer open it.` | 409 | The share already ended or was already revoked. The message says which, and by whom when a user revoked it. | Revoking a share. | Nothing: its recipients can no longer open it. |
+| `F00829` | `Share {shareId} does not exist, or you are not allowed to revoke it: only the user who created it or an administrator can revoke it.` | 403 | The user did not create the share and is neither a share manager nor an administrator, or the share does not exist. The answer is the same in both cases. | Revoking a share. | Use the account that created the share, or ask a share manager or an administrator. |
 | `F00830` | `The share history cannot record the action {action}: it only records a recipient viewing or downloading a shared document.` | 400 | The share history only records views and downloads. | Recording a recipient's action. | Record VIEW or DOWNLOAD only. |
 | `F00831` | `Document {documentId} is not part of share {shareId}: the share history only records the documents the share gives access to.` | 403 | The document is not part of the share. | Recording a recipient's view or download. | Record only the share's documents. |
+| `F00832` | `The access given to a share's recipient only opens the shared documents in the viewer, nothing else in FlowerDocs` | 403 | The access given to a share's recipient in the viewer is used on another endpoint than the rendition provider. The code is in the `X-ERROR-CODE` header of the response. | Calling Core with that access outside the viewer. | Use it for the viewer only. |
 | `F00833` | `Only the share application can record what a recipient of share {shareId} viewed or downloaded: it does so with a system administrator account, and you are not a system administrator.` | 403 | Only the share application records what a recipient viewed or downloaded. | Recording a recipient's view or download. | Call it with the share application's system administrator account. |
+| `F00834` | `Only a system administrator can open share {shareId} in the viewer for a recipient.` | 403 | Only a system administrator gets the viewer access of a share's recipient. | Opening a share in the viewer for a recipient. | Call it with the share application's system administrator account. |
+| `F00835` | `The user name {userId} cannot be used: names starting with fd-share: are kept for the recipients of a share. Choose another name.` | 400 | A user name starts with the prefix kept for the recipients of a share. | Creating a user. | Choose a name that does not start with `fd-share:`. |
+| `F00836` | `The documents cannot be shared: sharing is not set up on this platform. Ask an administrator to set it up.` | 500 | No share signing key is set on this platform. | Creating a share. | Ask an administrator to set the share signing key (`share.token.secret`) on Core. |
+| `F00837` | `Only a system administrator can perform this operation on share {shareId}.` | 403 | Only a system administrator identifies a share's recipient, revokes a share automatically, or records or lifts a blocked identification. | Identifying a share's recipient; revoking a share automatically; recording or lifting a blocked identification. | Call it with the share application's system administrator account. |
+| `F00838` | `Share {shareId} cannot be revoked automatically without a reason.` | 400 | An automatic revocation gives no reason. | Revoking a share automatically. | Send the reason of the revocation. |
+| `F00839` | `Share {shareId} does not exist, or you are not allowed to mark its automatic revocation as seen: only the user who created it or a share manager can.` | 403 | The user did not create the share and is not a share manager, or the share does not exist. The answer is the same in both cases. | Marking the automatic revocation of a share as seen. | Use the account that created the share, or ask a share manager. |
 
 ### F009xx · Tag categories and tag classes
 
@@ -320,6 +331,7 @@ about it.
 | `T00105` | `Components cannot be deleted due to a technical error for ids={componentIds}` | 500 | Components could not be deleted. | Deleting components or versions. | Check OpenSearch; retry. |
 | `T00107` | `Components {componentIds} could not be updated due to conflict version: {version}` | 500 | The component was changed by someone else in the meantime. | Updating a component. | Reload it and apply the change again. |
 | `T00108` | `Components {componentIds} already exist` | 500 | Components with these ids already exist. | Creating components with explicit ids. | Use new ids. |
+| `T00109` | `The documents {documentIds} could not be saved: the search index refused one of their values.` | 500 | The search index refused a value of the documents. The message adds the tag and the value when it is a tag value, or tells to check the date, number and boolean fields. | Creating or updating documents. | Fix the value the message gives, or the date, number and boolean fields. |
 | `T10102` | `Some component cannot be updated due to a technical error: {details}` | 500 | Some components of a batch could not be updated. | Updating several components in one call. | Read which ones in the message; retry them. |
 
 ### T002xx · Class, scope, fact and saved-search storage
@@ -417,6 +429,9 @@ about it.
 | `T01023` | `Could not find groups for {searchCriteria}` | 500 | Groups could not be searched. | Searching groups. | Check the directory. |
 | `T01024` | `The user {userId} could not be deleted` | 500 | The user could not be deleted. | Deleting a user. | Check the directory and the server log. |
 | `T01025` | `The group {groupId} could not be deleted` | 500 | The group could not be deleted. | Deleting a group. | Check the directory and the server log. |
+| `T01026` | `FlowerDocs refused this request because its token only identifies the user to a plugin and cannot be used to call FlowerDocs. If this plugin needs to call FlowerDocs, an administrator can set its plugin route to the full token mode.` | 403 | A light token, which only identifies the user to a plugin, is used to call FlowerDocs. | Any request authenticated with a light token. | Ask an administrator to set the plugin route to the full token mode. |
+| `T01027` | `FlowerDocs cannot tell who this token belongs to: it was not issued by this FlowerDocs, it was modified, or it is not a FlowerDocs token. The application that sent it must send the token it received unchanged.` | 401 | FlowerDocs did not issue the token, it was modified, or it is not a token. | Identifying the user of a token. | Send the token exactly as received. |
+| `T01028` | `FlowerDocs cannot tell who this token belongs to because it expired at {expirationDate}. The user must sign in again.` | 401 | The token has expired. | Identifying the user of a token. | Sign in again. |
 
 ### T011xx · Dates and other
 
@@ -433,6 +448,7 @@ about it.
 | `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | Check OpenSearch; retry. |
 | `T01303` | `Delegation cannot be fetched from ids={delegationIds}` | 500 | Delegations could not be read. | Getting or searching delegations. | Check OpenSearch. |
 | `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | Check OpenSearch; retry. |
+| `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations. | Check OpenSearch. |
 
 ### T014xx · GUI labels
 
@@ -518,3 +534,5 @@ about it.
 | `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | Retry; check OpenSearch. |
 | `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
 | `T02321` | `The share index of scope {scopeId} could not be set up: {cause}. Nothing was removed; fix the cause and run the operation again.` | 500 | The share index of a scope could not be set up. | Setting up a scope's share index through CLM. | Fix the cause the message gives and run it again. |
+| `T02322` | `The documents of the active shares could not be listed to find the deleted ones because of a technical error. They will be checked again at the next run.` | 500 | The documents of the active shares could not be listed to find the deleted ones. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
+| `T02323` | `The shares of the deleted documents could not be updated because of a technical error. They will be updated at the next run.` | 500 | The shares of deleted documents could not be updated. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
