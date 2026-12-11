@@ -221,7 +221,7 @@ Each criterion must declare a `type` and an `operator`. The available operators 
 | `CURRENCY` | Currency field | `EQUALS_TO`, `LESS_THAN`, `GREATER_THAN`, `DIFFERENT`, `EMPTY`, `NOT_EMPTY` |
 
 :::info
-For choice list tags and conditional tags, the available operators are `EQUALS_TO`, `DIFFERENT`, `EMPTY` and `NOT_EMPTY`.
+For choice list tags and conditional tags, the available operators are `EQUALS_TO`, `DIFFERENT`, `EMPTY` and `NOT_EMPTY`. For a user criterion, the available operators are `EQUALS_TO`, `EMPTY` and `NOT_EMPTY`.
 :::
 
 ##### Operator descriptions
