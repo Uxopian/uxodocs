@@ -14,6 +14,7 @@ The team names used in the scope template are:
 | `USERS_MANAGER`       | Users managers           |
 | `SECURITY_ADMIN`      | Security managers        |
 | `DELEGATION_MANAGER`  | Delegation managers      |
+| `SHARE_MANAGER`       | Share managers           |
 | `TEMPLATE_MANAGER`    | Template managers        |
 | `FUNCTIONAL_ADMIN`    | Data model managers      |
 | `ADMIN`               | Administrator            |
@@ -33,7 +34,7 @@ The administration console only shows the screens the user's roles open.
 | Security > Delegations                                                             | Yes     | No                  | No               | No              | Yes                  | No                 | No                    |
 | Principals > Users, Groups                                                         | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    |
 | Principals > Directory service, OAuth                                              | Yes     | No                  | Yes              | No              | No                   | No                 | No                    |
-| Principals > Teams                                                                 | Yes     | No                  | No               | Yes (4)         | No                   | No                 | No                    |
+| Principals > Teams                                                                 | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    |
 | Display > Stamps                                                                   | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    |
 | Templates & Email > Email bodies, Email signatures                                 | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    |
 | Bins > Documents, Folders, Virtual folders, Tasks                                  | Yes     | No                  | No               | No              | No                   | No                 | Yes                   |
@@ -48,12 +49,12 @@ The administration console only shows the screens the user's roles open.
 
 ### Granting administration
 
-The administration teams are the `ADMIN` and `SYSTEM_ADMIN` teams and the six granular role teams. A team is an administration team because of its identifier: the name shown in the console does not count.
+The administration teams are the `ADMIN` and `SYSTEM_ADMIN` teams and the seven granular role teams. A team is an administration team because of its identifier: the name shown in the console does not count.
 
 - Only `ADMIN` and `SYSTEM_ADMIN` change the members of an administration team. Only `SYSTEM_ADMIN` changes the members of the `SYSTEM_ADMIN` team.
 - This applies to every way of granting a team: a user named in the team, a group named in the team, or another team named in the team.
 - A user who does not hold the role required by a team cannot create, update or delete a user or a group that holds or grants this team, nor change its password.
-- `USERS_MANAGER` and `SECURITY_ADMIN` change the members of the business teams, that is to say the teams whose identifier is not a role name. In the console, the _Teams_ screen is open to `USERS_MANAGER`.
+- `USERS_MANAGER` and `SECURITY_ADMIN` change the members of the business teams, that is to say the teams whose identifier is not a role name. In the console, the _Teams_ screen is open to `USERS_MANAGER` and `SECURITY_ADMIN`. A team id used twice in a scope is refused with the error `F00337` (HTTP 409).
 
 A refused change returns the error `F00333`.
 
