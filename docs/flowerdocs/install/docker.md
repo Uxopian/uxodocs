@@ -46,9 +46,20 @@ In the `docker` folder, a `.env` file is present. It may be hidden, depending on
 ### FlowerDocs installation
 
 - Open the `docker` folder
-- Copy the `.env`, `flowerdocs-stack.yml`, `custom-opensearch.yml`, `core.properties`, `gui.properties` files into the folder of your choice.
+- Copy the `.env`, `flowerdocs-stack.yml`, `custom-opensearch.yml`, `core.properties`, `gui.properties` files and the `ldifs` folder into the folder of your choice.
 - Within the `flowerdocs-stack.yml` file, change the LDAP administrator password `LDAP_ADMIN_PASSWORD`.
+- Within the `.env` file, set `LDAP_DEMO_PASSWORD`, the password of the demo accounts below. The OpenLDAP container does not start without it.
 - Run the following command in this folder: `docker-compose -f flowerdocs-stack.yml --profile="*" up`
+
+The OpenLDAP container creates three demo accounts, all with the password `LDAP_DEMO_PASSWORD`:
+
+| Account        | Groups                               |
+| -------------- | ------------------------------------ |
+| `fadmin`       | `Admin`                              |
+| `user_update`  | `JURIDIQUE`, `COMPTABILITE`, `SANTE` |
+| `user_consult` | `groupe5`                            |
+
+These accounts are for a local demo only.
 
 For use in a non-development environment, `token.key` and `system.admin.password` must be changed. More details are available [here](/docs/flowerdocs/config/core/securite/ldap).
 
