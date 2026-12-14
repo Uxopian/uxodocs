@@ -13,6 +13,10 @@ With ARender Horizon, the viewer runs in the user's browser and calls the Docume
 - **Permissions**: for each document, the broker asks the provider what the user may do, and enforces it. See [Permissions](../guides/features/permissions.md).
 - **Watermarks and redactions**: the broker serves watermarked or redacted copies to the users who may not get the clean content. See [Watermarks](../guides/features/watermarks.md).
 
+:::tip[Looking for Active Directory, LDAP or SSO?]
+See [Authentication and directory integration (Active Directory, LDAP, SSO)](./authentication-directory.mdx) for integration patterns, Classic vs Horizon and 2023 vs 2026.
+:::
+
 ## Authentication modes
 
 The broker accepts three modes, set in its configuration:
@@ -116,6 +120,7 @@ The Classic viewer calls the broker without a user token. To serve both viewers 
 
 ## Related pages
 
+- [Authentication and directory integration](./authentication-directory.mdx): Active Directory, LDAP and SSO patterns
 - [Permissions](../guides/features/permissions.md)
 - [Watermarks](../guides/features/watermarks.md)
 - [Advanced configuration](../installation/configuration.md#authentication-and-bff)
