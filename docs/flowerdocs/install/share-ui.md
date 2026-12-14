@@ -51,6 +51,19 @@ Recipient sessions are kept in Redis, so any instance can serve any request. Red
 - Do not publish the management port (`share.management.port`).
 - Do not make the ARender rendition server reachable from a browser: the Share UI serves the shared documents itself.
 
+The Share UI reads `X-Forwarded-For` and `X-Forwarded-Proto` only from a proxy on a private address, such as `10.x`, `172.16-31.x`, `192.168.x` or loopback. For a proxy on another address, list it in `server.tomcat.remoteip.internal-proxies` (a regular expression) in `share-ui.properties`. When failures are still counted against a proxy's address, the Share UI logs a warning about it once an hour.
+
+For example, with nginx in front of a Share UI reached at `share-ui:8083`:
+
+```nginx
+location /shareUI/ {
+    proxy_pass http://share-ui:8083/shareUI/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
 ## Identification limits
 
 A recipient identifies before opening a share. Too many failed identifications block the visitor's address on the share, then revoke the share:
