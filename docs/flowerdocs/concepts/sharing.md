@@ -20,32 +20,31 @@ The **Share** action is offered on documents:
 
 It requires the `SHARE` permission on the [ACL](/docs/flowerdocs/config/core/securite/acl) of each document. In the search results, it is not offered when one of the selected documents is reserved by another user.
 
-The **Share documents** popup asks for:
+Sharing a document asks for:
 
 | Field                                | Description                                                                                                                                          |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Share name**                       | Required. Recipients see it on the access page.                                                                                                      |
-| Documents                            | The selected documents, each with its rights: **Read only** (default) or **Read + Download**. A document can be removed from the list.              |
-| **Duration**                         | **7d**, **30d** or **90d**, or **Custom** to pick the end date in a calendar.                                                                       |
-| **Authorised recipients**            | Required. The email addresses that may open the link.                                                                                                |
-| **Message for recipient (optional)** | Up to 800 characters. Recipients see it on the access page.                                                                                         |
+| Share name                       | Required. Recipients see it on the access page.                                                                                                      |
+| Documents                            | The selected documents, each with its rights: **Read only** (default) or **Read + Download**.               |
+| Duration                         | A share  ends at the end of its last day. The sharing duration is limited to 90 days and by default is set to 30 days.                                                                         |
+| Authorised recipients            | Required. The email addresses that may open the link.                                                                                                |
+| Message for recipient  | Optionnal. Up to 800 characters. Recipients see it on the access page.                                                                                         |
 
-A share lasts at most 90 days and ends at the end of its last day. The duration selected when the popup opens is the default one set by the administrator, see [External sharing settings](/docs/flowerdocs/config/core/external-sharing).
+The default duration can be set by the administrator, see [External sharing settings](/docs/flowerdocs/config/core/external-sharing).
 
-**Create share** creates the share and opens the confirmation popup.
 
 ## Confirmation popup
 
-The **Share created successfully** popup shows the title of the share, its number of documents, its end date, its status and the **Share link**:
+The **Share successfull creation** from the interface opens a popup showing a summary of the share and the **Share link**. There are the possibility to : 
 
-- **Copy link** copies the link.
-- **Send by email** opens a message to the recipients in the default mail client.
+- **Copy the link** 
+- **Send it by email**  : it opens a draft mail to the recipients in the default mail client containing the link and the message.
 
 While the share is in progress, its link can be copied again from **My shares**, from the share detail and from the active shares of a document.
 
 ## My shares
 
-**My shares**, in the menu, lists the shares the user created. It is shown to the users allowed to share who have created at least one share, with the number of their active shares.
+**My shares** menu lists the shares the user created. It is shown to the users allowed to share who have created at least one share, with the number of their active shares.
 
 | Element  | Description                                                                                          |
 | -------- | ---------------------------------------------------------------------------------------------------- |
