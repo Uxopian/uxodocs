@@ -60,16 +60,16 @@ global:
 
 ```bash
 # Add the Helm repository (URL and credentials available on request through the Uxopian support portal)
-helm repo add arondor <uxopian-helm-repository-url> --username <your_user> --password <your_password>
+helm repo add uxopian <uxopian-helm-repository-url> --username <your_user> --password <your_password>
 helm repo update
 
 # Install with default values
-helm install arender arender/arender \
+helm install arender uxopian/arender \
   --namespace arender \
   --create-namespace
 
 # Install with custom values
-helm install arender arender/arender \
+helm install arender uxopian/arender \
   --namespace arender \
   --create-namespace \
   -f my-values.yaml
@@ -284,7 +284,7 @@ rendition:
 ## Upgrade
 
 ```bash
-helm upgrade arender arender/arender \
+helm upgrade arender uxopian/arender \
   --namespace arender \
   -f my-values.yaml
 ```
@@ -299,7 +299,7 @@ Stop the old pods before upgrading:
 ```bash
 kubectl get deployments --namespace arender
 kubectl scale deployment <viewer-deployment> <broker-deployment> --replicas=0 --namespace arender
-helm upgrade arender arender/arender \
+helm upgrade arender uxopian/arender \
   --namespace arender \
   -f my-values.yaml
 ```

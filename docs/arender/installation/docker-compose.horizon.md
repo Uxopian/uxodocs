@@ -26,6 +26,8 @@ Log in to the ARender Docker registry. Docker will use these credentials to pull
 docker login docker.uxopian.com -u release -p <your-token>
 ```
 
+All ARender artifacts — images, installers, Maven libraries and the `arender-ui` npm package — are distributed through Cloudsmith. See [Repository access](./repository-access.md) for the registry, the credentials and the migration from Artifactory.
+
 ## Step 1: Set up the rendition backend
 
 The rendition backend is made up of four Docker images:

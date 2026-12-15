@@ -33,11 +33,23 @@ import ARenderDownloads from '@site/src/components/ARenderDownloads';
 The ARender version for which to generate the download links.
 Example : `"2023.15.0"`, `"2023.16.0"`, `"2023.17.0"`, etc.
 
+### `filter` (optional)
+Restricts the list to the given item ids. Use it when a version does not have every artifact
+published.
+
+Every link points to the Uxopian download portal (`https://downloads.uxopian.com`), which requires
+a token.
+
 ## Examples
 
 ### Basic usage
 ```jsx
 <ARenderDownloads version="2023.17.0" />
+```
+
+### Restricting to the artifacts actually published
+```jsx
+<ARenderDownloads version="2023.18.1" filter={["web-ui", "hmi-cm", "plugin-filenet", "plugin-alfresco", "plugin-alfresco-adf"]} />
 ```
 
 

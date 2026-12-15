@@ -25,7 +25,7 @@ Log in to the Uxopian registry with your access token:
 docker login docker.uxopian.com -u release -p <your-token>
 ```
 
-If you do not have a token yet, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+If you do not have a token yet, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). All ARender artifacts — images, installers, Maven libraries and the npm package — are distributed through Cloudsmith; see [Repository access](../installation/repository-access.md) for the credentials of each repository.
 
 ## Start the services
 

@@ -152,43 +152,7 @@ Set up a Maven module with the ARender rendition API as a dependency. For a comp
 
 Use `provided` scope because the HMI application already includes the API at runtime. Refer to the [sample connector POM](https://github.com/arondor-connectors/sample-connectors/blob/master/arender-sample-v2023/arender-sample-hmi-connector-v2023/pom.xml) for a complete list of dependencies.
 
-The ARender Maven artifacts are available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Once you have the repository URL and credentials, add the repository to your `~/.m2/settings.xml`:
-
-```xml title="~/.m2/settings.xml"
-<servers>
-  <server>
-    <id>uxopian</id>
-    <username>YOUR_LOGIN</username>
-    <password>YOUR_PASSWORD</password>
-  </server>
-</servers>
-
-<profiles>
-  <profile>
-    <id>uxopian</id>
-    <repositories>
-      <repository>
-        <snapshots />
-        <id>uxopian</id>
-        <url><uxopian-maven-repository-url></url>
-      </repository>
-    </repositories>
-    <pluginRepositories>
-      <pluginRepository>
-        <snapshots />
-        <id>uxopian</id>
-        <url><uxopian-maven-repository-url></url>
-      </pluginRepository>
-    </pluginRepositories>
-  </profile>
-</profiles>
-
-<activeProfiles>
-  <activeProfile>uxopian</activeProfile>
-</activeProfiles>
-```
-
-If you don't have repository credentials, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
+ARender libraries are published to two Uxopian Cloudsmith Maven repositories, `uxopian-release` and `uxopian-herodevs`, each with its own access token. Declare both in your `~/.m2/settings.xml` before building: see [Repository access](../../installation/repository-access.md#maven-libraries) for the configuration and the credentials.
 
 Package the connector as a fat JAR using the `maven-assembly-plugin`:
 
