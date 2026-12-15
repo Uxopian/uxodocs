@@ -44,6 +44,7 @@ These properties control the viewer UI. Override them in `configurations/arender
 | `arender.white.labeling` | `false` | Removes any ARender branding from the application |
 | `arender.data.analytics.enabled` | `true` | Enables data analytics |
 | `arender.data.analytics.token` | _(empty)_ | Mixpanel project token the analytics are sent to. Leave empty to send them to the Uxopian project |
+| `arender.data.analytics.api.host` | _(empty)_ | Host the analytics are posted to (`<host>/track/`), such as a proxy. Leave empty to use `https://api-eu.mixpanel.com`. Since 2026.6.0 |
 | `startup.loading.label` | `ARender` | Label displayed while the document starts to open |
 | `ui.legacy.enabled` | `true` | Enables the legacy GWT UI; set to `false` to use ReactJS components |
 | `notifications.duration` | `500` | Duration (ms) of legacy notifications |
