@@ -84,6 +84,12 @@ The broker communicates with rendition services over HTTP using a reactive clien
 | `arender.server.document.pdf.attachments.enabled` | `false` | Detect PDF with attachments as composite documents |
 | `arender.flatten.pdf.xfa` | `false` | Flatten XFA forms before rendering |
 
+### Office documents
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `arender.server.document.ooxml.embedded.enabled` | `true` | Show Word, Excel and PowerPoint documents holding embedded objects as composite documents: the document itself, then one attachment per embedded object. Must match the viewer property of the same name |
+
 ### Renderer selection
 
 | Property | Default | Description |

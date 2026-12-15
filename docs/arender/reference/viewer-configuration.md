@@ -1093,6 +1093,7 @@ These properties control the Spring Boot backend. Override them in `configuratio
 | `arender.server.process.annotations.rendition` | `false` | Burns annotations during rendition (required for redact/watermark in images) |
 | `arender.server.annotations.xfdf.localstorage.default.path` | `~/ARenderAnnotations/` | Local XFDF storage path for URL-accessed documents |
 | `arender.server.migrate.legacy.annotations` | `false` | Migrates legacy annotations to current format |
+| `arender.server.document.ooxml.embedded.enabled` | `true` | Shows on the body of an Office document split into attachments the annotations posed before the split. Must match the rendition property of the same name |
 
 ---
 
