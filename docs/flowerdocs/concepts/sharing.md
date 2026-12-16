@@ -136,4 +136,4 @@ The history of a share records its life, so that the creator, the share managers
 - the revocation, with who revoked it and when
 - the temporary blocks of the identification
 
-The history of each shared document also records when it is shared, when a recipient opens or downloads it, and when a share holding it expires or is revoked.
+The history of each shared document also records those facts.
