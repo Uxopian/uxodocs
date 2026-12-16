@@ -39,7 +39,9 @@ A document reserved by another user cannot be shared, see [Reservations](/docs/f
 
 ## Send a share
 
-Once the share has been successfulls created from the interface, the following options allow to send it to the recipients: 
+**FlowerDocs** never sends a share to its recipients by itself: creating a share does not notify anyone, and the link has to be sent manually.
+
+Once the share has been successfully created from the interface, the following options allow to send it to the recipients:
 
 **Copy link** to send it a secured way on your own.
 
