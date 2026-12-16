@@ -33,9 +33,18 @@ A share is never modified once created. To change its recipients, documents or d
 
 ## Who can share
 
-Sharing a document requires the `SHARE` permission on the [ACL](/docs/flowerdocs/config/core/securite/acl) of **each** document of the share. A user cannot share a document they could not otherwise share, and a share cannot be used to extend rights: the share carries its own, narrower rights, set per document.
+Sharing a document requires the `SHARE` permission on the [ACL](/docs/flowerdocs/config/core/securite/acl) of **each** document of the share. A user cannot share a document he could not otherwise consult.
 
 A document reserved by another user cannot be shared, see [Reservations](/docs/flowerdocs/concepts/reservations).
+
+## Identification of the recipients
+
+The link alone does not open a share: knowing the address is not enough. A recipient must also give an email address that is among the authorised recipients of the share. An address that is not one of them is refused.
+
+This identification does not create an account and does not give access to anything outside the share. Once identified, a recipient consult the shared documents in a session that ends after a period of inactivity.
+:::warning
+When identification fails too many times, it is blocked for a few minutes. After several blocking, the share is revoked automatically, see [Automatic revocation](#automatic-revocation). The limits are set on the **Share UI**, see [Share UI installation](/docs/flowerdocs/install/share-ui).
+:::
 
 ## Rights of the recipients
 
@@ -47,14 +56,6 @@ The rights are chosen document by document when the share is created.
 | **Read + Download** | View the document and download it as a PDF, or in its original format for a video or an audio file |
 
 Whatever the right, recipients cannot print the documents nor see their annotations. Page rotations saved in **FlowerDocs** are shown; the ones a recipient makes in the viewer are not saved.
-
-## Identification of the recipients
-
-The link alone does not open a share: knowing the address is not enough. A recipient must also give an email address that is among the authorised recipients of the share. An address that is not one of them is refused.
-
-This identification does not create an account and does not give access to anything outside the share. Once identified, a recipient works in a session that ends after a period of inactivity; they then identify again.
-
-When identification fails too many times, it is blocked for a few minutes. When blocks repeat, the share is revoked automatically, see [Automatic revocation](#automatic-revocation). The limits are set on the **Share UI**, see [Share UI installation](/docs/flowerdocs/install/share-ui).
 
 ## Life cycle
 
@@ -68,26 +69,15 @@ A share has one of three statuses:
 
 A share only goes from **In progress** to **Expired** or to **Revoked**. Both are final: an ended share is never reopened. A share whose end date has passed is **Expired** even if no one has looked at it since.
 
-When the link no longer opens the share, the recipient is told why, whichever the cause:
-
-- the share has expired, with its end date
-- the share has been cancelled: it was revoked
-- the link does not match the share: **Invalid link**
-
-In each case the page gives the name and email address of the creator of the share when they are known.
-
-:::note
-**FlowerDocs GUI** says that a share is _revoked_; the **Share UI** tells the recipient that it has been _cancelled_. Both words describe the same status.
-:::
 
 ### Revocation
 
-Revoking a share ends it at once. It cannot be undone: the link no longer opens the share, and the recipient is told that the share has been cancelled.
+Revoking a share ends it at once. **It cannot be undone**: the link no longer opens the share, and the recipient is told that the share has been cancelled.
 
 A share in progress can be revoked by:
 
 - its creator
-- the members of the **Share managers** team (`SHARE_MANAGER` profile)
+- the members of the Share managers team (`SHARE_MANAGER` profile)
 - the administrators (`ADMIN`, `SYSTEM_ADMIN`), see [Administration roles](/docs/flowerdocs/concepts/securite/administration-roles)
 
 ### Automatic revocation
@@ -103,7 +93,7 @@ The first case is a security measure: it is treated as a possible attempt to gue
 
 Duplicating a share creates a **new** share, with its own link and its own end date, from the properties of an existing one: name, message, recipients and documents with their rights. The duration is counted again from the day of the duplication. The original share is left unchanged.
 
-Duplication is the way to send a new link once a share has expired or been revoked. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
+Duplication is the way to send a new link once a share has expired, been revoked or need to modify what is shared. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
 
 It is available to the creator of the share, the share managers, the administrators, and any user who has the `SHARE` permission on its documents.
 
@@ -147,7 +137,3 @@ The history of a share records its life, so that the creator, the share managers
 - the temporary blocks of the identification
 
 The history of each shared document also records when it is shared, when a recipient opens or downloads it, and when a share holding it expires or is revoked.
-
-## Language of the Share UI
-
-The **Share UI** is displayed in English or French: the language of the `locale` parameter of the link, otherwise the language of the browser, otherwise English.
