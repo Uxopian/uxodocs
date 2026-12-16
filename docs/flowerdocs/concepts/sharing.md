@@ -69,7 +69,6 @@ A share has one of three statuses:
 
 A share only goes from **In progress** to **Expired** or to **Revoked**. Both are final: an ended share is never reopened. A share whose end date has passed is **Expired** even if no one has looked at it since.
 
-
 ### Revocation
 
 Revoking a share ends it at once. **It cannot be undone**: the link no longer opens the share, and the recipient is told that the share has been cancelled.
@@ -101,11 +100,11 @@ It is available to the creator of the share, the share managers, the administrat
 
 Who can see a share depends on its relation to it:
 
-| Who                                               | Sees                                                                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| The creator                                       | Their own shares, with their link                                                                             |
-| Share managers and administrators                 | Every share of every user, with its link                                                                      |
-| Any user who can read one of the shared documents | The shares in progress that hold this document, without their link and without the documents they cannot read |
+| Who                                               | Sees                                                                                                          | Where                                                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The creator                                       | Their own shares, with their link                                                                             | **My shares**, in the menu. It is shown once the user has created at least one share.                       |
+| Share managers and administrators                 | Every share of every user, with its link                                                                      | **Administration > Security > All shares**, which also shows the creator of each share.                     |
+| Any user who can read one of the shared documents | The shares in progress that hold this document, without their link and without the documents they cannot read | The opened document: a banner says that its content is shared, and **View active shares** lists the shares. |
 
 The link is an access credential, so only the creator, the share managers and the administrators can retrieve it, and only while the share is in progress.
 
