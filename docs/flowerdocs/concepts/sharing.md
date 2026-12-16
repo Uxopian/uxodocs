@@ -92,7 +92,7 @@ The first case is a security measure: it is treated as a possible attempt to gue
 
 Duplicating a share creates a **new** share, with its own link and its own end date, from the properties of an existing one: name, message, recipients and documents with their rights. The duration is counted again from the day of the duplication. The original share is left unchanged.
 
-Duplication is the way to send a new link once a share has expired, been revoked or need to modify what is shared. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
+Duplication is the way to send a new link once a share has expired, been revoked or when what is shared needs to change. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
 
 It is available to the creator of the share, the share managers, the administrators, and any user who has the `SHARE` permission on its documents.
 
