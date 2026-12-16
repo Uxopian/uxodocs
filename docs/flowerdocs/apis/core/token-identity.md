@@ -17,7 +17,7 @@ Content-Type: application/json
 }
 ```
 
-The token to check is the only credential the request needs. FlowerDocs checks that it issued the token, that the token was not modified and that it has not expired. The answer grants nothing.
+The token to check is the only credential the request needs. FlowerDocs checks the token source (has to be issued by FlowerDocs), that the token was not modified and that it has not expired. The answer grants nothing.
 
 ## Response
 
