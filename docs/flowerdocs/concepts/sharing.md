@@ -37,11 +37,35 @@ Sharing a document requires the `SHARE` permission on the [ACL](/docs/flowerdocs
 
 A document reserved by another user cannot be shared, see [Reservations](/docs/flowerdocs/concepts/reservations).
 
+## Send a share
+
+**FlowerDocs** never sends a share to its recipients by itself: creating a share does not notify anyone, and the link has to be sent manually.
+
+Once the share has been successfully created from the interface, the following options allow to send it to the recipients:
+
+**Copy link** to send it a secured way on your own.
+
+**Send by email**. This option opens a new draft mail in the default mail client of the workstation:
+
+- the recipients in Bcc, so that they do not see each other
+- the subject *Documents shared with you:* followed by the share name
+- the message for the recipient, then the link, in the body
+
+When the workstation has no default mail client, the button does nothing and no error is shown. To check, type `mailto:test@example.com` in the address bar of the browser: if no new message opens, the workstation has no default mail client. On a workstation managed by an IT department, the default mail client may be set by policy: contact the IT department.
+
+Only one default mail client is used at a time. To set it:
+
+| Mail client                                 | Setting    |
+| ------------------------------------------- | ----------------------------------------------------------------------------- |
+| Desktop mail client, whatever the browser   | Windows: **Settings > Apps > Default apps**, search `MAILTO` and choose the mail client.       |
+| Webmail in Chrome or Edge                   | Open the webmail and accept the browser prompt to open email links. Then set the webmail as the default email handler in `chrome://settings/handlers` (`edge://settings/content/handlers` in Edge), and set the browser as the `MAILTO` default application of the operating system. |
+| Webmail in Firefox                          | **Settings > General > Applications**, `mailto`, choose the webmail.                                                                                                                                                                     
 ## Identification of the recipients
 
 The link alone does not open a share: knowing the address is not enough. A recipient must also give an email address that is among the authorised recipients of the share. An address that is not one of them is refused.
 
 This identification does not create an account and does not give access to anything outside the share. Once identified, a recipient consult the shared documents in a session that ends after a period of inactivity.
+
 :::warning
 When identification fails too many times, it is blocked for a few minutes. After several blocking, the share is revoked automatically, see [Automatic revocation](#automatic-revocation). The limits are set on the **Share UI**, see [Share UI installation](/docs/flowerdocs/install/share-ui).
 :::
@@ -49,6 +73,7 @@ When identification fails too many times, it is blocked for a few minutes. After
 ## Rights of the recipients
 
 The rights are chosen document by document when the share is created.
+
 
 | Right               | What the recipient can do                                                                          |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
