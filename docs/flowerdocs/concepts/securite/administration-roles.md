@@ -24,21 +24,22 @@ The team names used in the scope template are:
 
 The administration console only shows the screens the user's roles open.
 
-| Section > Screen                                                                   | `ADMIN` / `SYSTEM_ADMIN` | `FUNCTIONAL_ADMIN`  | `SECURITY_ADMIN` | `USERS_MANAGER` | `DELEGATION_MANAGER` | `TEMPLATE_MANAGER` | `RECOVERYBIN_MANAGER` |
-| ---------------------------------------------------------------------------------- | ------------------------ | ------------------- | ---------------- | --------------- | -------------------- | ------------------ | --------------------- |
-| Scope                                                                              | Yes     | Read-only (1)       | Read-only (1)    | Read-only (1)   | No                   | Read-only (1)      | No                    |
-| Components > Document classes, Folder classes, Virtual folder classes             | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    |
-| Components > Tag classes, Tag categories                                           | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    |
-| Task & Process > Task classes, Process                                             | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    |
-| Security > Access control                                                          | Yes     | Yes (3)             | No               | No              | No                   | No                 | No                    |
-| Security > Delegations                                                             | Yes     | No                  | No               | No              | Yes                  | No                 | No                    |
-| Principals > Users, Groups                                                         | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    |
-| Principals > Directory service, OAuth                                              | Yes     | No                  | Yes              | No              | No                   | No                 | No                    |
-| Principals > Teams                                                                 | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    |
-| Display > Stamps                                                                   | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    |
-| Templates & Email > Email bodies, Email signatures                                 | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    |
-| Bins > Documents, Folders, Virtual folders, Tasks                                  | Yes     | No                  | No               | No              | No                   | No                 | Yes                   |
-| Any other screen _(Security > Proxies and Pages, Display > JS, CSS, XML and Plugins, Configuration, other templates)_ | Yes     | No                  | No               | No              | No                   | No                 | No                    |
+| Section > Screen                                                                   | `ADMIN` / `SYSTEM_ADMIN` | `FUNCTIONAL_ADMIN`  | `SECURITY_ADMIN` | `USERS_MANAGER` | `DELEGATION_MANAGER` | `TEMPLATE_MANAGER` | `RECOVERYBIN_MANAGER` | `SHARE_MANAGER` |
+| ---------------------------------------------------------------------------------- | ------------------------ | ------------------- | ---------------- | --------------- | -------------------- | ------------------ | --------------------- | --------------- |
+| Scope                                                                              | Yes     | Read-only (1)       | Read-only (1)    | Read-only (1)   | No                   | Read-only (1)      | No                    | No |
+| Components > Document classes, Folder classes, Virtual folder classes             | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    | No |
+| Components > Tag classes, Tag categories                                           | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    | No |
+| Task & Process > Task classes, Process                                             | Yes     | Yes (2)             | No               | No              | No                   | No                 | No                    | No |
+| Security > Access control                                                          | Yes     | Yes (3)             | No               | No              | No                   | No                 | No                    | No |
+| Security > Delegations                                                             | Yes     | No                  | No               | No              | Yes                  | No                 | No                    | No |
+| Security > All shares | Yes | No | No | No | No | No | No | Yes |
+| Principals > Users, Groups                                                         | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    | No |
+| Principals > Directory service, OAuth                                              | Yes     | No                  | Yes              | No              | No                   | No                 | No                    | No |
+| Principals > Teams                                                                 | Yes     | No                  | Yes (4)          | Yes (4)         | No                   | No                 | No                    | No |
+| Display > Stamps                                                                   | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    | No |
+| Templates & Email > Email bodies, Email signatures                                 | Yes     | Yes                 | No               | No              | No                   | Yes                | No                    | No |
+| Bins > Documents, Folders, Virtual folders, Tasks                                  | Yes     | No                  | No               | No              | No                   | No                 | Yes                   | No |
+| Any other screen _(Security > Proxies and Pages, Display > JS, CSS, XML and Plugins, Configuration, other templates)_ | Yes     | No                  | No               | No              | No                   | No                 | No                    | No |
 
 1. The scope definition is read-only. The _Clear cache_ button is available.
 2. Without the _Delete_ action. The ACL of an existing class is read-only: it is chosen when the class is created.
