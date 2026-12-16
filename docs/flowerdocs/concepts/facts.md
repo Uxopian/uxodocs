@@ -88,7 +88,7 @@ Technical facts are generated automatically by **FlowerDocs Core** when a histor
 To modify historical actions, the `core.properties` file must be modified using the default configuration:
 
 ```properties
-fact.registrations.document=create,update,delete,version,revert
+fact.registrations.document=create,update,delete,version,revert,share,share_revoke,share_expire,share_view,share_download
 fact.registrations.folder=create,update,add_content,delete_content,delete
 fact.registrations.virtual.folder=create,update,delete
 fact.registrations.task=create,update,delete,answer,assign,add_content,delete_content
