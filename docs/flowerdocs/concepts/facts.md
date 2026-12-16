@@ -35,16 +35,22 @@ Technical facts are generated automatically by **FlowerDocs Core** when a histor
 <Tabs>
   <TabItem value="documents" label="Documents">
 
-| Action           | Default | Description         |
-| ---------------- | ------- | ------------------- |
-| `create`         | yes     | Creation            |
-| `read`           | no      | Access              |
-| `get_content`    | no      | Content access      |
-| `update`         | yes     | Update              |
-| `add_content`    | no      | Adding content      |
-| `delete_content` | no      | Deleting content    |
-| `revert`         | yes     | Restoring a version |
-| `delete`         | yes     | Physical removal    |
+| Action           | Default | Description                                             |
+| ---------------- | ------- | ------------------------------------------------------- |
+| `create`         | yes     | Creation                                                |
+| `read`           | no      | Access                                                  |
+| `get_content`    | no      | Content access                                          |
+| `update`         | yes     | Update                                                  |
+| `add_content`    | no      | Adding content                                          |
+| `delete_content` | no      | Deleting content                                        |
+| `version`        | yes     | New version                                             |
+| `revert`         | yes     | Restoring a version                                     |
+| `delete`         | yes     | Physical removal                                        |
+| `share`          | yes     | Added to an external share                              |
+| `share_view`     | yes     | Opened by a recipient of an external share              |
+| `share_download` | yes     | Downloaded by a recipient of an external share          |
+| `share_expire`   | yes     | Expiry of an external share that holds the document     |
+| `share_revoke`   | yes     | Revocation of an external share that holds the document |
 
   </TabItem>
   <TabItem value="tasks" label="Tasks">
