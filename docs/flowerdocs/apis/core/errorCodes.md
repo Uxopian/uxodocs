@@ -39,7 +39,6 @@ about it. Deprecated codes are not listed.
 | F016  | Status (closed, draft)                      |
 | F017  | Favorites                                   |
 | F018  | Text content index                          |
-| F019  | Feature flags                               |
 | F020  | Logos                                       |
 | T000  | General technical errors                    |
 | T001  | Component storage                           |
@@ -293,12 +292,6 @@ about it. Deprecated codes are not listed.
 | `F01802` | `Cannot de-index document content with invalid identifiers : document={documentId}, file={fileId}` | 500 | The document or file id is invalid. | Removing a file's text content from the index. | Check the document and file ids. |
 | `F01803` | `Cannot get document content with invalid identifiers : document={documentId}, file={fileId}` | 500 | The document or file id is invalid. | Getting a file's indexed text content. | Check the document and file ids. |
 
-### F019xx · Feature flags
-
-| Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
-|---|---|---|---|---|---|
-| `F01901` | `External share feature is disabled` | 403 | External sharing is turned off. | Any share operation; the share application's logo. | Turn the external share feature on. |
-
 ### F020xx · Logos
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
@@ -525,11 +518,8 @@ about it. Deprecated codes are not listed.
 |---|---|---|---|---|---|
 | `T02307` | `Could not stored share {shareId}` | 500 | The share could not be saved. | Creating a share. | Check OpenSearch; retry. |
 | `T02308` | `Could not update share {shareId}` | 500 | The share could not be updated. | Updating or cancelling a share. | Check OpenSearch; retry. |
-| `T02309` | `Could not delete share {shareId}` | 500 | The share could not be deleted. | Deleting a share. | Check OpenSearch; retry. |
 | `T02310` | `Could not found share {shareId}` | 500 | The share could not be read. | Getting or opening a share. | Check OpenSearch. |
 | `T02313` | `A share token is required to open a share` | 500 | A share link was opened without its token. | Opening a share link. | Open the link exactly as received. |
-| `T02314` | `Could not register the shared document with the rendition server` | 500 | The shared document could not be registered with the viewer. | A recipient viewing a shared document. | Check the rendition server is reachable from the share application. |
-| `T02315` | `Could not create the rendition container for the shared documents` | 500 | The viewer could not prepare the shared documents. | A recipient viewing a share. | Check the rendition server is reachable from the share application. |
 | `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | Retry; check OpenSearch. |
 | `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
 | `T02321` | `The share index of scope {scopeId} could not be set up: {cause}. Nothing was removed; fix the cause and run the operation again.` | 500 | The share index of a scope could not be set up. | Setting up a scope's share index through CLM. | Fix the cause the message gives and run it again. |
