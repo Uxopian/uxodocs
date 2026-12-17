@@ -143,7 +143,7 @@ Documents opened without a provider, and ARender Classic, keep their current beh
 
 #### Connector libraries in Docker
 
-`Fixed` - Connector libraries mounted in `/arender/client_libs` are now on the classpath of the Rendition images, so connectors load in Docker without a custom entry point.
+`Fixed` - Connector libraries mounted in `/arender/client_libs` are now on the classpath of the broker image, so connectors load in Docker without a custom entry point.
 
 ### Bug fixes
 
