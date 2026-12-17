@@ -315,7 +315,7 @@ about it. Deprecated codes are not listed.
 |---|---|---|---|---|---|
 | `T00000` | `{message}` | 500 | An unexpected technical error; the message carries the cause. | Anywhere: storage, OpenSearch scripts, operation handlers, imports, file integrity. | Read the message and the server log; contact support with both. |
 | `T00001` | `{message}` | 500 | A technical error to show as is; the message carries the cause. | Importing folders through CLM. The GUI shows its message as it is. | Read the message; fix the import data. |
-| `T00007` | `No OpenSearch node is available` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Check OpenSearch is up and reachable from Core. |
+| `T00007` | `The search index is unavailable. Retry in a few minutes, or ask your administrator.` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Check OpenSearch is up and reachable from Core. |
 | `T00008` | `Authentication impossible: {cause}` | 500 | Authentication failed for a technical reason. | Signing in. | Check the identity provider (LDAP, SSO) and the server log. |
 | `T00012` | `The {objectType} object cannot be serialized to String using JAXB` | 500 | An object could not be written as XML. | Exporting a scope, classes or components through CLM; merging. | Contact support with the server log. |
 | `T00013` | `XML cannot be parsed to {targetType}` | 500 | An XML file could not be read. | Importing through CLM. | Check the XML file is well-formed and matches the expected schema. |
@@ -358,7 +358,7 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00501` | `Baskets cannot be added` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | Check OpenSearch. |
+| `T00501` | `The login history cannot be saved` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | Check OpenSearch. |
 | `T00503` | `All baskets cannot be fetched` | 500 | The sign-in history could not be read or purged. | Reading or purging login history. | Check OpenSearch. |
 
 ### T006xx · Scope storage
@@ -446,7 +446,7 @@ about it. Deprecated codes are not listed.
 |---|---|---|---|---|---|
 | `T01301` | `Delegation cannot be stored: {cause}` | 500 | The delegation could not be saved. | Creating a delegation. | Check OpenSearch; retry. |
 | `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | Check OpenSearch; retry. |
-| `T01303` | `Delegation cannot be fetched from ids={delegationIds}` | 500 | Delegations could not be read. | Getting or searching delegations. | Check OpenSearch. |
+| `T01303` | `The delegations {delegationIds} could not be retrieved. Please contact your administrator.` | 500 | Delegations could not be read. | Getting or searching delegations. | Check OpenSearch. |
 | `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | Check OpenSearch; retry. |
 | `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations. | Check OpenSearch. |
 
