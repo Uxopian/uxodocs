@@ -309,72 +309,71 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00000` | `{message}` | 500 | An unexpected technical error; the message carries the cause. | Anywhere: storage, OpenSearch scripts, operation handlers, imports, file integrity. | Read the message and the server log; contact support with both. |
-| `T00001` | `{message}` | 500 | A technical error to show as is; the message carries the cause. | Importing folders through CLM. The GUI shows its message as it is. | Read the message; fix the import data. |
-| `T00007` | `The search index is unavailable. Retry in a few minutes, or ask your administrator.` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Read the reason at the end of the message, then the Core log; the search index must be up and reachable from Core. |
-| `T00008` | `Authentication impossible: {cause}` | 500 | Authentication failed for a technical reason. | Signing in. | Check the identity provider (LDAP, SSO) and the server log. |
+| `T00000` | `{message}` | 500 | An unexpected technical error; the message carries the cause. | Operation handlers (script, rules, REST), folder updates, merging a scope, altering a document, LDAP start-up, and any error a called service returns without a code. | Read the message and the server log; contact support with both. |
+| `T00001` | `{message}` | 500 | The folders to import do not form a consistent hierarchy. | Importing folders through CLM. The GUI shows its message as it is. | Read the message; fix the import data. |
+| `T00007` | `The search index is unavailable. Retry in a few minutes, or ask your administrator.` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Check the search index is up and reachable from Core, then retry. |
+| `T00008` | `Authentication impossible: {cause}` | 500 | Authentication failed for a technical reason. | Signing in, and any request whose access to its scope fails for a technical reason. | Check the identity provider (LDAP, SSO) and the server log. |
 | `T00012` | `The {objectType} object cannot be serialized to String using JAXB` | 500 | An object could not be written as XML. | Exporting a scope, classes or components through CLM; merging. | Contact support with the server log. |
-| `T00013` | `XML cannot be parsed to {targetType}` | 500 | An XML file could not be read. | Importing through CLM. | Check the XML file is well-formed and matches the expected schema. |
 
 ### T001xx · Component storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00101` | `Components cannot be stored due to a technical error` | 500 | Components could not be saved. | Creating components. | Read the reason at the end of the message, then the Core log; retry once the search index answers, then contact support. |
-| `T00102` | `Components {componentIds} cannot be updated due to a technical error` | 500 | Components could not be updated. | Updating components or favorites. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00103` | `Components cannot be fetched due to a technical error for ids={componentIds}` | 500 | Components could not be read. | Getting components or versions. | Read the reason at the end of the message, then the Core log. |
-| `T00104` | `Components cannot be found due to a technical error for {searchRequest}` | 500 | The search could not run. | Searching; exports. | Read the reason at the end of the message, then the Core log, and check the search request. |
-| `T00105` | `Components cannot be deleted due to a technical error for ids={componentIds}` | 500 | Components could not be deleted. | Deleting components or versions. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00101` | `Components cannot be stored due to a technical error` | 500 | Components could not be saved. | Creating components. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T00102` | `Components {componentIds} cannot be updated due to a technical error` | 500 | Components could not be updated. | Updating components or favorites. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T00103` | `Components cannot be fetched due to a technical error for ids={componentIds}` | 500 | Components could not be read. | Getting components or versions, including a version that does not exist. | If the message ends with "The search index is unavailable", retry later; otherwise read the Core log. |
+| `T00104` | `Components cannot be found due to a technical error for {searchRequest}` | 500 | The search could not run. | Searching; exports. | If the message ends with "The search index is unavailable", retry later; otherwise read the Core log. Check the search request. |
+| `T00105` | `Components cannot be deleted due to a technical error for ids={componentIds}` | 500 | Components could not be deleted. | Deleting components or versions. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
 | `T00107` | `Components {componentIds} could not be updated due to conflict version: {version}` | 500 | The component was changed by someone else in the meantime. | Updating a component. | Reload it and apply the change again. |
 | `T00108` | `Components {componentIds} already exist` | 500 | Components with these ids already exist. | Creating components with explicit ids. | Use new ids. |
-| `T00109` | `The documents {documentIds} could not be saved: the search index refused one of their values.` | 500 | The search index refused a value of the documents. The message adds the tag and the value when it is a tag value, or tells to check the date, number and boolean fields. | Creating or updating documents. | Fix the value the message gives. |
+| `T00109` | `The documents {documentIds} could not be saved: the search index refused one of their values.` | 500 | The search index refused a value of the documents. The message adds the tag and the value when it is a tag value, or tells to check the date, number and boolean fields. | Creating or updating documents, folders, tasks or virtual folders. | Fix the value the message gives; when it names none, check the date, number and boolean fields. |
 | `T10102` | `Some component cannot be updated due to a technical error: {details}` | 500 | Some components of a batch could not be updated. | Updating several components in one call. | Read which ones in the message; retry them. |
 
 ### T002xx · Class, scope, fact and saved-search storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00201` | `Component classes cannot be stored: {cause}` | 500 | Classes, facts, scopes or saved searches could not be saved. | Creating classes, history entries, scopes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00202` | `Component classes cannot be updated` | 500 | Classes or saved searches could not be updated. | Updating classes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00203` | `Component classes cannot be fetched from ids={classIds}` | 500 | Classes or saved searches could not be read. | Getting classes or saved searches. | Read the reason at the end of the message, then the Core log. |
-| `T00205` | `Component classes cannot be removed for ids={classIds}` | 500 | Classes or saved searches could not be deleted. | Deleting classes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00206` | `Component classes cannot be found for category={category}` | 500 | The classes of a category could not be listed. | Listing all classes. | Read the reason at the end of the message, then the Core log. |
+| `T00201` | `Component classes cannot be stored: {cause}` | 500 | Classes, facts, scopes or saved searches could not be saved. | Creating classes, history entries, scopes or saved searches, and searching the history. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00202` | `Component classes cannot be updated` | 500 | Classes or saved searches could not be updated. | Updating classes or saved searches. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00203` | `Component classes cannot be fetched from ids={classIds}` | 500 | Classes or saved searches could not be read. | Getting classes or saved searches. | If the message ends with "The search index is unavailable", retry later. |
+| `T00205` | `Component classes cannot be removed for ids={classIds}` | 500 | Classes or saved searches could not be deleted. | Deleting classes or saved searches. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T00206` | `Component classes cannot be found for category={category}` | 500 | The classes of a category could not be listed. | Listing all classes. | If the message ends with "The search index is unavailable", retry later. |
 
 ### T003xx · Process storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00301` | `Workflows {workflowIds} cannot be stored` | 500 | Processes could not be saved. | Creating processes (workflows). | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00302` | `Workflows {workflowIds} cannot be fetched` | 500 | Processes could not be read. | Getting processes. | Read the reason at the end of the message, then the Core log. |
-| `T00303` | `All workflows cannot be fetched` | 500 | The processes could not be listed. | Listing processes. | Read the reason at the end of the message, then the Core log. |
-| `T00304` | `Workflows {workflowIds} cannot be updated` | 500 | Processes could not be updated. | Updating processes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00305` | `Workflows {workflowIds} cannot be deleted` | 500 | Processes could not be deleted. | Deleting processes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00301` | `Workflows {workflowIds} cannot be stored` | 500 | Processes could not be saved. | Creating processes (workflows). | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00302` | `Workflows {workflowIds} cannot be fetched` | 500 | Processes could not be read. | Getting processes. | If the message ends with "The search index is unavailable", retry later. |
+| `T00303` | `All workflows cannot be fetched` | 500 | The processes could not be listed. | Listing processes. | If the message ends with "The search index is unavailable", retry later. |
+| `T00304` | `Workflows {workflowIds} cannot be updated` | 500 | Processes could not be updated. | Updating processes. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00305` | `Workflows {workflowIds} cannot be deleted` | 500 | Processes could not be deleted. | Deleting processes. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
 
 ### T005xx · Login history storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00501` | `The login history cannot be saved` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | Read the reason at the end of the message, then the Core log. |
-| `T00503` | `All baskets cannot be fetched` | 500 | The sign-in history could not be read or purged. | Reading or purging login history. | Read the reason at the end of the message, then the Core log. |
+| `T00501` | `The login history cannot be saved` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T00503` | `All baskets cannot be fetched` | 500 | The sign-in history could not be read or purged. | Reading or purging login history. | If the message ends with "The search index is unavailable", retry later; otherwise read the Core log. |
 
 ### T006xx · Scope storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00602` | `Scopes cannot be fetched for {scopeIds}` | 500 | Scopes could not be read. | Getting scopes; checking access to a scope. | Read the reason at the end of the message, then the Core log, and check that the scope exists. |
-| `T00604` | `Scopes {scopeIds} cannot be updated` | 500 | The scope could not be updated. | Updating a scope. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00605` | `Scopes {scopeIds} cannot be deleted` | 500 | The scope could not be deleted. | Deleting a scope. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00602` | `Scopes cannot be fetched for {scopeIds}` | 500 | The scope could not be read, or it does not exist. | Getting scopes; signing in to a scope or checking access to it. | If the message ends with "The search index is unavailable", retry later. Check that the scope exists. |
+| `T00604` | `Scopes {scopeIds} cannot be updated` | 500 | The scope could not be updated. | Updating a scope. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00605` | `Scopes {scopeIds} cannot be deleted` | 500 | The scope could not be deleted. | Deleting a scope. | If the message ends with "The search index is unavailable", retry once it answers. |
 
 ### T007xx · File storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00701` | `The file could not be stored: {cause}` | 500 | The file could not be stored. | Uploading or adding a file (file system or S3). | Check the storage (disk space, rights, S3 bucket). |
-| `T00702` | `Document files cannot be retrieved for {documentId} and scope {scopeId}` | 500 | The file could not be read. | Downloading or viewing a file. | Check the storage and that the file is still there. |
+| `T00701` | `The file could not be stored: {cause}` | 500 | The file could not be stored. | Uploading or adding a file (file system or S3), exporting a folder as a ZIP, exporting search results as CSV. | Check the storage (disk space, rights, S3 bucket). |
+| `T00702` | `Document files cannot be retrieved for {documentId} and scope {scopeId}` | 500 | The file could not be read. | Downloading or viewing a file, or running an operation handler whose registration has no readable script, rules or configuration file. | Check the storage and that the file is still there; for an operation handler, attach its file to the registration. |
 | `T00703` | `Document files cannot be deleted for {documentId}` | 500 | The file could not be deleted. | Deleting a file or a document. | Check the storage rights. |
 | `T00704` | `Document file {fileId} cannot be read` | 500 | The file could not be read. | Reading a file's size or content (S3, text extraction). | Check the storage. |
 | `T00705` | `Temporary file cannot be created in the folder {folderPath}` | 500 | A temporary file could not be created. | Uploading a file. | Check the temporary folder exists and is writable. |
-| `T00707` | `No temporary file could be found for id {uploadId}` | 500 | The uploaded temporary file no longer exists. | Using an upload id to create a document. | Upload the file again; it may have expired. |
+| `T00707` | `No temporary file could be found for id {uploadId}` | 500 | A temporary or export file is no longer on disk. | Using an upload id to create a document, or downloading or deleting a search export. | Upload the file again; it may have expired. |
 | `T00708` | `Integrity of file {fileId} has been violated` | 500 | The stored file is corrupted: its checksum no longer matches. | Reading or copying a file. | Restore the file from backup; contact support. |
 | `T00709` | `File {fileId} cannot be indexed` | 500 | The file could not be renamed or indexed. | Renaming a file. | Check the storage and the server log. |
 
@@ -382,46 +381,46 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00801` | `Tag classes cannot be stored` | 500 | Tag classes could not be saved. | Creating tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00803` | `Tag classes cannot be got for {tagClassIds}` | 500 | Tag classes could not be read. | Getting tag classes. | Read the reason at the end of the message, then the Core log. |
-| `T00804` | `All tag classes cannot be fetched from data store` | 500 | The tag classes could not be listed. | Listing tag classes. | Read the reason at the end of the message, then the Core log. |
-| `T00805` | `Tag classes {tagClassIds} cannot be updated` | 500 | Tag classes could not be updated. | Updating tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00806` | `Tag classes {tagClassIds} cannot be deleted` | 500 | Tag classes could not be deleted. | Deleting tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00801` | `Tag classes cannot be stored` | 500 | Tag classes could not be saved. | Creating tag classes. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00803` | `Tag classes cannot be got for {tagClassIds}` | 500 | Tag classes could not be read. | Getting tag classes. | If the message ends with "The search index is unavailable", retry later. |
+| `T00804` | `All tag classes cannot be fetched from data store` | 500 | The tag classes could not be listed. | Listing tag classes. | If the message ends with "The search index is unavailable", retry later. |
+| `T00805` | `Tag classes {tagClassIds} cannot be updated` | 500 | Tag classes could not be updated. | Updating tag classes. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00806` | `Tag classes {tagClassIds} cannot be deleted` | 500 | Tag classes could not be deleted. | Deleting tag classes. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
 
 ### T0085x · Tag category storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00851` | `Tag categories cannot be stored` | 500 | Tag categories could not be saved. | Creating tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00853` | `Tag categories cannot be got for {tagCategoryIds}` | 500 | Tag categories could not be read. | Getting tag categories. | Read the reason at the end of the message, then the Core log. |
-| `T00854` | `All tag categories cannot be fetched from data store` | 500 | The tag categories could not be listed. | Listing tag categories. | Read the reason at the end of the message, then the Core log. |
-| `T00855` | `Tag categories {tagCategoryIds} cannot be updated` | 500 | Tag categories could not be updated. | Updating tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T00856` | `Tag categories {tagCategoryIds} cannot be deleted` | 500 | Tag categories could not be deleted. | Deleting tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00851` | `Tag categories cannot be stored` | 500 | Tag categories could not be saved. | Creating tag categories. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00853` | `Tag categories cannot be got for {tagCategoryIds}` | 500 | Tag categories could not be read. | Getting tag categories. | If the message ends with "The search index is unavailable", retry later. |
+| `T00854` | `All tag categories cannot be fetched from data store` | 500 | The tag categories could not be listed. | Listing tag categories. | If the message ends with "The search index is unavailable", retry later. |
+| `T00855` | `Tag categories {tagCategoryIds} cannot be updated` | 500 | Tag categories could not be updated. | Updating tag categories. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T00856` | `Tag categories {tagCategoryIds} cannot be deleted` | 500 | Tag categories could not be deleted. | Deleting tag categories. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
 
 ### T010xx · ACL storage, users, groups and tokens
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01001` | `ACL cannot be stored` | 500 | ACLs could not be saved. | Creating ACLs. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01002` | `ACL cannot be got for {aclId}` | 500 | ACLs could not be read. | Getting ACLs. | Read the reason at the end of the message, then the Core log. |
-| `T01003` | `ACL {aclId} cannot be updated` | 500 | The ACL could not be updated. | Updating an ACL. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01005` | `ACL {aclId} could not be removed` | 500 | The ACL could not be deleted. | Deleting an ACL. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01006` | `Could not get all ACLs` | 500 | The ACLs could not be listed. | Listing ACLs. | Read the reason at the end of the message, then the Core log. |
-| `T01007` | `The user {userId} could not be got` | 500 | The user (or group) could not be read from the directory. | Signing in; reading a user or group (LDAP). | Check the LDAP connection and the user's DN. |
+| `T01001` | `ACL cannot be stored` | 500 | ACLs could not be saved. | Creating ACLs. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T01002` | `ACL cannot be got for {aclId}` | 500 | An ACL could not be read, or does not exist. | Getting ACLs, including an ACL id that no longer exists. | If the message ends with "The search index is unavailable", retry later. |
+| `T01003` | `ACL {aclId} cannot be updated` | 500 | The ACL could not be updated. | Updating an ACL. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T01005` | `ACL {aclId} could not be removed` | 500 | The ACL could not be deleted. | Deleting an ACL. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T01006` | `Could not get all ACLs` | 500 | The ACLs could not be listed. | Listing ACLs, or loading the ACLs of a scope into the cache (on any request that checks rights). | If the message ends with "The search index is unavailable", retry later. |
+| `T01007` | `The user {userId} could not be got` | 500 | The user was not found in the directory, its DN is malformed or outside the base DN, or the LDAP bind failed. | Signing in; reading a user or group (LDAP). | Check the user exists once under the base DN and the LDAP bind account is valid. |
 | `T01008` | `The user {userId} could not be created` | 500 | The user could not be created. | Creating a user in the GUI. | Check the directory and the server log. |
-| `T01009` | `The user {userId} could not be modified` | 500 | The user could not be changed. | Updating a user (LDAP). | Check the directory and the server log. |
+| `T01009` | `The user {userId} could not be modified` | 500 | The user could not be changed. | Updating a user, changing a password, or any other directory change of a user that the directory refuses (LDAP). | Check the directory and the server log. |
 | `T01010` | `Could not find users for {searchCriteria}` | 500 | Users could not be searched. | Searching users. | Check the directory. |
-| `T01012` | `Could not found LDAP Distinguished Name for user {userId}` | 500 | The user's entry was not found in the directory. | Signing in; reading a user (LDAP). | Check the user exists under the configured base DN. |
-| `T01013` | `Could not map attribute {attributeName} on identity` | 500 | A directory attribute could not be mapped to the user. | Reading a user (LDAP). | Check the attribute mapping configuration. |
-| `T01014` | `The user token is invalid: '{token}'` | 500 | The token is not valid: it was not signed by this platform, or it is malformed. | Any request with a token; opening a share link. | Sign in again; check every server shares the same token key. |
+| `T01012` | `Could not found LDAP Distinguished Name for user {userId}` | 500 | The user's entry was not found, or was found more than once, in the directory. | Changing a user's password (LDAP). | Check the user exists under the configured base DN. |
+| `T01013` | `Could not map attribute {attributeName} on identity` | 500 | A directory entry has no value for the identifier attribute. | Reading a user or group (LDAP). | Check the attribute mapping configuration. |
+| `T01014` | `The user token is invalid: '{token}'` | 500 | The token signature does not match the token key of this platform. | Any request with a token; opening a share link. | Sign in again; check every server shares the same token key. |
 | `T01015` | `The user token has expired: '{token}'` | 500 | The token has expired. | Any request with a token; opening a share link. | Sign in again, or ask for a new link. |
 | `T01016` | `The password does not meet the length, complexity, or history requirements of the domain` | 500 | The password does not meet the directory's password rules. | Changing a password (LDAP). | Choose a longer or more complex password. |
 | `T01017` | `LDAP action could not be performed within non-secure connection` | 500 | The directory refuses this change over an unencrypted connection. | Changing a password (LDAP). | Configure LDAPS. |
 | `T01018` | `The user {userId} could not be created because it already exists in the directory` | 500 | The user already exists in the directory. | Creating a user (LDAP). | Use another login. |
 | `T01019` | `The group {groupId} could not be created because it already exists in the directory` | 500 | The group already exists in the directory. | Creating a group (LDAP). | Use another name. |
-| `T01020` | `The group {groupId} could not be got` | 500 | The group could not be read from the directory. | Reading groups (LDAP). | Check the LDAP connection. |
+| `T01020` | `The group {groupId} could not be got` | 500 | The group was not found in the directory, or matches more than one entry. | Reading groups (LDAP). | Check the group exists once under the group base DN. |
 | `T01021` | `The group {groupId} could not be created` | 500 | The group could not be created. | Creating a group. | Check the directory and the server log. |
-| `T01022` | `The group {groupId} could not be modified` | 500 | The group could not be changed. | Updating a group. | Check the directory and the server log. |
+| `T01022` | `The group {groupId} could not be modified` | 500 | The group could not be changed. | Updating or creating a group when the directory refuses it (LDAP). | Check the directory and the server log. |
 | `T01023` | `Could not find groups for {searchCriteria}` | 500 | Groups could not be searched. | Searching groups. | Check the directory. |
 | `T01024` | `The user {userId} could not be deleted` | 500 | The user could not be deleted. | Deleting a user. | Check the directory and the server log. |
 | `T01025` | `The group {groupId} could not be deleted` | 500 | The group could not be deleted. | Deleting a group. | Check the directory and the server log. |
