@@ -11,6 +11,10 @@ caller) and `T00xxx` for **technical** errors (the platform itself failed — se
 storage, directory). The tables below list every code, when it is returned and what to do
 about it. Deprecated codes are not listed.
 
+:::tip[In case of doubt]
+Send the message and the Core log of the time of the error to Uxopian support: they help you analyse it.
+:::
+
 ## How an error reaches the caller
 
 - **REST**: Core answers with the HTTP status of the code (column *HTTP*), the headers `code` and `message`, and the body `{"code": "F00328", "message": "F00328: …"}`. The message always starts with the code.
