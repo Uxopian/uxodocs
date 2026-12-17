@@ -56,7 +56,6 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 | T010  | ACL storage, users, groups and tokens       |
 | T011  | Dates and other                             |
 | T013  | Delegation storage                          |
-| T014  | GUI labels                                  |
 | T015  | Archives and exports                        |
 | T016  | Jobs                                        |
 | T018  | Text content index                          |
@@ -327,7 +326,7 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 | `T00107` | `Components {componentIds} could not be updated due to conflict version: {version}` | 500 | The component was changed by someone else in the meantime. | Updating a component. | Reload it and apply the change again. |
 | `T00108` | `Components {componentIds} already exist` | 500 | Components with these ids already exist. | Creating components with explicit ids. | Use new ids. |
 | `T00109` | `The documents {documentIds} could not be saved: the search index refused one of their values.` | 500 | The search index refused a value of the documents. The message adds the tag and the value when it is a tag value, or tells to check the date, number and boolean fields. | Creating or updating documents, folders, tasks or virtual folders. | Fix the value the message gives; when it names none, check the date, number and boolean fields. |
-| `T10102` | `Some component cannot be updated due to a technical error: {details}` | 500 | Some components of a batch could not be updated. | Updating several components in one call. | Read which ones in the message; retry them. |
+| `T10102` | `Some component cannot be updated due to a technical error: {details}` | 500 | Some components of a batch could not be updated. | Updating two or more documents, folders or tasks in one call when more than one of them fails; a single failure returns its own error. | Read the errors listed in the message, fix each one and retry. |
 
 ### T002xx · Class, scope, fact and saved-search storage
 
@@ -432,63 +431,56 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01101` | `The date {dateValue} cannot be parsed. The valid format is {expectedFormat}` | 500 | A date could not be read; the message gives the expected format. | Any request carrying a date. | Send the date in the format the message gives. |
+| `T01101` | `The date {dateValue} cannot be parsed. The valid format is {expectedFormat}` | 500 | A date could not be read; the message gives the expected format. | Any XML or JSON request carrying a date. | Send the date in the format the message gives (set with the `flower.docs.date.pattern` system property). |
 | `T01102` | `Uncategorized error: {cause}` | 500 | An unexpected error while changing a password. | Changing a password in the GUI. | Read the server log. |
 
 ### T013xx · Delegation storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01301` | `Delegation cannot be stored: {cause}` | 500 | The delegation could not be saved. | Creating a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01303` | `The delegations {delegationIds} could not be retrieved. Please contact your administrator.` | 500 | Delegations could not be read. | Getting or searching delegations. | Read the reason at the end of the message, then the Core log. |
-| `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations. | Read the reason at the end of the message, then the Core log. |
-
-### T014xx · GUI labels
-
-| Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
-|---|---|---|---|---|---|
-| `T01401` | `Labels from internal cannot be fetched for locale={locale}` | 500 | The GUI labels could not be loaded. | Loading the GUI's labels for a language. | Check the server log. |
+| `T01301` | `Delegation cannot be stored: {cause}` | 500 | The delegation could not be saved. | Creating a delegation. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T01303` | `The delegations {delegationIds} could not be retrieved. Please contact your administrator.` | 500 | Delegations could not be read. | Getting delegations by id, and any operation that reads them first: updating a delegation, assigning or answering a task as a delegate, signing in as a delegate. | If the message ends with "The search index is unavailable", retry later; otherwise read the Core log. |
+| `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations, and finding the delegations of a user. | If the message ends with "The search index is unavailable", retry later; otherwise read the Core log. |
 
 ### T015xx · Archives and exports
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
 | `T01501` | `Content cannot be fetched for search : {searchRequest}` | 500 | The content of a search could not be gathered. | Downloading the documents of a search as an archive. | Check the search and the server log. |
-| `T01502` | `Content cannot be fetched for {objectType} with id {id}` | 500 | The content of a component could not be gathered. | Downloading a folder or documents as an archive. | Check the server log. |
-| `T01503` | `Folder does not exist or is empty, its content cannot be exported.` | 500 | The folder does not exist or is empty: nothing to export. | Exporting a folder's content. | Check the folder has documents. |
+| `T01502` | `Content cannot be fetched for {objectType} with id {id}` | 500 | The folder or virtual folder to download does not exist, or the component is not a folder or virtual folder. | Downloading a folder or virtual folder as an archive. | Check the id and that it is a folder or virtual folder you can read. |
+| `T01503` | `Folder does not exist or is empty, its content cannot be exported.` | 500 | The folder does not exist or is empty: nothing to export. | Downloading folders, documents or search results as an archive when none of them has a file. | Check the folder has documents. |
 
 ### T016xx · Jobs
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01601` | `Job identifier '{jobId}' is invalid` | 500 | The job id is invalid. | Getting the file a job produced (CSV export…). | Check the job id. |
-| `T01603` | `No job can be found for jobId {jobId}` | 500 | No job has this id. | Getting a job's result. | Check the id; the job may have been purged. |
+| `T01601` | `Job identifier '{jobId}' is invalid` | 500 | The finished job has no valid result file. | Getting the file a job produced (CSV export…). | Start the export again; contact support if it repeats. |
+| `T01603` | `No job can be found for jobId {jobId}` | 500 | The job has no result to return: unknown id, not finished yet, or already downloaded. | Getting a job's result. | Check the job status first and download once it is COMPLETED; an archive result can be downloaded only once. |
 
 ### T018xx · Text content index
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01801` | `Could not index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be indexed. | Indexing a file's text content. | Read the reason at the end of the message, then the Core log. |
-| `T01802` | `Could not de-index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be removed from the index. | Removing a file's text content. | Read the reason at the end of the message, then the Core log. |
-| `T01803` | `Could not get document content for file {fileId} of document {documentId}` | 500 | A file's indexed text could not be read. | Getting a file's text content. | Read the reason at the end of the message, then the Core log. |
+| `T01801` | `Could not index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be indexed. | Calling the full-text index endpoint of a document file; when Core indexes a file by itself the error is only logged. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T01802` | `Could not de-index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be removed from the index. | Calling the full-text delete endpoint, and also deleting a file or a document that has indexed text. | If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T01803` | `Could not get document content for file {fileId} of document {documentId}` | 500 | A file's indexed text could not be read. | Getting a file's text content. | If the message ends with "The search index is unavailable", retry later. |
 
 ### T019xx · Text extraction
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01901` | `Could not extract document content for file {fileId} of document {documentId}. Mime type {mimeType} is not supported` | 500 | The file type is not supported for text extraction. | Indexing a file's text content. | Nothing to fix: that file's text is not searchable. |
-| `T01902` | `Could not extract document content for file {fileId} of document {documentId}. Cannot fetch page informations for Layout '{layout}'` | 500 | The page layout of the file could not be read for text extraction. | Indexing a file's text content. | Check the rendition server (ARender) is reachable from Core. |
-| `T01903` | `Could not extract document content for file {fileId} of document {documentId}` | 500 | The text of the file could not be extracted. | Indexing or getting a file's text content. | Check the rendition server (ARender) and the server log. |
+| `T01901` | `Could not extract document content for file {fileId} of document {documentId}. Mime type {mimeType} is not supported` | 500 | The file type is not supported for text extraction. | Core indexing a file's text automatically (logged only, never returned to the caller). | Nothing for that file; to index this type, add its MIME type to the `text.extractor.mime.types.text` property of Core. |
+| `T01902` | `Could not extract document content for file {fileId} of document {documentId}. Cannot fetch page informations for Layout '{layout}'` | 500 | The rendition server does not support the file format, or returned a layout the extraction cannot read. | Indexing a file's text content. | Check the file is a format ARender can open; the file's text stays unsearchable otherwise. |
+| `T01903` | `Could not extract document content for file {fileId} of document {documentId}` | 500 | The text of the file could not be extracted. | Core indexing a file's text (logged only), and the Java REST client when reading a document's files fails for any other reason. | Check the rendition server (ARender) and the Core log; from the Java client, read the cause. |
 
 ### T020xx · Annotations
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
 | `T02001` | `Could not create data masking for document={documentId}` | 500 | Data masking could not be created. | Creating data masking on a document. | Check the rendition server and the server log. |
-| `T02002` | `Annotation document id={documentId} have no content` | 500 | An annotation document has no content. | Reading annotations. | Check the annotation document's file. |
-| `T02003` | `Could not convert document content as annotation for document={documentId}` | 500 | Annotations could not be read from the document's content. | Reading annotations. | Check the annotation file (XFDF). |
+| `T02003` | `Could not convert document content as annotation for document={documentId}` | 500 | A stored annotation file is empty or cannot be read as XFDF. | Reading annotations. | Check the annotation file (XFDF). |
 | `T02004` | `Could not transform annotation to document={documentId}, annotation={annotationId}` | 500 | An annotation could not be converted for storage. | Saving annotations. | Contact support with the server log. |
 | `T02005` | `Could not serialize XFDF to document={documentId} for annotation={annotationId}` | 500 | An annotation could not be written as XFDF. | Saving annotations. | Contact support with the server log. |
 
@@ -511,7 +503,7 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T02301` | `OpenSearch reindex completed with validation issues: {report}` | 500 | Reindexing finished but the check found differences between source and target. | OpenSearch reindex through CLM. | Read the report in the message; run the reindex again. |
+| `T02301` | `OpenSearch reindex completed with validation issues: {report}` | 500 | Reindexing finished but the check found differences between source and target. | OpenSearch reindex through CLM. | Read the validation report in the CLM output, fix the differences and run the reindex again. |
 | `T02302` | `OpenSearch reindex failed due to a communication error: {cause}` | 500 | Reindexing failed: a cluster could not be reached. | OpenSearch reindex through CLM. | Check both clusters are reachable. |
 | `T02303` | `OpenSearch reindex was interrupted` | 500 | Reindexing was interrupted. | OpenSearch reindex through CLM. | Run it again. |
 
@@ -519,12 +511,12 @@ Send the message and the Core log of the time of the error to Uxopian support: t
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T02307` | `Could not stored share {shareId}` | 500 | The share could not be saved. | Creating a share. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T02308` | `Could not update share {shareId}` | 500 | The share could not be updated. | Updating or cancelling a share. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T02310` | `Could not found share {shareId}` | 500 | The share could not be read. | Getting or opening a share. | Read the reason at the end of the message, then the Core log. |
-| `T02313` | `A share token is required to open a share` | 500 | A share link was opened without its token. | Opening a share link. | Open the link exactly as received. |
-| `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
-| `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
+| `T02307` | `Could not stored share {shareId}` | 500 | The share could not be saved. | Creating a share in the GUI, where any refusal or failure of the creation is shown as this error without share id or cause; Core itself raises it only when the share cannot be written. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T02308` | `Could not update share {shareId}` | 500 | The share could not be updated. | Cancelling a share, or marking its cancellation as seen. | Reload the share and cancel again if it is still running. If the message ends with "The search index is unavailable", retry once it answers; otherwise read the Core log. |
+| `T02310` | `Could not found share {shareId}` | 500 | The share could not be read. | Getting, cancelling or opening a share; the Share UI shows it as a deleted share. | If the message ends with "The search index is unavailable", retry later. |
+| `T02313` | `A share token is required to open a share` | 500 | A share link was opened without its token. | Opening a share link in the Share UI (sign-in), when the link names no share or carries no token. | Open the link exactly as received. |
+| `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | If the message ends with "The search index is unavailable", retry once it answers. |
+| `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. If it repeats, read the "share update step failed" warning in the Core log. |
 | `T02321` | `The share index of scope {scopeId} could not be set up: {cause}. Nothing was removed; fix the cause and run the operation again.` | 500 | The share index of a scope could not be set up. | Setting up a scope's share index through CLM. | Fix the cause the message gives and run it again. |
-| `T02322` | `The documents of the active shares could not be listed to find the deleted ones because of a technical error. They will be checked again at the next run.` | 500 | The documents of the active shares could not be listed to find the deleted ones. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
-| `T02323` | `The shares of the deleted documents could not be updated because of a technical error. They will be updated at the next run.` | 500 | The shares of deleted documents could not be updated. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
+| `T02322` | `The documents of the active shares could not be listed to find the deleted ones because of a technical error. They will be checked again at the next run.` | 500 | The documents of the active shares could not be listed to find the deleted ones. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the "share update step failed" warning in the Core log. |
+| `T02323` | `The shares of the deleted documents could not be updated because of a technical error. They will be updated at the next run.` | 500 | The shares that reference deleted documents could not be searched. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the "share update step failed" warning in the Core log. |
