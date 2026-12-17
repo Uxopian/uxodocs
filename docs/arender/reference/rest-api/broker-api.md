@@ -1307,7 +1307,9 @@ curl -X POST http://localhost:8761/conversions \
 
 `GET` `/conversions`
 
-Returns all conversion orders currently tracked by the broker.
+Returns all conversion orders currently tracked by the broker, whoever created them.
+
+Since 2026.6.0, only the [admin account](../rendition-properties.md#admin-account) can call it, with HTTP Basic. JWTs and provider tokens are refused.
 
 #### Parameters
 
@@ -1337,12 +1339,13 @@ Returns an array of conversion order objects with their current state.
 | Status | Description |
 |--------|-------------|
 | 200 | Orders returned |
+| 401 | Not the admin account, or no admin password configured |
 | 500 | Internal server error |
 
 #### Example request
 
 ```bash
-curl http://localhost:8761/conversions
+curl -u "admin:$ADMIN_PASSWORD" http://localhost:8761/conversions
 ```
 
 #### Example response
@@ -1462,7 +1465,9 @@ curl -X DELETE http://localhost:8761/conversions/b26207dc-22b8-4cc4-a448-9b377ad
 
 `DELETE` `/conversions`
 
-Deletes all conversion orders tracked by the broker.
+Deletes all conversion orders tracked by the broker, whoever created them.
+
+Since 2026.6.0, only the [admin account](../rendition-properties.md#admin-account) can call it, with HTTP Basic. JWTs and provider tokens are refused.
 
 #### Parameters
 
@@ -1477,12 +1482,13 @@ Returns `200 OK` with no body.
 | Status | Description |
 |--------|-------------|
 | 200 | All conversions deleted |
+| 401 | Not the admin account, or no admin password configured |
 | 500 | Internal server error |
 
 #### Example request
 
 ```bash
-curl -X DELETE http://localhost:8761/conversions
+curl -u "admin:$ADMIN_PASSWORD" -X DELETE http://localhost:8761/conversions
 ```
 
 ---
@@ -1793,7 +1799,9 @@ curl -X POST http://localhost:8761/transformations \
 
 `GET` `/transformations`
 
-Returns all transformation orders currently tracked by the broker.
+Returns all transformation orders currently tracked by the broker, whoever created them.
+
+Since 2026.6.0, only the [admin account](../rendition-properties.md#admin-account) can call it, with HTTP Basic. JWTs and provider tokens are refused.
 
 #### Parameters
 
@@ -1823,12 +1831,13 @@ Returns an array of transformation order objects with their current state.
 | Status | Description |
 |--------|-------------|
 | 200 | Orders returned |
+| 401 | Not the admin account, or no admin password configured |
 | 500 | Internal server error |
 
 #### Example request
 
 ```bash
-curl http://localhost:8761/transformations
+curl -u "admin:$ADMIN_PASSWORD" http://localhost:8761/transformations
 ```
 
 #### Example response
@@ -1947,7 +1956,9 @@ curl -X DELETE http://localhost:8761/transformations/abc123-def456
 
 `DELETE` `/transformations`
 
-Deletes all transformation orders tracked by the broker.
+Deletes all transformation orders tracked by the broker, whoever created them.
+
+Since 2026.6.0, only the [admin account](../rendition-properties.md#admin-account) can call it, with HTTP Basic. JWTs and provider tokens are refused.
 
 #### Parameters
 
@@ -1962,12 +1973,13 @@ Returns `200 OK` with no body.
 | Status | Description |
 |--------|-------------|
 | 200 | All transformations deleted |
+| 401 | Not the admin account, or no admin password configured |
 | 500 | Internal server error |
 
 #### Example request
 
 ```bash
-curl -X DELETE http://localhost:8761/transformations
+curl -u "admin:$ADMIN_PASSWORD" -X DELETE http://localhost:8761/transformations
 ```
 
 ---

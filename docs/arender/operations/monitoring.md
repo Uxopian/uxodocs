@@ -20,10 +20,19 @@ All rendition services expose Spring Boot Actuator endpoints. The Document Servi
 management.endpoints.web.exposure.include=prometheus,metrics,health
 ```
 
-The Document Converter, Document Renderer, and Document Text Handler expose an additional `shutdown` endpoint used by the broker's health check loop to restart failed services in standalone mode:
+The Document Converter, Document Renderer, and Document Text Handler can expose an additional `shutdown` endpoint, used by the broker's health check loop to restart failed services in standalone mode:
 
 ```properties
 management.endpoints.web.exposure.include=prometheus,metrics,health,shutdown
+```
+
+Since 2026.6.0, this endpoint is disabled by default. Only standalone installations enable it, in the `application-security.yml` of each module, with the admin account it requires:
+
+```yaml
+management:
+  endpoint:
+    shutdown:
+      enabled: true
 ```
 
 These defaults and all metrics export settings (Prometheus, Elasticsearch, Datadog, CloudWatch) are documented in the [Rendition properties — Shared metrics settings](../reference/rendition-properties.md#shared-metrics-settings).
@@ -36,7 +45,7 @@ These defaults and all metrics export settings (Prometheus, Elasticsearch, Datad
 | Metrics | `/actuator/metrics` | Lists all available metric names |
 | Metrics (specific) | `/actuator/metrics/{name}` | Returns values for a specific metric |
 | Prometheus | `/actuator/prometheus` | Prometheus scrape endpoint (disabled by default, see below) |
-| Shutdown | `/actuator/shutdown` | Triggers graceful shutdown (converter, renderer, text handler only) |
+| Shutdown | `/actuator/shutdown` | Triggers graceful shutdown (converter, renderer, text handler only). Disabled by default, enabled in standalone installations |
 
 ### Enabling Prometheus
 

@@ -177,6 +177,17 @@ Since 2026.5.0, the broker enforces the [permissions](/docs/arender-horizon/guid
 
 See [Security](/docs/arender-horizon/concepts/security-model) for the authentication modes.
 
+### Admin account
+
+Since 2026.6.0, `GET` and `DELETE` on `/conversions` and `/transformations`, which read and delete the orders of every user, accept only this account, with HTTP Basic, whatever the authentication mode. There is no default password: without one, these requests get `401`.
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `security.user.name` | `admin` | Login of the admin account |
+| `security.user.password` | — | Password of the admin account. In Docker, set `DSB_SECURITY_USER_PASSWORD`; in Kubernetes, provide it from a Secret with `broker.envFrom` |
+
+In a standalone installation, the start scripts generate the account in `modules/RenditionEngine/application-security.yml` (`runMode.username` and `runMode.password`).
+
 ### Docker/Kubernetes runtime mode
 
 | Property | Default (Docker) | Description |
