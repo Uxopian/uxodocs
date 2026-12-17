@@ -123,9 +123,9 @@ about it. Deprecated codes are not listed.
 | `F00301` | `Cannot process an empty list of ACL` | 500  | The request carries no ACL to process.                                                                         | Creating or updating ACLs.                                                                                                                      | Send at least one ACL.                                                               |
 | `F00302` | `Not allowed to create the scope {scopeId}` | 403  | The user is not allowed to create a scope.                                                                     | Creating a scope.                                                                                                                               | Use a SYSTEM_ADMIN account.                                                          |
 | `F00303` | `Not allowed to delete the scope {scopeId}` | 403  | The user is not allowed to delete a scope.                                                                     | Deleting a scope.                                                                                                                               | Use a SYSTEM_ADMIN account.                                                          |
-| `F00306` | `Not allowed to store a component of class {classId}` | 500  | The user is not allowed to create a component of this class.                                                   | Creating a component.                                                                                                                           | Grant the create permission on the class's ACL.                                      |
-| `F00308` | `Not allowed to update the component {componentId} of class {classId}` | 500  | The user is not allowed to update this component.                                                              | Updating a component; changing a document's class.                                                                                              | Grant the update permission on the component's ACL.                                  |
-| `F00309` | `Not allowed to delete the component {componentId} of class {classId}` | 500  | The user is not allowed to delete this component.                                                              | Deleting a component (a closed component cannot be deleted); creating a component directly in the DELETED status without the delete permission. | Grant the delete permission on the component's ACL; reopen a closed component first. |
+| `F00306` | `Not allowed to store a component of class {classId}` | 500  | The user is not allowed to create a component of this class.                                                   | Creating a component.                                                                                                                           | Grant [`CREATE`](/docs/flowerdocs/config/core/securite/acl) on the class's ACL. |
+| `F00308` | `Not allowed to update the component {componentId} of class {classId}` | 500  | The user is not allowed to update this component.                                                              | Updating a component; changing a document's class.                                                                                              | Grant [`UPDATE`](/docs/flowerdocs/config/core/securite/acl) on the component's ACL ([`UPDATE_SECURITY`](/docs/flowerdocs/config/core/securite/acl) too to change its ACL). |
+| `F00309` | `Not allowed to delete the component {componentId} of class {classId}` | 500  | The user is not allowed to delete this component.                                                              | Deleting a component (a closed component cannot be deleted); creating a component directly in the DELETED status without the delete permission. | Grant [`DELETE`](/docs/flowerdocs/config/core/securite/acl) on the component's ACL ([`ADMINISTRATION`](/docs/flowerdocs/config/core/securite/acl) where only administrators may delete, or to delete another user's draft); reopen a closed component first. |
 | `F00314` | `The class {classId} has an invalid referenced ACL {aclId}` | 500  | The class points to an ACL that cannot be resolved.                                                            | Any access to a component of that class.                                                                                                        | Fix the class's security object.                                                     |
 | `F00315` | `Invalid user type {userType} has been retrieved from security context for user {userId}` | 500  | The signed-in user's identity is of an unexpected type.                                                        | Authentication.                                                                                                                                 | Check the authentication configuration (custom user provider).                       |
 | `F00316` | `User {userId} is not allowed to access to {scopeId}` | 500  | The user is not allowed in this scope.                                                                         | Signing in to a scope; any request to a scope.                                                                                                  | Add the user (or a group) to the scope's ACL.                                        |
@@ -137,7 +137,7 @@ about it. Deprecated codes are not listed.
 | `F00322` | `ACL(s) {aclIds} do not exist` | 500  | The ACL does not exist.                                                                                        | Getting, updating or deleting an ACL.                                                                                                           | Check the ACL id.                                                                    |
 | `F00323` | `Failed to change password for user {userId}: given passwords are null or mismatch` | 500  | The new passwords are empty or do not match.                                                                   | Changing a password in the GUI.                                                                                                                 | Enter the same new password twice.                                                   |
 | `F00324` | `The credentials of user {userId} are invalid` | 500  | The user name or password is wrong.                                                                            | Signing in (GUI, REST, token); changing a password.                                                                                             | Check the credentials.                                                               |
-| `F00325` | `The user is not allowed to update the content of component {componentId}` | 500  | The user is not allowed to change this document's content (files, annotations).                                | Adding, replacing, renaming or deleting a document's files; editing annotations.                                                                | Grant the update-content permission on the document's ACL.                           |
+| `F00325` | `The user is not allowed to update the content of component {componentId}` | 500  | The user is not allowed to change this document's content (files, annotations).                                | Adding, replacing, renaming or deleting a document's files; editing annotations.                                                                | Grant [`UPDATE_CONTENT`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL (adding files also accepts [`ADD_CONTENT`](/docs/flowerdocs/config/core/securite/acl), deleting files [`DELETE_CONTENT`](/docs/flowerdocs/config/core/securite/acl), replacing files both [`DELETE_CONTENT`](/docs/flowerdocs/config/core/securite/acl) and [`ADD_CONTENT`](/docs/flowerdocs/config/core/securite/acl)). |
 | `F00326` | `Change the password of user {userId} is not allowed` | 500  | The user is not allowed to change another user's password.                                                     | Changing a password.                                                                                                                            | Only the user themself, a USERS_MANAGER or a SECURITY_ADMIN can.                     |
 | `F00327` | `The user is not allowed to create technical fact` | 500  | The user is not allowed to create history entries (facts).                                                     | Creating facts through the API.                                                                                                                 | Use an ADMIN account.                                                                |
 | `F00328` | `Not allowed to perform this operation, one of the following roles is required: {requiredRoles}` | 403  | The user lacks the role the operation needs; the message lists the roles.                                      | Administration and role-gated operations (REST, GUI, MCP tools), e.g. the recycle bin.                                                          | Give the user one of the listed roles.                                               |
@@ -154,7 +154,7 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `F00412` | `The user is not allowed to apply the reasoned answer` | 500 | The user is not allowed to apply this answer. | Answering a task. | Grant the apply-answer permission on the task's ACL. |
+| `F00412` | `The user is not allowed to apply the reasoned answer` | 500 | The user is not allowed to apply this answer. | Answering a task. | Grant [`APPLY_ANSWER`](/docs/flowerdocs/config/core/securite/acl) on the task's ACL. |
 | `F00413` | `At least one required attachment is missing on task {taskId}` | 500 | A mandatory task attachment is missing. | Answering or updating a task. | Attach the required document. |
 | `F00414` | `An attachment was found but this task does not accept attachments {taskId}` | 500 | The task does not accept attachments. | Answering or updating a task. | Remove the attachments. |
 | `F00415` | `An attachment was found from a class not accepted as attachments on task {taskId}` | 500 | The attachment's class is not accepted by this task. | Answering or updating a task. | Attach a document of an accepted class. |
@@ -162,9 +162,9 @@ about it. Deprecated codes are not listed.
 | `F00417` | `The monovalued attachment {attachmentName} has more than one occurrence on task {taskId}` | 500 | A single-valued attachment was given several times. | Answering or updating a task. | Attach one document only. |
 | `F00418` | `The task {taskId} is already reserved by another user, you cannot assign it to yourself` | 500 | The task is reserved by another user. | Answering, assigning or updating a task. | Wait for it to be released, or ask that user. |
 | `F00419` | `The answer {answerId} you tried to apply does not exist in task class {taskClassId}` | 500 | The answer does not exist in the task class. | Answering a task. | Use one of the class's answers. |
-| `F00420` | `The user is not allowed to assign the task {taskId} of class {classId}` | 500 | The user is not allowed to assign this task. | Assigning a task. | Grant the assign permission. |
-| `F00421` | `The user is not allowed to appropriate the task {taskId} of class {classId}` | 500 | The user is not allowed to take this task. | Taking (appropriating) a task. | Grant the appropriate permission. |
-| `F00422` | `The user is not allowed to appropriate the task {taskId} of class {classId} already assigned` | 500 | The user is not allowed to take a task already assigned to someone else. | Taking an assigned task. | Grant the appropriate-already-assigned permission. |
+| `F00420` | `The user is not allowed to assign the task {taskId} of class {classId}` | 500 | The user is not allowed to assign this task. | Assigning a task. | Grant [`ASSIGN`](/docs/flowerdocs/config/core/securite/acl) on the task's ACL. |
+| `F00421` | `The user is not allowed to appropriate the task {taskId} of class {classId}` | 500 | The user is not allowed to take this task. | Taking (appropriating) a task. | Grant [`APPROPRIATE`](/docs/flowerdocs/config/core/securite/acl) (or [`ASSIGN`](/docs/flowerdocs/config/core/securite/acl)) on the task's ACL. |
+| `F00422` | `The user is not allowed to appropriate the task {taskId} of class {classId} already assigned` | 500 | The user is not allowed to take a task already assigned to someone else. | Taking an assigned task. | Grant [`APPROPRIATE_ALREADY_ASSIGNED`](/docs/flowerdocs/config/core/securite/acl) on the task's ACL. |
 | `F00423` | `The task {taskId} is not assigned to the user` | 500 | The task is not assigned to this user. | Answering, updating or deleting a task. | Assign the task to the user first. |
 | `F00433` | `The answer is invalid: the tag {tagName} is mandatory` | 500 | The answer is missing a mandatory tag. | Answering a task. | Fill in the tag the message names. |
 | `F00434` | `The answer is invalid: the tag {tagName} is monovalued` | 500 | The answer gives several values for a single-valued tag. | Answering a task. | Send a single value. |
@@ -180,7 +180,7 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `F00702` | `The access to files of document {documentId} is not allowed.` | 500 | The user is not allowed to read this document's files. | Downloading or viewing a document's files. | Grant the read-content permission on the document's ACL. |
+| `F00702` | `The access to files of document {documentId} is not allowed.` | 500 | The user is not allowed to read this document's files. | Downloading or viewing a document's files. | Grant [`READ_CONTENT`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
 | `F00703` | `At least one of the files in document {documentId} has no identifier` | 500 | A file of the document has no id. | Creating or updating a document. | Give every file an id (the temporary file id from the upload). |
 | `F00704` | `The file {fileId} cannot be found` | 500 | The file does not exist on the document. | Renaming or getting a file. | Check the file id. |
 
@@ -198,7 +198,7 @@ about it. Deprecated codes are not listed.
 | `F00812` | `You cannot open share {shareId}: only the user who created it, an administrator, or a user who can read one of its documents can open it.` | 403 | The user cannot open this share. | Getting a share in FlowerDocs. | Only its creator, an administrator, or a user who can read one of its documents can. |
 | `F00814` | `The share {shareId} ended on {endDate}: the end date its sender set has passed. Ask the sender to share the documents with you again.` | 403 | The share has ended. | A recipient opening a share. | Ask the sender to share the documents again. |
 | `F00823` | `The share search cannot look for the shares of {objectType} {objectId}: it only looks for the shares of a DOCUMENT.` | 400 | Only the shares of a document can be searched. | Searching the shares of a component. | Search on a document. |
-| `F00824` | `You cannot share document {documentId}: sharing a document needs the Share permission on it, and you do not have it on this one, or you cannot read it, or it does not exist. Ask an administrator, or whoever manages the security of this document, to grant you the Share permission on it.` | 403 | The user cannot share this document. | Creating a share. | Grant the Share permission on the document. |
+| `F00824` | `You cannot share document {documentId}: sharing a document needs the Share permission on it, and you do not have it on this one, or you cannot read it, or it does not exist. Ask an administrator, or whoever manages the security of this document, to grant you the Share permission on it.` | 403 | The user cannot share this document. | Creating a share. | Grant [`SHARE`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL, and make sure the user can read it. |
 | `F00825` | `The share {shareId} does not exist: it may have been deleted, or the link is wrong. Ask the sender for a new link.` | 404 | The share does not exist. | Getting or opening a share. | Check the link, or ask the sender for a new one. |
 | `F00826` | `The link to share {shareId} is not valid: it was changed or comes from another share. Open the link exactly as you received it, or ask the sender for a new one.` | 403 | The share link is not valid for this share. | A recipient opening a share. | Open the link exactly as received. |
 | `F00827` | `Share {shareId} was revoked: its link no longer opens it. Ask the sender to share the documents with you again.` | 403 | The share was cancelled by its sender. | A recipient opening a share. | Ask the sender to share the documents again. |
@@ -246,11 +246,11 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `F01301` | `Current user is not allowed to create data masking on document {documentId}` | 500 | The user is not allowed to mask data on this document. | Creating data masking (obfuscation). | Grant the obfuscate permission. |
-| `F01303` | `Current user is not allowed to read annotations for document {documentId}` | 500 | The user is not allowed to read this document's annotations. | Reading annotations. | Grant the read-annotation permission. |
-| `F01304` | `Current user is not allowed to create annotations for document {documentId}` | 500 | The user is not allowed to create annotations on this document. | Creating annotations. | Grant the create-annotation permission. |
-| `F01305` | `Current user is not allowed to update annotations for document {documentId}` | 500 | The user is not allowed to update annotations on this document. | Updating annotations. | Grant the update-annotation permission. |
-| `F01306` | `Current user is not allowed to delete annotations for document {documentId}` | 500 | The user is not allowed to delete annotations on this document. | Deleting annotations. | Grant the delete-annotation permission. |
+| `F01301` | `Current user is not allowed to create data masking on document {documentId}` | 500 | The user is not allowed to mask data on this document. | Creating data masking (obfuscation). | Grant [`OBFUSCATE`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
+| `F01303` | `Current user is not allowed to read annotations for document {documentId}` | 500 | The user is not allowed to read this document's annotations. | Reading annotations. | Grant [`READ_ANNOTATION`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
+| `F01304` | `Current user is not allowed to create annotations for document {documentId}` | 500 | The user is not allowed to create annotations on this document. | Creating annotations. | Grant [`CREATE_ANNOTATION`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
+| `F01305` | `Current user is not allowed to update annotations for document {documentId}` | 500 | The user is not allowed to update annotations on this document. | Updating annotations. | Grant [`CREATE_ANNOTATION`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
+| `F01306` | `Current user is not allowed to delete annotations for document {documentId}` | 500 | The user is not allowed to delete annotations on this document. | Deleting annotations. | Grant [`CREATE_ANNOTATION`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
 
 ### F014xx · Processes (workflows)
 
@@ -266,10 +266,10 @@ about it. Deprecated codes are not listed.
 | `F01501` | `The version label must be set` | 500 | The version label is missing. | Promoting a version in the GUI. | Enter a version label. |
 | `F01502` | `Version {versionLabel} already exist` | 500 | A version with this label already exists. | Creating a version. | Use another label. |
 | `F01504` | `Reverted target version {versionId} does not exist in version series {seriesId}` | 500 | The version to revert to does not exist. | Reverting a document to a version. | Check the version id. |
-| `F01505` | `Not allowed to read version {versionId} of class {classId}` | 500 | The user is not allowed to read this version. | Reading a version. | Grant the read permission. |
-| `F01507` | `Not allowed to update version {versionId} of class {classId}` | 500 | The user is not allowed to update this version. | Updating or reverting a version. | Grant the update permission. |
-| `F01508` | `Not allowed to delete version {versionId} of class {classId}` | 500 | The user is not allowed to delete this version. | Deleting a version. | Grant the delete permission. |
-| `F01509` | `Not allowed to update file on version {versionId} of class {classId}` | 500 | The user is not allowed to change files on this version. | Reverting a version. | Grant the update-content permission. |
+| `F01505` | `Not allowed to read version {versionId} of class {classId}` | 500 | The user is not allowed to read this version. | Reading a version. | Grant [`READ`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
+| `F01507` | `Not allowed to update version {versionId} of class {classId}` | 500 | The user is not allowed to update this version. | Updating or reverting a version. | Grant [`UPDATE`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
+| `F01508` | `Not allowed to delete version {versionId} of class {classId}` | 500 | The user is not allowed to delete this version. | Deleting a version. | Grant [`DELETE`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
+| `F01509` | `Not allowed to update file on version {versionId} of class {classId}` | 500 | The user is not allowed to change files on this version. | Reverting a version. | Grant [`UPDATE_CONTENT`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
 
 ### F016xx · Status (closed, draft)
 
@@ -307,7 +307,7 @@ about it. Deprecated codes are not listed.
 |---|---|---|---|---|---|
 | `T00000` | `{message}` | 500 | An unexpected technical error; the message carries the cause. | Anywhere: storage, OpenSearch scripts, operation handlers, imports, file integrity. | Read the message and the server log; contact support with both. |
 | `T00001` | `{message}` | 500 | A technical error to show as is; the message carries the cause. | Importing folders through CLM. The GUI shows its message as it is. | Read the message; fix the import data. |
-| `T00007` | `The search index is unavailable. Retry in a few minutes, or ask your administrator.` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Check OpenSearch is up and reachable from Core. |
+| `T00007` | `The search index is unavailable. Retry in a few minutes, or ask your administrator.` | 500 | The search engine (OpenSearch) cannot be reached. | Any request that reads or writes the index; reindexing. | Read the reason at the end of the message, then the Core log; the search index must be up and reachable from Core. |
 | `T00008` | `Authentication impossible: {cause}` | 500 | Authentication failed for a technical reason. | Signing in. | Check the identity provider (LDAP, SSO) and the server log. |
 | `T00012` | `The {objectType} object cannot be serialized to String using JAXB` | 500 | An object could not be written as XML. | Exporting a scope, classes or components through CLM; merging. | Contact support with the server log. |
 | `T00013` | `XML cannot be parsed to {targetType}` | 500 | An XML file could not be read. | Importing through CLM. | Check the XML file is well-formed and matches the expected schema. |
@@ -316,11 +316,11 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00101` | `Components cannot be stored due to a technical error` | 500 | Components could not be saved. | Creating components. | Check OpenSearch; retry; contact support. |
-| `T00102` | `Components {componentIds} cannot be updated due to a technical error` | 500 | Components could not be updated. | Updating components or favorites. | Check OpenSearch; retry. |
-| `T00103` | `Components cannot be fetched due to a technical error for ids={componentIds}` | 500 | Components could not be read. | Getting components or versions. | Check OpenSearch. |
-| `T00104` | `Components cannot be found due to a technical error for {searchRequest}` | 500 | The search could not run. | Searching; exports. | Check OpenSearch and the search request. |
-| `T00105` | `Components cannot be deleted due to a technical error for ids={componentIds}` | 500 | Components could not be deleted. | Deleting components or versions. | Check OpenSearch; retry. |
+| `T00101` | `Components cannot be stored due to a technical error` | 500 | Components could not be saved. | Creating components. | Read the reason at the end of the message, then the Core log; retry once the search index answers, then contact support. |
+| `T00102` | `Components {componentIds} cannot be updated due to a technical error` | 500 | Components could not be updated. | Updating components or favorites. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00103` | `Components cannot be fetched due to a technical error for ids={componentIds}` | 500 | Components could not be read. | Getting components or versions. | Read the reason at the end of the message, then the Core log. |
+| `T00104` | `Components cannot be found due to a technical error for {searchRequest}` | 500 | The search could not run. | Searching; exports. | Read the reason at the end of the message, then the Core log, and check the search request. |
+| `T00105` | `Components cannot be deleted due to a technical error for ids={componentIds}` | 500 | Components could not be deleted. | Deleting components or versions. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
 | `T00107` | `Components {componentIds} could not be updated due to conflict version: {version}` | 500 | The component was changed by someone else in the meantime. | Updating a component. | Reload it and apply the change again. |
 | `T00108` | `Components {componentIds} already exist` | 500 | Components with these ids already exist. | Creating components with explicit ids. | Use new ids. |
 | `T00109` | `The documents {documentIds} could not be saved: the search index refused one of their values.` | 500 | The search index refused a value of the documents. The message adds the tag and the value when it is a tag value, or tells to check the date, number and boolean fields. | Creating or updating documents. | Fix the value the message gives. |
@@ -330,36 +330,36 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00201` | `Component classes cannot be stored: {cause}` | 500 | Classes, facts, scopes or saved searches could not be saved. | Creating classes, history entries, scopes or saved searches. | Check OpenSearch; retry. |
-| `T00202` | `Component classes cannot be updated` | 500 | Classes or saved searches could not be updated. | Updating classes or saved searches. | Check OpenSearch; retry. |
-| `T00203` | `Component classes cannot be fetched from ids={classIds}` | 500 | Classes or saved searches could not be read. | Getting classes or saved searches. | Check OpenSearch. |
-| `T00205` | `Component classes cannot be removed for ids={classIds}` | 500 | Classes or saved searches could not be deleted. | Deleting classes or saved searches. | Check OpenSearch; retry. |
-| `T00206` | `Component classes cannot be found for category={category}` | 500 | The classes of a category could not be listed. | Listing all classes. | Check OpenSearch. |
+| `T00201` | `Component classes cannot be stored: {cause}` | 500 | Classes, facts, scopes or saved searches could not be saved. | Creating classes, history entries, scopes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00202` | `Component classes cannot be updated` | 500 | Classes or saved searches could not be updated. | Updating classes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00203` | `Component classes cannot be fetched from ids={classIds}` | 500 | Classes or saved searches could not be read. | Getting classes or saved searches. | Read the reason at the end of the message, then the Core log. |
+| `T00205` | `Component classes cannot be removed for ids={classIds}` | 500 | Classes or saved searches could not be deleted. | Deleting classes or saved searches. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00206` | `Component classes cannot be found for category={category}` | 500 | The classes of a category could not be listed. | Listing all classes. | Read the reason at the end of the message, then the Core log. |
 
 ### T003xx · Process storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00301` | `Workflows {workflowIds} cannot be stored` | 500 | Processes could not be saved. | Creating processes (workflows). | Check OpenSearch; retry. |
-| `T00302` | `Workflows {workflowIds} cannot be fetched` | 500 | Processes could not be read. | Getting processes. | Check OpenSearch. |
-| `T00303` | `All workflows cannot be fetched` | 500 | The processes could not be listed. | Listing processes. | Check OpenSearch. |
-| `T00304` | `Workflows {workflowIds} cannot be updated` | 500 | Processes could not be updated. | Updating processes. | Check OpenSearch; retry. |
-| `T00305` | `Workflows {workflowIds} cannot be deleted` | 500 | Processes could not be deleted. | Deleting processes. | Check OpenSearch; retry. |
+| `T00301` | `Workflows {workflowIds} cannot be stored` | 500 | Processes could not be saved. | Creating processes (workflows). | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00302` | `Workflows {workflowIds} cannot be fetched` | 500 | Processes could not be read. | Getting processes. | Read the reason at the end of the message, then the Core log. |
+| `T00303` | `All workflows cannot be fetched` | 500 | The processes could not be listed. | Listing processes. | Read the reason at the end of the message, then the Core log. |
+| `T00304` | `Workflows {workflowIds} cannot be updated` | 500 | Processes could not be updated. | Updating processes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00305` | `Workflows {workflowIds} cannot be deleted` | 500 | Processes could not be deleted. | Deleting processes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
 
 ### T005xx · Login history storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00501` | `The login history cannot be saved` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | Check OpenSearch. |
-| `T00503` | `All baskets cannot be fetched` | 500 | The sign-in history could not be read or purged. | Reading or purging login history. | Check OpenSearch. |
+| `T00501` | `The login history cannot be saved` | 500 | The sign-in history could not be saved. | Signing in (the login history entry). | Read the reason at the end of the message, then the Core log. |
+| `T00503` | `All baskets cannot be fetched` | 500 | The sign-in history could not be read or purged. | Reading or purging login history. | Read the reason at the end of the message, then the Core log. |
 
 ### T006xx · Scope storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00602` | `Scopes cannot be fetched for {scopeIds}` | 500 | Scopes could not be read. | Getting scopes; checking access to a scope. | Check OpenSearch and that the scope exists. |
-| `T00604` | `Scopes {scopeIds} cannot be updated` | 500 | The scope could not be updated. | Updating a scope. | Check OpenSearch; retry. |
-| `T00605` | `Scopes {scopeIds} cannot be deleted` | 500 | The scope could not be deleted. | Deleting a scope. | Check OpenSearch; retry. |
+| `T00602` | `Scopes cannot be fetched for {scopeIds}` | 500 | Scopes could not be read. | Getting scopes; checking access to a scope. | Read the reason at the end of the message, then the Core log, and check that the scope exists. |
+| `T00604` | `Scopes {scopeIds} cannot be updated` | 500 | The scope could not be updated. | Updating a scope. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00605` | `Scopes {scopeIds} cannot be deleted` | 500 | The scope could not be deleted. | Deleting a scope. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
 
 ### T007xx · File storage
 
@@ -378,31 +378,31 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00801` | `Tag classes cannot be stored` | 500 | Tag classes could not be saved. | Creating tag classes. | Check OpenSearch; retry. |
-| `T00803` | `Tag classes cannot be got for {tagClassIds}` | 500 | Tag classes could not be read. | Getting tag classes. | Check OpenSearch. |
-| `T00804` | `All tag classes cannot be fetched from data store` | 500 | The tag classes could not be listed. | Listing tag classes. | Check OpenSearch. |
-| `T00805` | `Tag classes {tagClassIds} cannot be updated` | 500 | Tag classes could not be updated. | Updating tag classes. | Check OpenSearch; retry. |
-| `T00806` | `Tag classes {tagClassIds} cannot be deleted` | 500 | Tag classes could not be deleted. | Deleting tag classes. | Check OpenSearch; retry. |
+| `T00801` | `Tag classes cannot be stored` | 500 | Tag classes could not be saved. | Creating tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00803` | `Tag classes cannot be got for {tagClassIds}` | 500 | Tag classes could not be read. | Getting tag classes. | Read the reason at the end of the message, then the Core log. |
+| `T00804` | `All tag classes cannot be fetched from data store` | 500 | The tag classes could not be listed. | Listing tag classes. | Read the reason at the end of the message, then the Core log. |
+| `T00805` | `Tag classes {tagClassIds} cannot be updated` | 500 | Tag classes could not be updated. | Updating tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00806` | `Tag classes {tagClassIds} cannot be deleted` | 500 | Tag classes could not be deleted. | Deleting tag classes. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
 
 ### T0085x · Tag category storage
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T00851` | `Tag categories cannot be stored` | 500 | Tag categories could not be saved. | Creating tag categories. | Check OpenSearch; retry. |
-| `T00853` | `Tag categories cannot be got for {tagCategoryIds}` | 500 | Tag categories could not be read. | Getting tag categories. | Check OpenSearch. |
-| `T00854` | `All tag categories cannot be fetched from data store` | 500 | The tag categories could not be listed. | Listing tag categories. | Check OpenSearch. |
-| `T00855` | `Tag categories {tagCategoryIds} cannot be updated` | 500 | Tag categories could not be updated. | Updating tag categories. | Check OpenSearch; retry. |
-| `T00856` | `Tag categories {tagCategoryIds} cannot be deleted` | 500 | Tag categories could not be deleted. | Deleting tag categories. | Check OpenSearch; retry. |
+| `T00851` | `Tag categories cannot be stored` | 500 | Tag categories could not be saved. | Creating tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00853` | `Tag categories cannot be got for {tagCategoryIds}` | 500 | Tag categories could not be read. | Getting tag categories. | Read the reason at the end of the message, then the Core log. |
+| `T00854` | `All tag categories cannot be fetched from data store` | 500 | The tag categories could not be listed. | Listing tag categories. | Read the reason at the end of the message, then the Core log. |
+| `T00855` | `Tag categories {tagCategoryIds} cannot be updated` | 500 | Tag categories could not be updated. | Updating tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T00856` | `Tag categories {tagCategoryIds} cannot be deleted` | 500 | Tag categories could not be deleted. | Deleting tag categories. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
 
 ### T010xx · ACL storage, users, groups and tokens
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01001` | `ACL cannot be stored` | 500 | ACLs could not be saved. | Creating ACLs. | Check OpenSearch; retry. |
-| `T01002` | `ACL cannot be got for {aclId}` | 500 | ACLs could not be read. | Getting ACLs. | Check OpenSearch. |
-| `T01003` | `ACL {aclId} cannot be updated` | 500 | The ACL could not be updated. | Updating an ACL. | Check OpenSearch; retry. |
-| `T01005` | `ACL {aclId} could not be removed` | 500 | The ACL could not be deleted. | Deleting an ACL. | Check OpenSearch; retry. |
-| `T01006` | `Could not get all ACLs` | 500 | The ACLs could not be listed. | Listing ACLs. | Check OpenSearch. |
+| `T01001` | `ACL cannot be stored` | 500 | ACLs could not be saved. | Creating ACLs. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01002` | `ACL cannot be got for {aclId}` | 500 | ACLs could not be read. | Getting ACLs. | Read the reason at the end of the message, then the Core log. |
+| `T01003` | `ACL {aclId} cannot be updated` | 500 | The ACL could not be updated. | Updating an ACL. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01005` | `ACL {aclId} could not be removed` | 500 | The ACL could not be deleted. | Deleting an ACL. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01006` | `Could not get all ACLs` | 500 | The ACLs could not be listed. | Listing ACLs. | Read the reason at the end of the message, then the Core log. |
 | `T01007` | `The user {userId} could not be got` | 500 | The user (or group) could not be read from the directory. | Signing in; reading a user or group (LDAP). | Check the LDAP connection and the user's DN. |
 | `T01008` | `The user {userId} could not be created` | 500 | The user could not be created. | Creating a user in the GUI. | Check the directory and the server log. |
 | `T01009` | `The user {userId} could not be modified` | 500 | The user could not be changed. | Updating a user (LDAP). | Check the directory and the server log. |
@@ -436,11 +436,11 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01301` | `Delegation cannot be stored: {cause}` | 500 | The delegation could not be saved. | Creating a delegation. | Check OpenSearch; retry. |
-| `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | Check OpenSearch; retry. |
-| `T01303` | `The delegations {delegationIds} could not be retrieved. Please contact your administrator.` | 500 | Delegations could not be read. | Getting or searching delegations. | Check OpenSearch. |
-| `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | Check OpenSearch; retry. |
-| `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations. | Check OpenSearch. |
+| `T01301` | `Delegation cannot be stored: {cause}` | 500 | The delegation could not be saved. | Creating a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01302` | `Delegation cannot be updated` | 500 | The delegation could not be updated. | Updating a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01303` | `The delegations {delegationIds} could not be retrieved. Please contact your administrator.` | 500 | Delegations could not be read. | Getting or searching delegations. | Read the reason at the end of the message, then the Core log. |
+| `T01304` | `Delegation cannot be removed for ids={delegationIds}` | 500 | The delegation could not be deleted. | Deleting a delegation. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T01305` | `The delegation search could not be executed. Please contact your administrator.` | 500 | Delegations could not be searched. | Searching delegations. | Read the reason at the end of the message, then the Core log. |
 
 ### T014xx · GUI labels
 
@@ -467,9 +467,9 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T01801` | `Could not index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be indexed. | Indexing a file's text content. | Check OpenSearch. |
-| `T01802` | `Could not de-index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be removed from the index. | Removing a file's text content. | Check OpenSearch. |
-| `T01803` | `Could not get document content for file {fileId} of document {documentId}` | 500 | A file's indexed text could not be read. | Getting a file's text content. | Check OpenSearch. |
+| `T01801` | `Could not index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be indexed. | Indexing a file's text content. | Read the reason at the end of the message, then the Core log. |
+| `T01802` | `Could not de-index document content for file {fileId} of document {documentId}` | 500 | A file's text could not be removed from the index. | Removing a file's text content. | Read the reason at the end of the message, then the Core log. |
+| `T01803` | `Could not get document content for file {fileId} of document {documentId}` | 500 | A file's indexed text could not be read. | Getting a file's text content. | Read the reason at the end of the message, then the Core log. |
 
 ### T019xx · Text extraction
 
@@ -516,12 +516,12 @@ about it. Deprecated codes are not listed.
 
 | Code | Message (EN) | HTTP | Meaning | When it is returned | What you can do |
 |---|---|---|---|---|---|
-| `T02307` | `Could not stored share {shareId}` | 500 | The share could not be saved. | Creating a share. | Check OpenSearch; retry. |
-| `T02308` | `Could not update share {shareId}` | 500 | The share could not be updated. | Updating or cancelling a share. | Check OpenSearch; retry. |
-| `T02310` | `Could not found share {shareId}` | 500 | The share could not be read. | Getting or opening a share. | Check OpenSearch. |
+| `T02307` | `Could not stored share {shareId}` | 500 | The share could not be saved. | Creating a share. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T02308` | `Could not update share {shareId}` | 500 | The share could not be updated. | Updating or cancelling a share. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T02310` | `Could not found share {shareId}` | 500 | The share could not be read. | Getting or opening a share. | Read the reason at the end of the message, then the Core log. |
 | `T02313` | `A share token is required to open a share` | 500 | A share link was opened without its token. | Opening a share link. | Open the link exactly as received. |
-| `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | Retry; check OpenSearch. |
-| `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
+| `T02316` | `The shares cannot be searched because of a technical error. Try again, and contact your administrator if it happens again.` | 500 | The shares could not be searched. | Searching shares. | Read the reason at the end of the message, then the Core log; retry once the search index answers. |
+| `T02320` | `The shares whose end date has passed could not be marked as expired because of a technical error. They will be tried again at the next run.` | 500 | Ended shares could not be marked as expired. | The background job that expires shares. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
 | `T02321` | `The share index of scope {scopeId} could not be set up: {cause}. Nothing was removed; fix the cause and run the operation again.` | 500 | The share index of a scope could not be set up. | Setting up a scope's share index through CLM. | Fix the cause the message gives and run it again. |
-| `T02322` | `The documents of the active shares could not be listed to find the deleted ones because of a technical error. They will be checked again at the next run.` | 500 | The documents of the active shares could not be listed to find the deleted ones. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
-| `T02323` | `The shares of the deleted documents could not be updated because of a technical error. They will be updated at the next run.` | 500 | The shares of deleted documents could not be updated. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. Check OpenSearch if it repeats. |
+| `T02322` | `The documents of the active shares could not be listed to find the deleted ones because of a technical error. They will be checked again at the next run.` | 500 | The documents of the active shares could not be listed to find the deleted ones. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
+| `T02323` | `The shares of the deleted documents could not be updated because of a technical error. They will be updated at the next run.` | 500 | The shares of deleted documents could not be updated. | The background job that updates the shares of deleted documents. | Nothing: it retries at the next run. If it repeats, read the reason at the end of the message, then the Core log. |
