@@ -269,7 +269,7 @@ about it. Deprecated codes are not listed.
 | `F01505` | `Not allowed to read version {versionId} of class {classId}` | 500 | The user is not allowed to read this version. | Reading a version. | Grant [`READ`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
 | `F01507` | `Not allowed to update version {versionId} of class {classId}` | 500 | The user cannot update the document. | Creating a new version of a document; restoring an earlier version. | Grant [`UPDATE`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
 | `F01508` | `Not allowed to delete version {versionId} of class {classId}` | 500 | The user is not allowed to delete this version. | Deleting a version. | Grant [`DELETE`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
-| `F01509` | `Not allowed to update file on version {versionId} of class {classId}` | 500 | The user is not allowed to change files on this version. | Reverting a version. | Grant [`UPDATE_CONTENT`](/docs/flowerdocs/config/core/securite/acl) on the version's ACL. |
+| `F01509` | `Not allowed to update file on version {versionId} of class {classId}` | 500 | The user cannot change the document's files. | Restoring an earlier version. | Grant [`UPDATE_CONTENT`](/docs/flowerdocs/config/core/securite/acl) on the document's ACL. |
 
 ### F016xx · Status (closed, draft)
 
