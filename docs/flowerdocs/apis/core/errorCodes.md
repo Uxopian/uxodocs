@@ -6,8 +6,8 @@ date: "2026-11-16T00:00:00+01:00"
 ---
 
 Every error FlowerDocs Core returns carries a code: `F00xxx` for **functional** errors
-(something about the request, the data or the caller's rights — usually fixable by the
-caller) and `T00xxx` for **technical** errors (the platform itself failed — search engine,
+(something about the request, the data or the caller's rights, usually fixable by the
+caller) and `T00xxx` for **technical** errors (the platform itself failed: search engine,
 storage, directory). The tables below list every code, when it is returned and what to do
 about it. Deprecated codes are not listed.
 
