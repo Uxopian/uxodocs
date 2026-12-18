@@ -153,13 +153,13 @@ When every document of a share in progress is deleted, the share is revoked auto
 
 ## Traceability
 
-The history of a share records its life, so that the creator, the share managers and the administrators can tell who accessed what:
+The history of a share records every event of the share, so that the creator, the share managers and the administrators can tell who accessed what:
 
 - the creation, with its creator
 - each opening of the share by a recipient
 - each document downloaded
 - the expiry
-- the revocation, with who revoked it and when
+- the revocation
 - the temporary blocks of the identification
 
 The history of each shared document also records those facts.
