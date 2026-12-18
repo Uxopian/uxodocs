@@ -6,34 +6,35 @@ description: Set the banner logo of the FlowerDocs GUI and the logos managed fro
 
 ## Banner logo of the GUI
 
-The logo displayed in the top banner of the FlowerDocs GUI and on the lock screen is set by the `gui.client.app.logo` property. The value is the URL of an image: a path relative to the GUI, or an absolute URL.
+The logo displayed in the top banner of the FlowerDocs GUI and on the lock screen is given by a URL.
+
+### Store the logo in a document
+
+The simplest way is to keep the logo in FlowerDocs itself:
+
+1. Create a document with the image as its file, for example with the identifier `Logo`. Give it an ACL that lets every user read it.
+1. Use the URL of its content: `./rest/documents/Logo/files/content?index=0`.
 
 ### For the instance
 
-Set the property in the `gui.properties` file, then restart FlowerDocs GUI:
+Set the URL in the `gui.properties` file, then restart FlowerDocs GUI:
 
 ```properties
-gui.client.app.logo=images/my_logo.png
+gui.client.app.logo=./rest/documents/Logo/files/content?index=0
 ```
 
 ### For a scope
 
-Override the `appInfo` bean in a `GUIConfiguration` document of the scope, see [GUI configuration](/docs/flowerdocs/config/gui/getting-started). The `logoURL` property takes the value of the logo:
+Override the `appInfo` bean in a `GUIConfiguration` document of the scope, see [GUI configuration](/docs/flowerdocs/config/gui/getting-started):
 
 ```xml
 <bean id="appInfo" class="com.flower.docs.gui.client.layout.ApplicationInfo">
-    <property name="logoURL" value="https://example.com/my_logo.png" />
+    <property name="logoURL" value="./rest/documents/Logo/files/content?index=0" />
 </bean>
 ```
 
-The logo can also be the content of a FlowerDocs document, read through the REST service: replace `docId` with the identifier of the document.
-
-```xml
-<property name="logoURL" value="./rest/documents/docId/files/content?index=0" />
-```
-
 :::info
-The sign-in page of the GUI does not use this property.
+The sign-in page of the GUI does not use this logo.
 :::
 
 ## Logo administration
