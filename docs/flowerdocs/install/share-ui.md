@@ -189,6 +189,17 @@ gui.external.share.ui.url=/shareUI
 | --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gui.external.share.ui.url` | String | Address of the Share UI in the share links (default: `/shareUI`). A path is resolved on the domain the user is on, and must match `share.context`. A complete URL, such as `https://share.example.com/shareUI`, is used as it is |
 
+
+### Per scope
+
+A path such as `/shareUI` follows the domain each user is on, which suits scopes reached on their own domain. When the Share UI of a scope is at another address, set it for that scope in one of its `GUIConfiguration` documents (see [GUI configuration](/docs/flowerdocs/config/gui/getting-started)):
+
+```xml
+<bean id="externalShareConfiguration" class="com.flower.docs.gui.client.share.ExternalShareConfiguration">
+  <property name="uiUrl" value="https://share.example.com/shareUI" />
+</bean>
+```
+
 ## ARender
 
 The Share UI opens the shared documents through the ARender provider of **FlowerDocs Core**, which Core serves while `arender.provider.enabled` is `true` (default: `true`). Declare Core as the `flowerdocs` provider in the configuration of the document service broker:
