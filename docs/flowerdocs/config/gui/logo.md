@@ -15,6 +15,8 @@ The simplest way is to keep the logo in FlowerDocs itself:
 1. Create a document with the image as its file, for example with the identifier `Logo`. Give it an ACL that lets every user read it.
 1. Use the URL of its content: `./rest/documents/Logo/files/content?index=0`.
 
+A logo saved with the **Top banner** type in the [logo administration](#logo-administration) can be used the same way, with the identifier of its document.
+
 ### For the instance
 
 Set the URL in the `gui.properties` file, then restart FlowerDocs GUI:
