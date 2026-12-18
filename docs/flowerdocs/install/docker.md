@@ -30,6 +30,7 @@ FlowerDocs packages and Docker images are distributed through the [Uxopian downl
   | FlowerDocs GUI | `docker.uxopian.com/release/flower-docs-gui:{{version}}` |
   | FlowerDocs CLM | `docker.uxopian.com/release/flower-docs-clm:{{version}}` |
   | FlowerDocs ARender HMI | `docker.uxopian.com/release/flower-docs-arender-hmi:{{version}}` |
+  | FlowerDocs Share UI | `docker.uxopian.com/release/flower-docs-share-ui:{{version}}` |
 
   The list of images is also shown on the [FlowerDocs Docker page of the portal](https://downloads.uxopian.com/?product=flowerdocs-docker&version={{version}}). The ARender images are published on the same registry (product *ARender Docker* on the portal).
 - **Templates package:** download `flower-templates-{{version}}.jar` from the [FlowerDocs {{version}} page of the portal](https://downloads.uxopian.com/?product=flowerdocs&version={{version}}), and check it against its `.sha256` file (see [Verification of downloaded application integrity](/docs/flowerdocs/install/prerequisites#verification-of-downloaded-application-integrity)).
