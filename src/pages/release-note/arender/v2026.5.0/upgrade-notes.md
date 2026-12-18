@@ -61,7 +61,7 @@ No properties were deleted in this release.
 ### Docker and Kubernetes Deployments
 
 * **`netstat` removed from the Rendition images.** The broker and converter images no longer ship `netstat`. The pre-stop dump reads the connections from `/proc/net` and keeps the same output. If your own scripts call `netstat` inside these containers, read `/proc/net` instead.
-* **Connector libraries in `/arender/client_libs`.** This folder is now on the classpath of the broker and rendition images. If you used a custom entry point to load connector libraries, you can remove it.
+* **Connector libraries in `/arender/client_libs`.** This folder is now on the classpath of the broker image only. If you used a custom entry point to load connector libraries, you can remove it from the broker.
 
 ### Behavior Changes
 
