@@ -79,7 +79,7 @@ The "is empty" and "is not empty" operators, introduced in 2026.2.0, are now ava
 
 #### 💻 ARender viewer update
 
-The ARender viewer embedded in FlowerDocs has been updated from version 2026.3.0 to version 2026.5.0. ARender versions 2026.4.0 and 2026.5.0 bring the following improvements in particular:
+The ARender viewer embedded in FlowerDocs has been updated from version 2026.3.1 to version 2026.5.0. ARender versions 2026.4.0 and 2026.5.0 bring the following improvements in particular:
 
 - Advanced search now covers all open documents by default.
 - Animated GIFs loop again.
