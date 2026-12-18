@@ -67,7 +67,7 @@ To access a plugin via FlowerDocs GUI, the client making the request must be aut
 | Mode | Token in the `token` header |
 | ---- | --------------------------- |
 | `full` | The session token of the user. The plugin can use it to call FlowerDocs on behalf of the user. |
-| `light` | A token generated for each call that names the user by identifier, display name, scope and profiles only (no groups, delegators, attributes or password), and expires with the session token. It replaces any token the client sent. FlowerDocs refuses it as a credential with `T01026` (HTTP 403). |
+| `light` | A token generated for each call that names the user by identifier, display name, scope and profiles only, and expires with the session token. It replaces any token the client sent. FlowerDocs refuses it as a credential with `T01026` (HTTP 403). |
 
 To find out who is calling it, with either token, a plugin sends the token to the [token identity endpoint](/docs/flowerdocs/apis/core/examples/tokenIdentity).
 
