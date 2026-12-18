@@ -143,7 +143,6 @@ The image `docker.uxopian.com/release/flower-docs-share-ui:{{version}}` takes th
 - Publish the `/shareUI` path (the value of `share.context`) over HTTPS, on a domain recipients can reach.
 - Pass the visitor's address in the `X-Forwarded-For` header: the identification limits count failures per visitor address, so without it every visitor behind the proxy shares one count.
 - Do not publish the management port (`share.management.port`).
-- Do not make the ARender rendition server reachable from a browser: the Share UI serves the shared documents itself.
 
 The Share UI reads `X-Forwarded-For` and `X-Forwarded-Proto` only from a proxy on a private address, such as `10.x`, `172.16-31.x`, `192.168.x` or loopback. For a proxy on another address, list it in `server.tomcat.remoteip.internal-proxies` (a regular expression) in `share-ui.properties`. When failures are still counted against a proxy's address, the Share UI logs a warning about it once an hour.
 
