@@ -59,11 +59,7 @@ Screenshot of the recipient interface.
 
 Several measures protect shared documents. The link only gives access to the share it was created for, and its creator can copy it again from the share at any time. After several identification attempts with an unauthorized address, access is temporarily blocked. If attempts are repeated, the share is automatically revoked, and its creator and the administrators are notified.
 
-External sharing will continue to evolve in upcoming versions. For more information, see the external sharing documentation.
-
-:::caution TODO
-Link to the external sharing documentation page (FD-18797, not merged yet).
-:::
+External sharing will continue to evolve in upcoming versions. For more information, see the [external sharing documentation](/docs/flowerdocs/concepts/sharing).
 
 #### 💻 Administrative roles: team and recovery bin management
 
@@ -97,31 +93,25 @@ For more information, see the ARender [2026.4.0](/release-note/arender/v2026.4.0
 
 #### ⚙️ External sharing: setup
 
-External sharing relies on a new service, the recipient interface. It must be deployed before granting the "Share" permission: without it, users cannot share documents, and an error message tells them that sharing is not set up. Access to documents within FlowerDocs is not affected. On an existing scope, a CLM command prepares the share storage, and the `SHARE_MANAGER` team, which gives access to the "All shares" view, must be added to the scope. These steps are described in the upgrade notes [here](../upgrade-notes).
+External sharing relies on a new service, the recipient interface. It must be deployed before granting the "Share" permission: without it, users cannot share documents, and an error message tells them that sharing is not set up. Access to documents within FlowerDocs is not affected. On an existing scope, a CLM command prepares the share storage, and the `SHARE_MANAGER` team, which gives access to the "All shares" view, must be added to the scope. These steps are described in the upgrade notes [here](../upgrade-notes#external-document-sharing).
 
 No user can share by default: the "Share" permission is present in every ACL, but an administrator must tick it to grant this right. Sharing can thus be restricted to the document classes where it makes sense through the "Share" ACL permission, for example to prevent it on classes containing sensitive data, or to grant this right to a given group of users.
 
 The sharing link automatically uses the domain the user is working on, which suits installations where each scope has its own domain. A different address can be defined for a scope whose recipient interface is served elsewhere. Finally, a new API service makes it possible to search shares by status, document, recipient or owner.
 
-:::caution TODO
-Links to the external sharing documentation (FD-18797) and the mail client configuration (FD-18798), not merged yet.
-:::
+For more information, see the [external sharing documentation](/docs/flowerdocs/concepts/sharing), the [setting of the mail client](/docs/flowerdocs/concepts/sharing#send-a-share) used by the *Send by email* button and the [share API](/docs/flowerdocs/apis/core/examples/share).
 
 #### ⚙️ Recipient interface logo: a dedicated configuration screen
 
 The logo displayed in the external sharing recipient interface is configured from a dedicated administration screen (Display > Logo), which accepts PNG, JPEG and SVG images. It appears on every page of the recipient interface: identification, document viewing and the expired or revoked share page. The FlowerDocs interface logo is not affected: it keeps its current configuration, and will be managed from this screen in a later version.
 
-:::caution TODO
-Link to the logo documentation (FD-18877, not delivered yet).
-:::
+For more information, see the [logo documentation](/docs/flowerdocs/config/gui/logo).
 
 #### 👨‍💻 Lightweight token for plugin routes
 
 When a user belongs to many groups, the token passed to plugins, which contains the full list of their groups, can exceed the header size accepted by the third-party application, which then rejects the call. To work around this issue, integrators previously had to develop and maintain an intermediate plugin to rewrite the token. This is no longer necessary: each plugin route can now choose between the full token, which is the current behavior, and a lightweight token that identifies the user without their FlowerDocs groups. Actions thus remain traceable all the way into the third-party application.
 
-:::caution TODO
-Link to the plugin routes documentation (no doc found on the lightweight token yet).
-:::
+For more information, see the [plugin routes documentation](/docs/flowerdocs/config/gui/plugins#security) and the [token identity service](/docs/flowerdocs/apis/core/examples/tokenIdentity).
 
 #### 💻 Search popups for attaching a document
 
@@ -133,15 +123,11 @@ For more information, see the [search popup documentation](/docs/flowerdocs/apis
 
 #### ⚙️ External sharing: new service to deploy
 
-External sharing adds a new service to the platform, the recipient interface, delivered as a Docker image along with its viewer server. Before sharing is enabled, this service must be deployed and made reachable by external recipients. Setting it up also requires two settings: an encryption key specific to each installation, mandatory in every environment to secure sharing links, and the configuration of the ARender rendition server. All these steps are described in the upgrade notes [here](../upgrade-notes).
+External sharing adds a new service to the platform, the recipient interface, delivered as a Docker image along with its viewer server. Before sharing is enabled, this service must be deployed and made reachable by external recipients. Setting it up also requires two settings: an encryption key specific to each installation, mandatory in every environment to secure sharing links, and the configuration of the ARender rendition server. All these steps are described in the upgrade notes [here](../upgrade-notes#external-document-sharing).
 
 #### 💻 External sharing usage data
 
-The anonymous usage data collection, in place since version 2026.0.0, now covers external sharing actions, in order to measure adoption of the feature. It remains limited to anonymous data and can still be disabled. The list of collected data is detailed in the documentation.
-
-:::caution TODO
-Link to the Product Analytics page, updated with the sharing events (FD-18878, not delivered yet).
-:::
+The anonymous usage data collection, in place since version 2026.0.0, now covers external sharing actions, in order to measure adoption of the feature. It remains limited to anonymous data and can still be disabled. The list of collected data is detailed in the [Product Analytics documentation](/docs/flowerdocs/config/exploit/product-analytics#flowerdocs).
 
 #### 💻 Security
 
