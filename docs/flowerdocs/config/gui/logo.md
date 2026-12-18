@@ -1,15 +1,47 @@
 ---
 title: Logo
 sidebar_position: 15
-description: Set the logos displayed to the recipients of a share from the administration console.
+description: Set the banner logo of the FlowerDocs GUI and the logos managed from the administration console.
 ---
+
+## Banner logo of the GUI
+
+The logo displayed in the top banner of the FlowerDocs GUI and on the lock screen is set by the `gui.client.app.logo` property. Its default value is `images/uxopian_logo.png`. The value is the URL of an image: a path relative to the GUI, or an absolute URL.
+
+### For the instance
+
+Set the property in the `gui.properties` file, then restart FlowerDocs GUI:
+
+```properties
+gui.client.app.logo=images/my_logo.png
+```
+
+### For a scope
+
+Override the `appInfo` bean in a `GUIConfiguration` document of the scope, see [GUI configuration](/docs/flowerdocs/config/gui/getting-started). The `logoURL` property takes the value of the logo:
+
+```xml
+<bean id="appInfo" class="com.flower.docs.gui.client.layout.ApplicationInfo">
+    <property name="logoURL" value="https://example.com/my_logo.png" />
+</bean>
+```
+
+The logo can also be the content of a FlowerDocs document, read through the REST service: replace `docId` with the identifier of the document.
+
+```xml
+<property name="logoURL" value="./rest/documents/docId/files/content?index=0" />
+```
+
+:::info
+The sign-in page of the GUI does not use this property.
+:::
 
 ## Logo administration
 
 Administrators set the logos of a scope in the _Administration > Display > Logo_ section of the administration console. The section is available to the `ADMIN` and `FUNCTIONAL_ADMIN` roles.
 
 :::warning[Only the Share pages logo is displayed]
-Only the logo of type **Share pages** is displayed today: it appears on the login page and in the interface that the recipients of a share see. Logos of type **Login page** and **Top banner** can be saved but are not used yet. The login page and the banner of the FlowerDocs GUI still show the logo defined by the `gui.client.app.logo` property, see [Instance description](/docs/flowerdocs/config/gui/getting-started#instance-description).
+Only the logo of type **Share pages** is displayed today: it appears on the login page and in the interface that the recipients of a share see. Logos of type **Login page** and **Top banner** can be saved but are not used yet. The banner of the FlowerDocs GUI still shows the logo defined by `gui.client.app.logo`, see [Banner logo of the GUI](/docs/flowerdocs/config/gui/logo#banner-logo-of-the-gui).
 :::
 
 When the scope has no logo of type **Share pages**, the recipients see the Uxopian logo.
