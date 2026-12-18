@@ -39,23 +39,17 @@ Until now, sending a document to a policyholder, a customer or a partner meant d
 
 Sharing can be started from search results or while viewing a document. In a single action, the user shares one or more documents with one or more recipients, whose email addresses they enter. For each document, they choose whether recipients can only view it or also download it, then set the sharing period, from a few days up to 90 days. They then get a unique link, which they copy or send directly by email with their message.
 
-:::caution TODO
-GIF of creating a share, from selecting the documents to copying the link.
-:::
+<img src="/img/flowerdocs/release-notes/ExternalSharing_EN.gif" alt="Creating an external share" width="1000" />
 
 In FlowerDocs, the "My shares" menu lists the user's shares with their status and recipients, and lets them filter and search them. The details of a share show its documents, its recipients and the history of actions performed on the share: views and downloads. A share can be duplicated, for example to send it to a new recipient, or revoked to cut off access immediately. Managers and administrators have an "All shares" view covering every share within their scope.
 
 A shared document is flagged when it is viewed: the user sees the document's active shares, with their recipients and history, and is warned before modifying it. Sharing events (creation, view, download, revocation) are recorded in the document history. If a shared document is deleted, it is no longer available to recipients.
 
-:::caution TODO
-Screenshot of "My shares".
-:::
+<img src="/img/flowerdocs/release-notes/AllShares_EN.png" alt="The All shares view" width="1000" />
 
 The recipient opens the link, enters their email address, which the sender has authorized, and views the documents in the viewer. They can only download the documents for which this right has been granted. The interface complies with WCAG accessibility level AA. When a share has expired or has been revoked, the recipient is informed and knows whom to contact.
 
-:::caution TODO
-Screenshot of the recipient interface.
-:::
+<img src="/img/flowerdocs/release-notes/RecipientInterface_EN.png" alt="The recipient interface" width="1000" />
 
 Several measures protect shared documents. The link only gives access to the share it was created for, and its creator can copy it again from the share at any time. After several identification attempts with an unauthorized address, access is temporarily blocked. If attempts are repeated, the share is automatically revoked, and its creator and the administrators are notified.
 
@@ -67,9 +61,7 @@ The administrative roles introduced in 2026.2.0 have become clearer and better f
 
 In the Teams screen, an icon now distinguishes role teams, which give access to FlowerDocs administration, from business teams, which reflect the company's organization. This distinction carries over to rights: the `SECURITY_ADMIN` role can now create and edit business teams, from the Teams menu as well as from a user's profile, but not role teams. Administrators can thus see at a glance which teams they can change.
 
-:::caution TODO
-Screenshot of the Teams screen with both icons.
-:::
+<img src="/img/flowerdocs/release-notes/TeamsIcons_EN.png" alt="Role teams and business teams in the Teams screen" width="1000" />
 
 The `RECOVERYBIN_MANAGER` role can no longer restore or permanently delete technical configuration documents in the recovery bin. Only administrators can do so, which prevents restoring an obsolete configuration or deleting a configuration that might need to be recovered.
 
