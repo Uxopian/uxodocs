@@ -12,17 +12,17 @@ The logo displayed in the top banner of the FlowerDocs GUI and on the lock scree
 
 The simplest way is to keep the logo in FlowerDocs itself:
 
-1. Create a document with the image as its file, for example with the identifier `Logo`. Give it an ACL that lets every user read it.
-1. Use the URL of its content: `./rest/documents/Logo/files/content?index=0`.
+1. Create a document with the image as its file. Give it an ACL that lets every user read it.
+1. Use the URL of its content: `./rest/documents/<id>/files/content?index=0`, where `<id>` is the identifier of the document.
 
-A logo saved with the **Top banner** type in the [logo administration](#logo-administration) can be used the same way, with the identifier of its document.
+A logo saved with the **Top banner** type in the [logo administration](#logo-administration) can be used the same way.
 
 ### For the instance
 
 Set the URL in the `gui.properties` file, then restart FlowerDocs GUI:
 
 ```properties
-gui.client.app.logo=./rest/documents/Logo/files/content?index=0
+gui.client.app.logo=./rest/documents/<id>/files/content?index=0
 ```
 
 ### For a scope
@@ -31,7 +31,7 @@ Override the `appInfo` bean in a `GUIConfiguration` document of the scope, see [
 
 ```xml
 <bean id="appInfo" class="com.flower.docs.gui.client.layout.ApplicationInfo">
-    <property name="logoURL" value="./rest/documents/Logo/files/content?index=0" />
+    <property name="logoURL" value="./rest/documents/<id>/files/content?index=0" />
 </bean>
 ```
 
