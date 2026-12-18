@@ -32,7 +32,7 @@ Since 2026.6.0, this endpoint is disabled by default. Only standalone installati
 management:
   endpoint:
     shutdown:
-      enabled: true
+      access: unrestricted
 ```
 
 These defaults and all metrics export settings (Prometheus, Elasticsearch, Datadog, CloudWatch) are documented in the [Rendition properties — Shared metrics settings](../reference/rendition-properties.md#shared-metrics-settings).
