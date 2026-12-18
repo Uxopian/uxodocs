@@ -37,6 +37,13 @@ const FlowerDocsDownloads: React.FC<FlowerDocsDownloadsProps> = ({
             fileName: `flower-docs-core-webapp-${version}.jar`
         },
         {
+            title: "FlowerDocs Share UI",
+            description: "Application where external recipients open shared documents",
+            fileType: "JAR",
+            artifactPath: "com/flower/docs/share/ui/flower-docs-share-ui-webapp",
+            fileName: `flower-docs-share-ui-webapp-${version}.jar`
+        },
+        {
             title: "FlowerDocs CLM",
             description: "Interact with FlowerDocs via the command line",
             fileType: "JAR",

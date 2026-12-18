@@ -69,6 +69,7 @@ The FlowerDocs platform requires the installation of the following executable JA
 - `flower-docs-gui-webapp-{{version}}.jar`
 - `flower-docs-core-webapp-{{version}}.jar`
 - `arondor-arender-hmi-spring-boot-{{arenderVersion}}.jar`
+- `flower-docs-share-ui-webapp-{{version}}.jar`, for external sharing (see [Share UI](/docs/flowerdocs/install/share-ui))
 
 These applications can be configured by property files located in the same directory as the application.
 
@@ -81,6 +82,7 @@ Applications can be configured via the following files:
 | **FlowerDocs Core** | `core.properties`                  |
 | **FlowerDocs GUI**  | `gui.properties`                   |
 | **ARender HMI**     | `arender-custom-server.properties` |
+| **FlowerDocs Share UI** | `share-ui.properties`          |
 
 The FlowerDocs ARender connector `flower-docs-arender-hmi-{{version}}.jar` is also required for the ARender HMI application to be able to retrieve documents stored in FlowerDocs.
 

@@ -219,9 +219,10 @@ Each criterion must declare a `type` and an `operator`. The available operators 
 | `BOOLEAN` | Checkbox | `EQUALS_TO` |
 | `INTEGER` | Numeric field | `EQUALS_TO`, `LESS_THAN`, `GREATER_THAN`, `DIFFERENT`, `EMPTY`, `NOT_EMPTY` |
 | `CURRENCY` | Currency field | `EQUALS_TO`, `LESS_THAN`, `GREATER_THAN`, `DIFFERENT`, `EMPTY`, `NOT_EMPTY` |
+| `USER` | List of user field | `EQUALS_TO`, `EMPTY`, `NOT_EMPTY` |
 
 :::info
-For choice list tags and conditional tags, the available operators are `EQUALS_TO`, `DIFFERENT`, `EMPTY` and `NOT_EMPTY`.
+For choice list tags and conditional tags, the available operators are `EQUALS_TO`, `DIFFERENT`, `EMPTY` and `NOT_EMPTY`. 
 :::
 
 ##### Operator descriptions

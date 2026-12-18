@@ -23,6 +23,12 @@ Default port : 8080. It can be overridden using the `server.port` property in th
 
 Default port : 8080. It can be overridden using the `server.port` property in the `application.properties` file.
 
+### FlowerDocs Share UI
+
+**FlowerDocs Share UI** is the WEB application where external recipients open the documents shared with them. Its installation is described in [Share UI](/docs/flowerdocs/install/share-ui).
+
+Default port : 8083. It can be overridden using the `share.port` property in the `share-ui.properties` file.
+
 
 ## Service layer
 
