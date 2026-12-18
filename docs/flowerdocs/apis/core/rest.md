@@ -26,7 +26,7 @@ POST {host.core}/rest/authentication HTTP/1.1
 Content-Type: application/json
 ```
 
-See the [authentication example](./authenticate) for details.
+See the [authentication example](./examples/authenticate.md) for details.
 
 ## Common patterns
 
