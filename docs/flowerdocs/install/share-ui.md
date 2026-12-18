@@ -1,7 +1,7 @@
 ---
 title: Share UI
 sidebar_position: 3.5
-description: Install the FlowerDocs Share UI, where external recipients open the documents shared with them, and connect it to Core, the GUI and ARender
+description: Install the FlowerDocs Share UI, where external recipients open the documents shared with them, run it as a service and connect it to Core, the GUI and ARender
 ---
 
 **FlowerDocs Share UI** is the web application an external recipient reaches through a share link. It calls **FlowerDocs Core** with a system administrator account and shows the shared documents through the ARender rendition server.
@@ -9,12 +9,19 @@ description: Install the FlowerDocs Share UI, where external recipients open the
 ## Prerequisites
 
 - **FlowerDocs Core**, **FlowerDocs GUI**, Redis and the ARender rendition server, installed as described in [Before getting started](/docs/flowerdocs/install/getting-started).
-- The application: `flower-docs-share-ui-webapp-{{version}}.jar` from the [download portal](/docs/flowerdocs/install/prerequisites#download), or the Docker image `docker.uxopian.com/release/flower-docs-share-ui:{{version}}` (see [Docker](/docs/flowerdocs/install/docker)).
-- A signing key of at least 32 bytes, set in both the Share UI and Core.
+- The Java version and the operating system given in [Prerequisites](/docs/flowerdocs/install/prerequisites), as for Core and the GUI.
+- `flower-docs-share-ui-webapp-{{version}}.jar` from the [download portal](/docs/flowerdocs/install/prerequisites#download), checked against its `.sha256` file (see [Verification of downloaded application integrity](/docs/flowerdocs/install/prerequisites#verification-of-downloaded-application-integrity)).
 
-Place the JAR and a `share-ui.properties` file in the same folder, then run `java -jar flower-docs-share-ui-webapp-{{version}}.jar`.
+## Installation process
 
-## Share UI configuration
+In this section, `${APP_HOME}` is the folder in which the Share UI is deployed.
+
+- Place `flower-docs-share-ui-webapp-{{version}}.jar` in the `${APP_HOME}` folder.
+- Add the `share-ui.properties` configuration file to `${APP_HOME}`.
+
+The Share UI reads `share-ui.properties` from its working directory, so start it from `${APP_HOME}`.
+
+## Configuration
 
 The following `share-ui.properties` connects the Share UI to Core, the rendition server and Redis:
 
@@ -27,6 +34,8 @@ spring.data.redis.host=<redis>
 spring.data.redis.port=6379
 ```
 
+### General
+
 | Name                             | Type     | Description                                                                                                                                                                                                                                  |
 | -------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `share.port`                     | Integer  | Port of the application (default: `8083`)                                                                                                                                                                                                    |
@@ -37,12 +46,97 @@ spring.data.redis.port=6379
 | `secret`                         | String   | Secret that decrypts the `ENC(...)` values, see [Secrets](/docs/flowerdocs/config/core/securite/secrets)                                                                                                                                     |
 | `share.token.secret`             | String   | Key that checks the share links Core signs (environment variable `SHARE_TOKEN_SECRET`). Required, given as `ENC(...)`: a plain-text value stops the startup. Once decrypted, it is at least 32 bytes long and the same key as Core's |
 | `arender.server.rendition.hosts` | String   | URL of the ARender document service broker (default: `http://localhost:8761`)                                                                                                                                                                |
-| `spring.data.redis.host`         | String   | Redis host name (default: `localhost`)                                                                                                                                                                                                       |
-| `spring.data.redis.port`         | Integer  | Redis listening port (default: `6379`)                                                                                                                                                                                                       |
 | `share.ui.session.timeout`       | Duration | Time a recipient session lasts without a request (default: `1800s`)                                                                                                                                                                          |
-| `share.management.port`          | Integer  | Internal port of the health check and of the unlock of identifications (default: `9083`)                                                                                                                                                     |
+| `share.management.port`          | Integer  | Internal port of the health check (default: `9083`)                                                                                                                                                                                          |
+
+### Logging
+
+| Name                 | Type   | Description                                                                 |
+| -------------------- | ------ | --------------------------------------------------------------------------- |
+| `logging.file.name`  | String | Log file path and name (default: `flowerdocs-shareUI.log`, in the working directory) |
+| `logging.level.root` | String | Log level: `WARN`, `ERROR`, `INFO`, `DEBUG`                                 |
+
+### Redis
+
+| Name                     | Type    | Description                            |
+| ------------------------ | ------- | -------------------------------------- |
+| `spring.data.redis.host` | String  | Redis host name (default: `localhost`) |
+| `spring.data.redis.port` | Integer | Redis listening port (default: `6379`) |
 
 Recipient sessions are kept in Redis, so any instance can serve any request. Redis takes the same `spring.data.redis.*` properties as in [Core configuration](/docs/flowerdocs/install/config/core-config#redis). The session is held in the `SHARE_SESSION` cookie, which the browser only sends over HTTPS.
+
+## Launch
+
+### Manual launch
+
+From `${APP_HOME}`:
+
+```bash
+java -jar flower-docs-share-ui-webapp-{{version}}.jar
+```
+
+### Installation in service
+
+#### Linux
+
+The Share UI is installed as a Linux `systemd` service, as Core and the GUI (see [Launch](/docs/flowerdocs/install/start)). In this section, the JAR and `share-ui.properties` are placed in the `/opt/flowerdocs` folder.
+
+#### Service systemd
+
+Create the `share-ui.service` file in the `/etc/systemd/system` directory:
+
+```service
+[Unit]
+Description=flowerdocs-share-ui
+
+[Service]
+WorkingDirectory=/opt/flowerdocs
+EnvironmentFile=-/opt/flowerdocs/flower-docs-share-ui-webapp-{{version}}.conf
+ExecStart=/bin/bash -c 'exec java ${JAVA_OPTS} -jar /opt/flowerdocs/flower-docs-share-ui-webapp-{{version}}.jar ${RUN_ARGS}'
+User=flowerdocs
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+#### Environment file
+
+The `JAVA_OPTS` (JVM options) and `RUN_ARGS` (application arguments) variables are defined in `/opt/flowerdocs/flower-docs-share-ui-webapp-{{version}}.conf`:
+
+```properties
+JAVA_OPTS="-Xmx768m"
+RUN_ARGS=""
+```
+
+#### Boot start
+
+Reload the `systemd` configuration, then have the service started at boot:
+
+```bash
+systemctl daemon-reload
+systemctl enable share-ui.service
+```
+
+#### Commands
+
+```bash
+systemctl start share-ui.service
+```
+
+Other standard commands are also supported: `status`, `stop` or `restart`.
+
+### Check
+
+Once started, the log shows the Core, rendition and Redis addresses the Share UI uses, in lines starting with `Share UI`. The status endpoint answers `UP` on the management port, from the server itself:
+
+```bash
+curl http://localhost:9083/actuator/status
+```
+
+### Docker
+
+The image `docker.uxopian.com/release/flower-docs-share-ui:{{version}}` takes the same properties as environment variables, publishes port `8083` and checks its own status on the management port. The `share-ui` profile of `flowerdocs-stack.yml` starts it (see [Docker](/docs/flowerdocs/install/docker)).
 
 ## Reverse proxy
 
@@ -79,19 +173,9 @@ A recipient identifies before opening a share. Too many failed identifications b
 
 Every value must be positive. An IPv6 address counts as its `/64` network.
 
-To lift the blocks on a share, call the management port with the token of a system administrator obtained from **FlowerDocs Core** (see [Authentication](/docs/flowerdocs/apis/core/rest#authentication)). Add `?ip=<address>` to lift the block of a single address. The unlock is recorded in the share history.
-
-```bash
-curl -X DELETE -H "token: <token>" "http://<share-ui>:9083/identification-locks/<scope>/<shareId>"
-```
-
 ## FlowerDocs Core
 
-Set the same signing key in `core.properties`, given as `ENC(...)`. Each application can encrypt it with its own `secret`, as long as the decrypted keys match. Without this key, Core refuses to create a share with the error `F00836`.
-
-```properties
-share.token.secret=ENC(<signing key>)
-```
+Set `share.token.secret` in `core.properties` as described in [External sharing](/docs/flowerdocs/config/core/external-sharing). Each application can encrypt it with its own `secret`, as long as the decrypted keys are the same on both sides.
 
 ## FlowerDocs GUI
 
