@@ -71,6 +71,6 @@ To access a plugin via FlowerDocs GUI, the client making the request must be aut
 
 The default `rest`, `arender` and `plume` routes always send the full token.
 
-To find out who is calling it, with either token, a plugin sends the token to the [token identity endpoint](/docs/flowerdocs/apis/core/token-identity).
+To find out who is calling it, with either token, a plugin sends the token to the [token identity endpoint](/docs/flowerdocs/apis/core/examples/tokenIdentity).
 
 FlowerDocs GUI also sends the path the browser uses to reach the route in the `X-Forwarded-Prefix` header, for example `/gui/plugins/<scope>/my-route`, so that the plugin can build links and redirects that go through FlowerDocs GUI. FlowerDocs GUI sets this value from the route and never passes on one sent by the client.
