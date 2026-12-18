@@ -38,7 +38,7 @@ To make editing these configuration files easier, they can be modified directly 
 The following properties are used to define the deployed instance, and must be added to the `gui.properties` file:
 
 - `gui.client.app.desc`: defines the instance description
-- `gui.client.app.logo`: defines the instance logo
+- `gui.client.app.logo`: defines the instance logo, see [Logo](/docs/flowerdocs/config/gui/logo)
 - `gui.client.app.env`: defines the environment on which the instance is deployed
 - `gui.client.app.style`: defines a custom CSS style sheet to be applied
 - `gui.password.change.enabled`: enables/disables the action of changing a user's password
