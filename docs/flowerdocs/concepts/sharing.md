@@ -35,7 +35,7 @@ A share is never modified once created. To change its recipients, documents or d
 
 Sharing a document requires the `SHARE` permission on the [ACL](/docs/flowerdocs/config/core/securite/acl) of **each** document of the share. A user cannot share a document he could not otherwise consult.
 
-A document reserved by another user cannot be shared, see [Reservations](/docs/flowerdocs/concepts/reservations).
+The **Share** action is not offered on a document reserved by another user, because that user may be modifying it. See [Reservations](/docs/flowerdocs/concepts/reservations).
 
 A share is created with the **Share** action, on the documents selected in search results or on an opened document.
 
