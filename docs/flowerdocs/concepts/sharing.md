@@ -37,6 +37,8 @@ Sharing a document requires the `SHARE` permission on the [ACL](/docs/flowerdocs
 
 A document reserved by another user cannot be shared, see [Reservations](/docs/flowerdocs/concepts/reservations).
 
+A share is created with the **Share** action, on the documents selected in search results or on an opened document.
+
 ## Send a share
 
 **FlowerDocs** never sends a share to its recipients by itself: creating a share does not notify anyone, and the link has to be sent manually.
@@ -55,11 +57,12 @@ When the workstation has no default mail client, the button does nothing and no 
 
 Only one default mail client is used at a time. To set it:
 
-| Mail client                                 | Setting    |
-| ------------------------------------------- | ----------------------------------------------------------------------------- |
-| Desktop mail client, whatever the browser   | Windows: **Settings > Apps > Default apps**, search `MAILTO` and choose the mail client.       |
-| Webmail in Chrome or Edge                   | Open the webmail and accept the browser prompt to open email links. Then set the webmail as the default email handler in `chrome://settings/handlers` (`edge://settings/content/handlers` in Edge), and set the browser as the `MAILTO` default application of the operating system. |
-| Webmail in Firefox                          | **Settings > General > Applications**, `mailto`, choose the webmail.                                                                                                                                                                     
+| Mail client | Setting |
+| --- | --- |
+| Desktop mail client, whatever the browser | Windows: **Settings > Apps > Default apps**, search `MAILTO` and choose the mail client. |
+| Webmail in Chrome or Edge | Open the webmail and accept the browser prompt to open email links. Then set the webmail as the default email handler in `chrome://settings/handlers` (`edge://settings/content/handlers` in Edge), and set the browser as the `MAILTO` default application of the operating system. |
+| Webmail in Firefox | **Settings > General > Applications**, `mailto`, choose the webmail. |
+
 ## Identification of the recipients
 
 The link alone does not open a share: knowing the address is not enough. A recipient must also give an email address that is among the authorised recipients of the share. An address that is not one of them is refused.
@@ -101,7 +104,7 @@ Revoking a share ends it at once. **It cannot be undone**: the link no longer op
 A share in progress can be revoked by:
 
 - its creator
-- the members of the Share managers team (`SHARE_MANAGER` profile)
+- the members of the **Share managers** team (`SHARE_MANAGER`)
 - the administrators (`ADMIN`, `SYSTEM_ADMIN`), see [Administration roles](/docs/flowerdocs/concepts/securite/administration-roles)
 
 ### Automatic revocation
@@ -131,7 +134,7 @@ Who can see a share depends on its relation to it:
 | Share managers and administrators                 | Every share of every user, with its link                                                                      | **Administration > Security > All shares**, which also shows the creator of each share.                     |
 | Any user who can read one of the shared documents | The shares in progress that hold this document, without their link and without the documents they cannot read | The opened document: a banner says that its content is shared, and **View active shares** lists the shares. |
 
-The link is an access credential, so only the creator, the share managers and the administrators can retrieve it, and only while the share is in progress.
+The link is an access credential, so only the creator, the share managers and the administrators can copy it again from the share, and only while the share is in progress.
 
 Documents of a share that a viewer cannot read are reported as unavailable rather than hidden, and deleted documents are reported as deleted, so that the content of a share is never misrepresented.
 
