@@ -67,16 +67,15 @@ Only one default mail client is used at a time. To set it:
 
 The link alone does not open a share: knowing the address is not enough. A recipient must also give an email address that is among the authorised recipients of the share. An address that is not one of them is refused.
 
-This identification does not create an account and does not give access to anything outside the share. Once identified, a recipient consult the shared documents in a session that ends after a period of inactivity.
+This identification does not create an account and does not give access to anything outside the share. Once identified, a recipient consults the shared documents in a session that ends after a period of inactivity.
 
 :::warning
-When identification fails too many times, it is blocked for a few minutes. After several blocking, the share is revoked automatically, see [Automatic revocation](#automatic-revocation). The limits are set on the **Share UI**, see [Share UI installation](/docs/flowerdocs/install/share-ui).
+When identification fails too many times, it is blocked for a few minutes. After several blocks, the share is revoked automatically, see [Automatic revocation](#automatic-revocation). The limits are set on the **Share UI**, see [Share UI installation](/docs/flowerdocs/install/share-ui).
 :::
 
 ## Rights of the recipients
 
 The rights are chosen document by document when the share is created.
-
 
 | Right               | What the recipient can do                                                                          |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
@@ -120,7 +119,7 @@ The first case is a security measure: it is treated as a possible attempt to gue
 
 Duplicating a share creates a **new** share, with its own link and its own end date, from the properties of an existing one: name, message, recipients and documents with their rights. The duration is counted again from the day of the duplication. The original share is left unchanged.
 
-Duplication is the way to send a new link once a share has expired, been revoked or when what is shared needs to change. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
+Duplication is the way to send a new link once a share has expired or been revoked, or when what is shared needs to change. It works whatever the status of the original share. Documents that have been deleted, or that the user can no longer read, are left out of the new share.
 
 It is available to the creator of the share, the share managers, the administrators, and any user who has the `SHARE` permission on its documents.
 
