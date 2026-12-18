@@ -6,7 +6,7 @@ description: Set the banner logo of the FlowerDocs GUI and the logos managed fro
 
 ## Banner logo of the GUI
 
-The logo displayed in the top banner of the FlowerDocs GUI and on the lock screen is set by the `gui.client.app.logo` property. Its default value is `images/uxopian_logo.png`. The value is the URL of an image: a path relative to the GUI, or an absolute URL.
+The logo displayed in the top banner of the FlowerDocs GUI and on the lock screen is set by the `gui.client.app.logo` property. The value is the URL of an image: a path relative to the GUI, or an absolute URL.
 
 ### For the instance
 
