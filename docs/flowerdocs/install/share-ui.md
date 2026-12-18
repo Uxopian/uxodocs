@@ -160,16 +160,19 @@ location /shareUI/ {
 
 ## Identification limits
 
-A recipient identifies before opening a share. Too many failed identifications block the visitor's address on the share, then revoke the share:
+A recipient identifies before opening a share. Failed identifications are counted at two levels:
 
-| Name                                            | Type     | Description                                                                                                                              |
-| ----------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `share.ui.identification.max-failures`          | Integer  | Failed identifications from one address, within `failure-window`, that block this address on the share (default: `5`)                  |
-| `share.ui.identification.failure-window`        | Duration | Period over which the failures of one address are counted (default: `15m`)                                                              |
-| `share.ui.identification.block-duration`        | Duration | Time an address stays blocked on the share (default: `15m`)                                                                              |
-| `share.ui.identification.max-blocks`            | Integer  | Blocks on one share, within `block-window`, that revoke the share (default: `3`)                                                         |
-| `share.ui.identification.block-window`          | Duration | Period over which the blocks and the failures of one share are counted (default: `24h`)                                                  |
-| `share.ui.identification.max-share-failures`    | Integer  | Failed identifications on one share, from any address, within `block-window`, that revoke the share (default: `30`)                     |
+- **per address**: too many failures from one address block that address on the share for a while;
+- **per share**: too many failures or blocks on the share, from all addresses together, revoke the share.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `share.ui.identification.max-failures` | Integer | Failures from **one address** within `failure-window` that block this address on the share (default: `5`) |
+| `share.ui.identification.failure-window` | Duration | Period over which the failures of one address are counted (default: `15m`) |
+| `share.ui.identification.max-share-failures` | Integer | Failures on the share from **all addresses together** within `block-window` that revoke the share (default: `30`) |
+| `share.ui.identification.block-duration` | Duration | Time a blocked address stays blocked on the share (default: `15m`) |
+| `share.ui.identification.max-blocks` | Integer | Blocks on the share within `block-window` that revoke the share (default: `3`) |
+| `share.ui.identification.block-window` | Duration | Period over which the blocks and the failures of the share are counted (default: `24h`) |
 
 Every value must be positive. An IPv6 address counts as its `/64` network.
 
