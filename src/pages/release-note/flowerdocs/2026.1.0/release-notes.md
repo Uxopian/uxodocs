@@ -181,3 +181,9 @@ No specific changes have been made to GEC. This version benefits from all the im
 
 *No known issues specific to GEC for this version.*
 
+# Patch versions
+
+## FlowerDocs 2026.1.1 _14/12/2026_
+
+Files whose stored format is not recognized can be viewed and downloaded again.
+FlowerDocs no longer stores an invalid format for new files.
