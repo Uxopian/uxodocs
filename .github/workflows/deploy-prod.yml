@@ -159,3 +159,6 @@ jobs:
       - name: Deploy to S3 PRODUCTION
         run: |
           aws s3 sync build/ s3://${{ secrets.S3_BUCKET_PROD }} --delete
+
+      - name: Invalidate CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id E2DQYL8EJ6D5AE --paths "/*"
