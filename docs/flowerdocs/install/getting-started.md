@@ -73,7 +73,7 @@ The **contents** of the documents (PDF, Microsoft Office Word, etc.) managed by 
 
 <br/>
 
-![Architecture example](/img/flowerdocs/documentation/fd-architecture.png)
+![Architecture example](/img/flowerdocs/documentation/fd-architecture-2026.3.png)
 
 ### Redis
 
