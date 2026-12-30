@@ -100,7 +100,7 @@ Determine what path the gateway receives. This depends on whether a proxy (Flowe
 | Entry point | Incoming path at the gateway |
 |---|---|
 | Direct browser | Same path as in the browser URL |
-| FlowerDocs Route | FlowerDocs strips `/gui/plugins/<scope>/gateway` and prepends the Route URL's path. With the Route URL shipped in the scope files (`…/gui/gateway`), `/gui/plugins/<scope>/gateway/uxopian-ai/api/v1/requests` → `/gui/gateway/uxopian-ai/api/v1/requests` |
+| FlowerDocs Route | FlowerDocs strips `/gui/plugins/<scope>/gateway` and prepends the Route URL's path. With the Route URL shipped in the scope files (`…/gui/gateway`), `/gui/plugins/<scope>/gateway/uxopian-ai/api/v1/requests` → `/gui/gateway/uxopian-ai/api/v1/requests`. On Kubernetes the gateway may see another path, see [Keep the Route URL and the context path together](./configure_flowerdocs_scope.mdx#keep-the-route-url-and-the-context-path-together) |
 | nginx `proxy_pass /;` | Full path preserved |
 | nginx `proxy_pass /prefix/;` | Prefix stripped |
 
@@ -216,7 +216,7 @@ Changing the URI or security rules in one place updates all routes that referenc
 Here a reverse proxy in front of the gateway strips its own prefix and sends `/uxopian-ai/…`, while monitoring and admin calls reach the gateway at the full path `/gui/gateway/uxopian-ai/…`. Two routes serve the same backend:
 
 :::note[Not needed for FlowerDocs]
-The FlowerDocs scope files ship a Route URL that already sends `/gui/gateway/uxopian-ai/…`, which the gateway's default routes serve without any `rewritePath`. See [Keep the Route URL and the context path together](./configure_flowerdocs_scope.mdx#keep-the-route-url-and-the-context-path-together).
+The gateway's default routes (image or Helm chart) already cover FlowerDocs: you don't need to write routes for it. See [Keep the Route URL and the context path together](./configure_flowerdocs_scope.mdx#keep-the-route-url-and-the-context-path-together).
 :::
 
 ```yaml
@@ -311,7 +311,7 @@ app:
   routes:
     - id: client-a
       host: ai.client-a.example.com
-      uri: http://uxopian-ai:8080
+      uri: http://ai-standalone-service:8080
       path: /gui/gateway/uxopian-ai/**
       prefix: /gui/gateway/uxopian-ai/
       provider: FlowerDocsProvider

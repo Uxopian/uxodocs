@@ -117,9 +117,9 @@ const WS_UXO_AI_ENDPOINT = WS_GATEWAY_URL_RAW
 | Constant | Default resolved path | How it reaches the gateway |
 |---|---|---|
 | `UXO_AI_ENDPOINT` | `/gui/plugins/<scope>/gateway/uxopian-ai` | Through FlowerDocs' internal proxy |
-| `WS_UXO_AI_ENDPOINT` | `<wsGatewayUrl>/gui/gateway/uxopian-ai` | Direct, cross-origin, own Ingress — empty if unset |
+| `WS_UXO_AI_ENDPOINT` | `<WS_GATEWAY_URL_RAW>/gui/gateway/uxopian-ai` | Direct, cross-origin, own Ingress — empty if unset |
 
-Every other script uses `UXO_AI_ENDPOINT` only. With the `Gateway.xml` Route below, a browser request to `/gui/plugins/<scope>/gateway/uxopian-ai/…` reaches uxopian-ai as `/gui/gateway/uxopian-ai/…`, which is why uxopian-ai runs with `CONTEXT_PATH=/gui/gateway/uxopian-ai`. The same context path serves the direct WebSocket address.
+Every other script uses `UXO_AI_ENDPOINT` only. With the right [Route URL](#keep-the-route-url-and-the-context-path-together), a browser request to `/gui/plugins/<scope>/gateway/uxopian-ai/…` reaches uxopian-ai as `/gui/gateway/uxopian-ai/…`, which is why uxopian-ai runs with `CONTEXT_PATH=/gui/gateway/uxopian-ai`. The same context path serves the direct WebSocket address.
 
 #### Why WebSocket needs a separate, direct endpoint
 
@@ -134,7 +134,7 @@ So unlike REST/SSE, the WebSocket channel needs `uxopian-gateway` to be reachabl
 - **CORS is not needed for the WebSocket.** Browsers do not apply CORS to a WebSocket handshake, and the gateway accepts it from any origin. Leave the gateway's `cors.allowedOrigins` empty: the `CORS disabled` line in the gateway log is expected. A non-empty list would apply to the WebSocket too, so if you set it, it must include the FlowerDocs GUI's origin.
 - **The FlowerDocs Content Security Policy must allow it.** FlowerDocs' default `connect-src` (`'self' https: …`) does not allow `wss:` or `ws:`, so the browser blocks the connection before it leaves the page. Add the gateway's WebSocket origin (e.g. `wss://ai-gateway.example.com`) to `connect-src` in the GUI's `content.security.policy.directives` property, keeping the rest of the default policy.
 
-If `WS_GATEWAY_URL_RAW` is left blank, `WS_UXO_AI_ENDPOINT` is empty. Chat and Quick Prompt keep answering over `UXO_AI_ENDPOINT` (REST/SSE), but in 2026.0.0 the bundle then tries the WebSocket on `UXO_AI_ENDPOINT` itself, through FlowerDocs' proxy, which refuses it. The attempt is retried every 3 seconds and each failure logs `[WS] error` in the browser console. These errors are harmless; only the server→client action-push channel is lost.
+If `WS_GATEWAY_URL_RAW` is left blank, `WS_UXO_AI_ENDPOINT` is empty. Chat and Quick Prompt keep answering over `UXO_AI_ENDPOINT` (REST/SSE), but up to 2026.1.0 the bundle then tries the WebSocket on `UXO_AI_ENDPOINT` itself, through FlowerDocs' proxy, which refuses it. The attempt is retried every 3 seconds and each failure logs `[WS] error` in the browser console. These errors are harmless; only the server→client action-push channel is lost.
 
 ```javascript
 fetch(UXO_AI_ENDPOINT + '/').then(() =>
@@ -150,7 +150,7 @@ The warm-up `fetch` ends with `/`. Without it, uxopian-ai answers `302` with a `
 
 #### Required gateway routes
 
-The gateway image ships an `application.yml` whose routes already cover FlowerDocs: `uxopian-ai` (`/**/uxopian-ai/**`, `FlowerDocsProvider`) and `uxopian-ai-ws` (`/**/uxopian-ai/ws/**`, public). Both forward the path unchanged to `http://ai-standalone-service:8080`. Nothing to add there, as long as the uxopian-ai service is reachable under that name — see [Docker installation](../installation/docker.md#flowerdocs-deployment). See [Configure gateway routes](./configure_gateway_routes.md) to change them, and the chart's `ingress.*` values to expose the gateway publicly for the WebSocket.
+The gateway image ships an `application.yml` whose routes already cover FlowerDocs: `uxopian-ai` (`/**/uxopian-ai/**`, `FlowerDocsProvider`) and `uxopian-ai-ws` (`/**/uxopian-ai/ws/**`, public). Both forward the path unchanged to `http://ai-standalone-service:8080`. Nothing to add there, as long as the uxopian-ai service is reachable under that name — see [Docker installation](../installation/docker.md#flowerdocs-deployment). The gateway Helm chart 2026.1.0 has equivalent routes of its own, plus `uxopian-ai-plugin` for the `/gui/plugins/<scope>/gateway/uxopian-ai/…` path. See [Configure gateway routes](./configure_gateway_routes.md) to change them, and the chart's `ingress.*` values to expose the gateway publicly for the WebSocket.
 
 ### uxoai-utils.xml / uxoai-utils/ — Order 1 · Required
 
@@ -279,22 +279,31 @@ Defines a FlowerDocs reverse-proxy route that forwards `/gateway/**` requests to
 </ns2:tags>
 ```
 
-FlowerDocs' proxy removes `/gui/plugins/<scope>/gateway` from the request path and appends the rest to this URL. A browser call to `/gui/plugins/<scope>/gateway/uxopian-ai/api/v1/prompts` therefore reaches the gateway as `/gui/gateway/uxopian-ai/api/v1/prompts`, which matches uxopian-ai's `CONTEXT_PATH=/gui/gateway/uxopian-ai`.
+FlowerDocs' proxy removes `/gui/plugins/<scope>/gateway` from the request path and appends the rest to this URL. A browser call to `/gui/plugins/<scope>/gateway/uxopian-ai/api/v1/prompts` therefore reaches the gateway as `/gui/gateway/uxopian-ai/api/v1/prompts`, which matches uxopian-ai's `CONTEXT_PATH=/gui/gateway/uxopian-ai`. This is the Docker and Java case. On Kubernetes, the URL may differ: see the table below.
 
 Update the host and port to those of your `uxopian-gateway` as seen from the FlowerDocs server.
 
 #### Keep the Route URL and the context path together
 
-One setup works on every platform, Docker, Java and Kubernetes, with FlowerDocs 2026.2.0 or later:
+The Route URL depends on how the gateway runs and, on Kubernetes, on the FlowerDocs version. This applies to gateway 2026.1.0 and earlier.
+
+| Gateway runs on | FlowerDocs | `Gateway.xml` Route URL |
+|---|---|---|
+| Docker or a Java service | Any 2026 version | `http://gateway-service:8085/gui/gateway` (as shipped) |
+| Kubernetes, gateway Helm chart | 2026.0.0, 2026.1.0, 2026.3.0 | `http://gateway-service:8085` (no path) |
+| Kubernetes, gateway Helm chart | 2026.2.0 | `http://gateway-service:8085/gui/gateway` |
+
+The other settings are the same in every case:
 
 | Setting | Value |
 |---|---|
-| `Gateway.xml` Route URL | gateway address followed by `/gui/gateway`, e.g. `http://gateway-service:8085/gui/gateway` |
 | uxopian-ai `CONTEXT_PATH` | `/gui/gateway/uxopian-ai` (also the default of the uxopian-ai Helm chart) |
 | Gateway routes | the defaults: the image's built-in `application.yml`, or the gateway Helm chart's |
 | `UXO_AI_ENDPOINT` in `consts/` | `/gui/plugins/<scope>/gateway/uxopian-ai`, as shipped |
 
-Change only the host and port of the Route URL. The `/gui/gateway` suffix and the context path go together: if one changes without the other, every call through FlowerDocs answers `404`.
+**Why Kubernetes differs.** FlowerDocs 2026.0.0, 2026.1.0 and 2026.3.0 send the header `X-Forwarded-Prefix: /gui/plugins/<scope>/gateway`. FlowerDocs 2026.2.0 does not. The gateway applies this header only when it runs on Kubernetes. With the bare Route URL, it then sees `/gui/plugins/<scope>/gateway/uxopian-ai/…`. The chart's `uxopian-ai-plugin` route serves that path and rewrites it to `/gui/gateway/uxopian-ai/…`. Your gateway chart must have this route, as the 2026.1.0 chart does.
+
+Change the host and port of the Route URL to match your deployment. A Route URL that does not fit the table breaks every call through FlowerDocs: `404` on Docker and Java, `401` on Kubernetes.
 
 :::warning[Keep every call on the Route]
 Do not send the scope's REST calls straight to `/gui/gateway/uxopian-ai` through an Ingress on the FlowerDocs host: they answer `401`. FlowerDocs' proxy does not forward its own `SESSION` cookie to the gateway, and it rewrites the path of the gateway's `GATEWAY_SESSION` cookie to `/gui/plugins/<scope>/gateway`, so a direct call carries no credential. Expose the gateway directly only for the WebSocket channel, whose route is public (see [Why WebSocket needs a separate, direct endpoint](#why-websocket-needs-a-separate-direct-endpoint)).
@@ -378,7 +387,7 @@ The `conf/` directory is a standard FlowerDocs [scope](/docs/flowerdocs/concepts
 
 Before importing the scope files into FlowerDocs, update the following:
 
-1. `conf/Route/Gateway.xml` — set the `URL` tag to your uxopian-gateway as seen by the **FlowerDocs server**, followed by `/gui/gateway` (e.g. `http://gateway-service:8085/gui/gateway`). See [Keep the Route URL and the context path together](#keep-the-route-url-and-the-context-path-together).
+1. `conf/Route/Gateway.xml` — set the `URL` tag to your uxopian-gateway as seen by the **FlowerDocs server**, followed by `/gui/gateway` (e.g. `http://gateway-service:8085/gui/gateway`). On Kubernetes, some FlowerDocs versions need the URL without `/gui/gateway`. See [Keep the Route URL and the context path together](#keep-the-route-url-and-the-context-path-together).
 2. uxopian-ai runs with `CONTEXT_PATH=/gui/gateway/uxopian-ai`.
 3. Confirm that `UXO_AI_ENDPOINT` resolves to a URL reachable from **user browsers** (not just the server), because `web-comp` fetches the JS bundle client-side.
 4. **Optional** — if `uxopian-gateway` has its own public address, set `WS_GATEWAY_URL_RAW` in `consts/` to enable the WebSocket action-push channel, and add that address to FlowerDocs' Content Security Policy. See [Why WebSocket needs a separate, direct endpoint](#why-websocket-needs-a-separate-direct-endpoint). Leave it blank otherwise — the chat still works without it.
