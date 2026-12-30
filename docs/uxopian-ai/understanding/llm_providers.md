@@ -15,7 +15,7 @@ Uxopian AI supports nine LLM providers. Provider configurations are loaded from 
 | Provider | Bean name | Models |
 |---|---|---|
 | OpenAI | `openai` | gpt-5.1, gpt-4.1, gpt-4o |
-| Anthropic | `anthropic` | claude-sonnet-4, claude-opus-4 |
+| Anthropic | `anthropic` | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
 | Azure OpenAI | `azure-openai` | gpt-4o via deployment |
 | AWS Bedrock | `bedrock` | claude-3-sonnet, cohere |
 | Google Gemini | `gemini` | gemini-2.5-pro, flash |
@@ -32,7 +32,7 @@ Each provider is configured in `llm-clients-config.yml` under `llm.provider.glob
 llm:
     default:
         provider: ${LLM_DEFAULT_PROVIDER:openai}
-        model: ${LLM_DEFAULT_MODEL:gpt-5.1}
+        model: ${LLM_DEFAULT_MODEL:gpt5}             # an llmModelConfName, not a model id
         base-prompt: ${LLM_DEFAULT_PROMPT:basePrompt}
     context: ${LLM_CONTEXT_SIZE:10}
     provider:
@@ -102,7 +102,7 @@ The provider and model of a turn are resolved in this order: the prompt of the t
 The system-wide properties only seed usage profiles:
 
 - `LLM_DEFAULT_PROVIDER`: provider identifier (default: `openai`)
-- `LLM_DEFAULT_MODEL`: model name (default: `gpt-5.1`)
+- `LLM_DEFAULT_MODEL`: the `llmModelConfName` of one of that provider's model configurations, not a model id (default in the shipped `llm-clients-config.yml`: `gpt-5.1`)
 - `LLM_DEFAULT_PROMPT`: base prompt ID (default: `basePrompt`)
 
 `llm.default.provider` and `llm.default.model` are **not** a fallback at call time any more. They only fill the usage profile that is auto-created the first time a connection provider is used; when they are unset, that profile takes the tenant's first LLM provider configuration and that provider's default model. A call with no provider on its prompt nor on its usage profile fails with an explicit error.

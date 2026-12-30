@@ -49,7 +49,7 @@ All environment variables accepted by `uxopian-ai` and `uxopian-gateway`. Variab
 | Variable | Default | Description |
 |---|---|---|
 | `LLM_DEFAULT_PROVIDER` | `openai` | Provider of the usage profile auto-created for a connection provider that has none. No longer a fallback at call time. |
-| `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model of that auto-created usage profile |
+| `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model of that auto-created usage profile: an `llmModelConfName` from `llm-clients-config.yml`, not a model id |
 | `LLM_DEFAULT_PROMPT` | `basePrompt` | Default base prompt ID (replaced, for its calls, by the `prompt` of a usage profile) |
 | `LLM_CONTEXT_SIZE` | `10` | Number of previous requests included in each LLM call |
 | `LLM_DEBUG` | `false` | Enable verbose LLM request/response logging |

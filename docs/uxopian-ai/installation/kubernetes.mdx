@@ -81,11 +81,11 @@ appConfig:
   externalUrls:
     appBaseUrl: "https://your-domain.example.com"
     renditionBaseUrl: "http://arender-rendition-broker:8761"   # ARender only
-    flowerDocsWsUrl: "http://flowerdocs-core:8081/core/"       # FlowerDocs only
+    flowerDocsWsUrl: "http://flower-docs-core:8081/core/"       # FlowerDocs only
   contextPath: "/gui/gateway/uxopian-ai"
   llm:
     defaultProvider: "openai"
-    defaultModel: "gpt-4.1"
+    defaultModel: "gpt-4.1"           # an llmModelConfName, not a model id
     defaultPrompt: "basePrompt"
     contextSize: "10"
 
@@ -223,7 +223,11 @@ helm upgrade ai-standalone ./component-ai \
 
 ### Configure values
 
-Create a `values-gateway.yaml`. The most important section is `files.application.yaml`, which defines the routes and authentication provider.
+Create a `values-gateway.yaml`. For FlowerDocs, set the image and keep the chart's built-in routes: do not override `files`. The chart's own `application.yml` already covers FlowerDocs with `FlowerDocsProvider`.
+
+A `files.application.yml` value replaces that file entirely. You then lose `loginUrls`, `routeAttributes`, `extraRoutes`, the internal authentication settings and the route `uxopian-ai-plugin`, unless you write them again. The key must be `application.yml`: a `files.application.yaml` key is mounted next to the chart's file, and `application.yml` still wins.
+
+The FlowerDocs Route URL to use on Kubernetes depends on your FlowerDocs version, see [Keep the Route URL and the context path together](../how_to/configure_flowerdocs_scope.mdx#keep-the-route-url-and-the-context-path-together).
 
 <Tabs>
   <TabItem value="flowerdocs" label="FlowerDocsProvider">
@@ -236,59 +240,38 @@ image:
 hazelcast:
   enabled: true
   clusterName: "uxopian-gateway-cluster"
-  javaOpts: "-Xmx256m -Xms256m"
 
-files:
-  application.yaml: |
-    app:
-      routes:
-        - id: uxopian-ai
-          uri: http://ai-standalone-service:8080
-          prefix: /gui/gateway/uxopian-ai/
-          path: /gui/gateway/uxopian-ai/**
-          provider: FlowerDocsProvider
-          security:
-            - path: /.well-known/**
-              public: true
-            - path: /assets/**
-              public: true
-            - path: /v3/**
-              public: true
-            - path: /actuator/health
-              public: true
-            - path: /prompt/**
-              roles: ["ADMIN"]
-            - path: /goal/**
-              roles: ["ADMIN"]
-            - path: /prompt-statistics
-              roles: ["ADMIN"]
-        - id: uxopian-ai-ws
-          uri: ws://ai-standalone-service:8080
-          path: /gui/gateway/uxopian-ai/ws/**
-          prefix: /gui/gateway/uxopian-ai/ws/
-          security:
-            - path: /**
-              public: true
-    server:
-      port: 8085
+javaOpts: "-Xmx640m -Xms256m"
 ```
 
   </TabItem>
   <TabItem value="devprovider" label="DevProvider (dev only)">
 
 ```yaml
+image:
+  repository: docker.uxopian.com/release/uxopian-gateway
+  tag: "2026.1.0"
+
 files:
-  application.yaml: |
+  application.yml: |
+    internal-auth:
+      jwt:
+        secret: ${INTERNAL_AUTH_JWT_SECRET}
     app:
+      gateway:
+        provider-header: X-Provider-ID
+      security:
+        - path: /actuator/health
+          public: true
       routes:
         - id: uxopian-ai
           uri: http://ai-standalone-service:8080
           prefix: /
           path: /**
           provider: DevProvider
-          security:
-            - path: /actuator/health
-              public: true
+    spring:
+      hazelcast:
+        config: classpath:hazelcast.yml
     server:
       port: 8085
 ```
@@ -302,11 +285,16 @@ files:
 
 ### Install
 
+The chart refuses to render without the internal authentication secret. Pass the same value as for ai-standalone:
+
 ```bash
 helm install gateway-service ./gateway-service \
   -f values-gateway.yaml \
+  --set-file internalAuth.jwt.secret=internal-auth.secret \
   --namespace <your-namespace>
 ```
+
+If you created your own Secret for ai-standalone, set `internalAuth.existingSecret` to its name instead.
 
 ## Upgrading from 2026.0.0
 
@@ -384,7 +372,8 @@ kubectl get pods -n <your-namespace>
 Test the gateway health endpoint:
 
 ```bash
-curl https://your-domain.example.com/gui/gateway/uxopian-ai/actuator/health
+kubectl port-forward svc/gateway-service 8085:8085 -n <your-namespace>
+curl http://localhost:8085/actuator/health
 ```
 
 Expected response:
@@ -419,7 +408,7 @@ Expected response:
 | `appConfig.encryption.previousSecretKey` | Since 2026.1.0. The former key, still read |
 | `appConfig.encryption.existingSecret` | Since 2026.1.0. Existing Secret carrying `APP_SECURITY_SECRET_KEY` and optionally `APP_SECURITY_PREVIOUS_SECRET_KEY` |
 | `appConfig.llm.defaultProvider` | Default LLM provider (`openai`, `anthropic`, `gemini`, etc.) |
-| `appConfig.llm.defaultModel` | Default model name |
+| `appConfig.llm.defaultModel` | Default model configuration: an `llmModelConfName`, not a model id (chart default `gpt-5.1`) |
 | `appConfig.llm.defaultPrompt` | ID of the default system prompt (default `basePrompt`) |
 | `appConfig.llm.contextSize` | Number of conversation turns kept in context (default `10`) |
 | `appConfig.javaOpts` | JVM flags (default `-Xmx768m -Xms512m`) |
@@ -436,13 +425,15 @@ Expected response:
 | Path | Description |
 |---|---|
 | `image.tag` | Image version — use `2026.1.0` |
-| `hazelcast.javaOpts` | JVM flags (default `-Xmx256m -Xms256m`) |
+| `javaOpts` | JVM flags (default `-Xmx640m -Xms256m`) |
+| `internalAuth.jwt.secret` | Required. Shared secret with ai-standalone, 32 bytes minimum. Pass it with `--set-file` |
+| `internalAuth.existingSecret` | Name of an existing Secret carrying the key `INTERNAL_AUTH_JWT_SECRET`, instead of `jwt.secret` |
 | `hazelcast.clusterName` | Hazelcast cluster name — keep distinct from ai-standalone |
 | `loginUrls.<route-id>.url` | Since 2026.1.0. Login page a browser is sent to on the built-in route `uxopian-ai`, `uxopian-ai-plugin` or `uxopian-ai-filenet` |
 | `loginUrls.<route-id>.redirectParam` | Since 2026.1.0. Query parameter that receives the path to come back to |
 | `routeAttributes.<route-id>.<KEY>` | Since 2026.1.0. Attributes signed for every request of a built-in route, e.g. `FLOWERDOCS_ENDPOINT`, `ARENDER_ENDPOINT` |
 | `extraRoutes` | Since 2026.1.0. Routes rendered before the built-in ones, for example one per client `host`. See [Per-client routes](../how_to/configure_gateway_routes.md#per-client-routes-host-and-attributes) |
-| `files.application.yml` | Full gateway config: routes, providers, security rules. Replacing it also drops `loginUrls`, `routeAttributes` and `extraRoutes`, which only exist in the chart's own file |
+| `files.application.yml` | Full gateway config: routes, providers, security rules. Replacing it also drops `loginUrls`, `routeAttributes`, `extraRoutes` and the built-in routes, which only exist in the chart's own file |
 
   </TabItem>
 </Tabs>
