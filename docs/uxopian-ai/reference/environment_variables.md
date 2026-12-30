@@ -110,8 +110,8 @@ Used by the admin-managed [scripts](../admin/managing_scripts.md) feature (2026.
 
 | Variable | Default | Description |
 |---|---|---|
-| `APP_SECURITY_SECRET_KEY` | (built-in key) | AES/GCM key that encrypts the stored LLM provider secrets and, since 2026.1.0, the user token kept with a plan run. Base64 of 16, 24 or 32 bytes (`openssl rand -base64 32`); any other value stops the startup. Unset, a public built-in key is used and a warning is logged: set your own in production, the same on every replica. |
-| `APP_SECURITY_PREVIOUS_SECRET_KEY` | (empty) | Since 2026.1.0. The former key, still accepted for decryption. When you set your first key, put the built-in one here: `RGFucyBsZSBkb3V0ZSwgcmVib290Li4u`. |
+| `APP_SECURITY_SECRET_KEY` | (built-in key) | AES/GCM key that encrypts the stored LLM provider secrets and, since 2026.1.0, the user token kept with a plan run. Base64 of 16, 24 or 32 bytes (`openssl rand -base64 32`); any other value stops the startup. Unset, a public built-in key is used and a warning is logged: always set your own before the first start, the same on every replica. |
+| `APP_SECURITY_PREVIOUS_SECRET_KEY` | (empty) | Since 2026.1.0. The former key, still accepted for decryption. On an installation that already ran without its own key, set the built-in key here when you set yours: ask Uxopian support for it. |
 
 ### Agentic plans
 

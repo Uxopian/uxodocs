@@ -140,22 +140,26 @@ networkPolicy:
 
 An empty list fails the render, so exposing the port is always explicit. Check that the namespace and labels match your gateway chart. The cluster needs a CNI that enforces NetworkPolicy.
 
-### Set your own encryption key (recommended)
+### Set your own encryption key
 
-ai-standalone encrypts the stored LLM provider secrets, and the user token it keeps with a running plan, with an AES key. Without one, it uses a built-in key, which is public, and logs a warning. Since 2026.1.0 the chart can pass your own key (Base64 of 16, 24 or 32 bytes; any other value stops the startup):
+ai-standalone encrypts the stored LLM provider secrets, and the user token it keeps with a running plan, with an AES key. **Set your own at the first install**: without one, the service starts but encrypts with a built-in key that is public, and logs a warning. Since 2026.1.0 the chart can pass your key (Base64 of 16, 24 or 32 bytes; any other value stops the startup):
 
 ```bash
 openssl rand -base64 32 | tr -d '\n' > encryption.key
-printf 'RGFucyBsZSBkb3V0ZSwgcmVib290Li4u' > previous.key   # the built-in key, still used to read existing secrets
 
 helm upgrade --install ai-standalone ./component-ai \
   -f values-ai.yaml \
   --set-file appConfig.encryption.secretKey=encryption.key \
-  --set-file appConfig.encryption.previousSecretKey=previous.key \
   --namespace <your-namespace>
 ```
 
-The previous key is only read: each secret is encrypted again with the new key on its next save. The chart creates the Secret `<release>-encryption-key` only when a key is set; with `appConfig.encryption.existingSecret`, name your own Secret instead, carrying `APP_SECURITY_SECRET_KEY` and optionally `APP_SECURITY_PREVIOUS_SECRET_KEY`. Every replica uses the same key.
+Generate the key once and keep `encryption.key`: another key cannot read what this one encrypted.
+
+:::warning[Installation that already ran without its own key]
+Its stored secrets are encrypted with the built-in key: with only a new key, the service cannot read them. Ask Uxopian support for the former key and set it as `appConfig.encryption.previousSecretKey` (with `--set-file`) at the same time as your own. It is only read: each secret is encrypted again with your key on its next save.
+:::
+
+The chart creates the Secret `<release>-encryption-key` only when a key is set; with `appConfig.encryption.existingSecret`, name your own Secret instead, carrying `APP_SECURITY_SECRET_KEY` and optionally `APP_SECURITY_PREVIOUS_SECRET_KEY`. Every replica uses the same key.
 
 ### Mount a document folder (optional)
 
@@ -298,7 +302,7 @@ If you created your own Secret for ai-standalone, set `internalAuth.existingSecr
 
 1. **Finish or stop the running plans.** Plan runs moved to new indices (`plan_runs`, `plan_run_nodes`, `plan_run_locks`, `plan_budget_counters`). The runs of 2026.0.0, in `plan_executions`, are neither resumed nor shown: you can delete those indices once you no longer need them.
 2. **Move the `agent.execution.*` properties** you may have set to `agentic.*` (see [Configuration — agentic plan engine](../reference/configuration.md#agentic-plan-engine)). The old ones are ignored.
-3. **Check your encryption key.** If you set `APP_SECURITY_SECRET_KEY`, it must be Base64 of 16, 24 or 32 bytes, or the pod does not start. If you did not, nothing changes; setting your own is recommended (see [Set your own encryption key](#set-your-own-encryption-key-recommended)).
+3. **Check your encryption key.** If you set `APP_SECURITY_SECRET_KEY`, it must be Base64 of 16, 24 or 32 bytes, or the pod does not start. If you did not, the upgrade works but your secrets stay encrypted with a public key: set your own (see [Set your own encryption key](#set-your-own-encryption-key)).
 4. **Replicas:** they must form one Hazelcast cluster (plan signals go through it) and run in the same time zone.
 5. **Upgrade the gateway too.** uxopian-ai 2026.1.0 works behind gateway 2026.0.x, but the route attributes, the login redirect and host matching need gateway 2026.1.0.
 6. **Fast2 behind a multi-tenant Fast2:** since gateway 2026.0.1, users land in the tenant named in their Fast2 token instead of `fast2.tenant.id`. If the names differ, their earlier data stays in the old tenant.
