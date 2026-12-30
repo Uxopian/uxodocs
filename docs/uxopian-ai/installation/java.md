@@ -118,14 +118,19 @@ server:
 export INTERNAL_AUTH_JWT_SECRET="$(openssl rand -base64 48)"
 ```
 
-### Set your own encryption key (recommended)
+### Set your own encryption key
 
-Stored LLM provider secrets, and the user token kept with a running plan, are encrypted with `APP_SECURITY_SECRET_KEY` (Base64 of 16, 24 or 32 bytes). Unset, a public built-in key is used. Keep the built-in key as the previous one so the secrets already stored stay readable:
+Stored LLM provider secrets, and the user token kept with a running plan, are encrypted with `APP_SECURITY_SECRET_KEY` (Base64 of 16, 24 or 32 bytes). **Set your own before the first start.** The service starts without it, but then encrypts with a built-in key that is public, and logs a warning:
 
 ```bash
 export APP_SECURITY_SECRET_KEY="$(openssl rand -base64 32)"
-export APP_SECURITY_PREVIOUS_SECRET_KEY="RGFucyBsZSBkb3V0ZSwgcmVib290Li4u"
 ```
+
+Generate the key once, keep it, and set the same value at every start: another key cannot read what this one encrypted.
+
+:::warning[Installation that already ran without its own key]
+Its stored secrets are encrypted with the built-in key: with only a new key, the service cannot read them. Ask Uxopian support for the former key and set it as `APP_SECURITY_PREVIOUS_SECRET_KEY` at the same time as your own. It is only read: each secret is encrypted again with your key on its next save.
+:::
 
 ### Optional features
 
