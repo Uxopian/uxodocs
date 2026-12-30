@@ -31,7 +31,7 @@ flowchart LR
 
 *Figure: The ICN plugin signs a JWT identifying the ICN user; the gateway validates it via `FileNetProvider` and forwards it to `uxopian-ai`, which reuses that same identity for every Content Engine call — so FileNet audits the real end user, not a shared service account (see [Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine) for how the Content Engine comes to trust that token).*
 
-Requires IBM FileNet P8 + ICN 3.0+, Content Engine **5.5.9 or later** (needed for the `OpenTokenCredentials` bearer-token authentication used for per-caller impersonation), and access to the CPE's Liberty configuration to register OIDC trust ([Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine)). Building from source additionally needs Java 8, Maven 3.6+, and access to the Arondor Artifactory.
+Requires IBM FileNet P8 + ICN 3.0+, Content Engine **5.5.9 or later** (needed for the `OpenTokenCredentials` bearer-token authentication used for per-caller impersonation), and access to the CPE's Liberty configuration to register OIDC trust ([Phase 0.4](#04-configure-oidc-trust-on-the-content-platform-engine)). Building from source additionally needs Java 8, Maven 3.6+, and access to the Uxopian Maven repository, available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 ---
 
@@ -41,7 +41,7 @@ Before installing the ICN plugin, `uxopian-ai` itself must be able to reach the 
 
 ### 0.1 IBM CE Java API dependencies
 
-The `filenet` module depends on two proprietary IBM Content Engine Java API artifacts (`jace`, `p8cel10n`), versioned via the single `filenet.version` property in `uxopian-ai/pom.xml`. Set it to match your CE server's version, and to **5.5.9 or later** (required for `OpenTokenCredentials`, see [0.3](#03-configure-the-filenet-connection)). These jars aren't on Maven Central — the root `pom.xml` already declares the Arondor Artifactory repositories where they're published, so no manual `install:install-file` step is needed as long as the build machine has network access and credentials for `artifactory.arondor.cloud`.
+The `filenet` module depends on two proprietary IBM Content Engine Java API artifacts (`jace`, `p8cel10n`), versioned via the single `filenet.version` property in `uxopian-ai/pom.xml`. Set it to match your CE server's version, and to **5.5.9 or later** (required for `OpenTokenCredentials`, see [0.3](#03-configure-the-filenet-connection)). These jars aren't on Maven Central — the root `pom.xml` already declares the Uxopian Maven repositories where they're published, so no manual `install:install-file` step is needed as long as the build machine has network access and credentials for that repository (available on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59)).
 
 ### 0.2 Expose the FileNet tools to the right Application
 
@@ -223,7 +223,7 @@ Only the source is distributed — no prebuilt JAR — so you build and control 
 - **Configuration screen** — a Dojo widget in the ICN Admin Console lets an administrator set the Uxopian AI host and the scripts that define the quick actions, without rebuilding (see [2.4](#24-configure-the-uxopian-ai-host-and-the-action-scripts)).
 - **Quick action menus** — `actionHandler.js` adds a **Uxopian AI** submenu to the document and folder menus of every desktop and fills it with the actions the configured scripts register (see [Add quick AI actions](#add-quick-ai-actions)). `UxopianAction` remains available for administrators who prefer to place the entry in a menu themselves.
 - **Toolbar buttons** — `actionHandler.js` injects the AI Chat and AI Admin buttons and fetches short-lived signed JWTs (`JwtSigner`, 30 s TTL, a fresh one per request) to authenticate them.
-- **Keystore** — `icn-plugin.p12` (PKCS12) ships as a default, with a `.jks` fallback for IBM Java 8; replace before production (see [Replacing the keystore](#replacing-the-keystore)).
+- **Keystore** — `icn-plugin.p12` (PKCS12), with a `.jks` fallback for IBM Java 8. The source package does not contain one: generate your own (see [Replacing the keystore](#replacing-the-keystore)).
 - **Tests** — `mvn test` (JUnit 5/Mockito) and `npm install && npm test` (Jest, for `actionHandler.js`).
 
 ## Phase 1 — Build the plugin JAR
@@ -264,7 +264,7 @@ Set these JVM custom properties in the WebSphere administration console under **
 | `icn.plugin.keystore.password` | `changeit` | Keystore password |
 
 :::warning[Change the keystore and password before production]
-The default `icn-plugin.p12` bundled in the JAR uses the password `changeit`. Generate a new key pair for each environment and set `icn.plugin.keystore.path` to an external file.
+The default keystore password is `changeit`, and the source package contains no keystore. Generate a new key pair for each environment and set `icn.plugin.keystore.path` to an external file.
 :::
 
 ### 2.3 Register the plugin in ICN Admin Console

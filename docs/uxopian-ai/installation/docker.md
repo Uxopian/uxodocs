@@ -33,7 +33,7 @@ flowchart TD
 | TLS | None | Handled by reverse proxy |
 
 :::note[No Java needed on the host]
-The `uxopian-ai` and `uxopian-gateway` images embed their own Temurin 25 runtime, already started with `--enable-native-access=ALL-UNNAMED`. No JDK is required on the Docker host. See [Requirements](./requirements.md#java-runtime).
+The `uxopian-ai` and `uxopian-gateway` images embed their own Temurin 25 runtime, already started with `--enable-native-access=ALL-UNNAMED` and, since 2026.1.0, with `-XX:-UseBASE64Intrinsics` (CVE-2026-114938). The images no longer contain APT: an image built from them cannot run `apt-get`. No JDK is required on the Docker host. See [Requirements](./requirements.md#java-runtime).
 :::
 
 ## Compose file structure
@@ -59,8 +59,7 @@ services:
 
   # The service name is the host name the gateway's built-in routes call.
   ai-standalone-service:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-ai:${UXOPIAN_VERSION:-2026.0.0}
-    # image: docker.uxopian.com/preview/uxopian-ai:${UXOPIAN_VERSION:-2026.0.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
       opensearch:
         condition: service_healthy
@@ -81,8 +80,7 @@ services:
       - ./config:/app/config:ro
 
   gateway-service:
-    image: ${REGISTRY:-artifactory.arondor.cloud:5001}/uxopian-gateway:${UXOPIAN_VERSION:-2026.0.0}
-    # image: docker.uxopian.com/preview/uxopian-gateway:${UXOPIAN_VERSION:-2026.0.0}
+    image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
       - ai-standalone-service
     ports:
@@ -97,7 +95,7 @@ volumes:
 
 `LLM_DEFAULT_MODEL` names a model **configuration** (`llmModelConfName` in `config/llm-clients-config.yml`), not a model id. See [Configure LLM providers](../how_to/configure_llm_providers.md#which-provider-and-model-runs-a-call).
 
-The Cloudsmith public registry (`docker.uxopian.com/preview/`) does not require login. Uncomment the `docker.uxopian.com` image lines and remove the default registry lines to use it instead of Artifactory.
+The images come from `docker.uxopian.com/release`. Log in before starting the stack with `docker login docker.uxopian.com -u release -p <your-token>`; see [Registry access](../getting_started/registry_access.md) to request a token.
 
 ## Gateway configuration
 
@@ -166,6 +164,17 @@ echo "INTERNAL_AUTH_JWT_SECRET=$(openssl rand -base64 48)" >> .env
 
 `INTERNAL_AUTH_JWT_ISSUER` (default `uxopian-gateway-internal`) must match the issuer the gateway uses. An assertion without an `exp` claim is refused.
 
+### Encryption key (recommended)
+
+uxopian-ai encrypts the stored LLM provider secrets, and the user token it keeps with a running plan, with `APP_SECURITY_SECRET_KEY`. Unset, a public built-in key is used and a warning is logged. To set your own (Base64 of 16, 24 or 32 bytes), keep the built-in one as the previous key so the secrets already stored stay readable:
+
+```bash
+echo "APP_SECURITY_SECRET_KEY=$(openssl rand -base64 32)" >> .env
+echo "APP_SECURITY_PREVIOUS_SECRET_KEY=RGFucyBsZSBkb3V0ZSwgcmVib290Li4u" >> .env
+```
+
+Pass both variables to the `uxopian-ai` service.
+
 ## Optional services and folders
 
 | Feature | What to add |
@@ -186,6 +195,10 @@ echo "INTERNAL_AUTH_JWT_SECRET=$(openssl rand -base64 48)" >> .env
 ## Hazelcast on a shared network
 
 Hazelcast auto-detection is always off. Outside Kubernetes, nodes find each other by multicast, which is on by default (`HAZELCAST_MULTICAST_ENABLED=true`). On a single node, or on a Docker network without multicast, set `HAZELCAST_MULTICAST_ENABLED=false`: it also stops a node from trying to join a cluster of another version that happens to run on the same machine. A deployment that silently relied on auto-detection no longer forms a cluster.
+
+## Upgrading from 2026.0.0
+
+Change `UXOPIAN_VERSION` to `2026.1.0` and restart the stack on the same OpenSearch: the data is kept. Before that, finish or stop the running plans, move any `agent.execution.*` property to `agentic.*`, and check that a custom `APP_SECURITY_SECRET_KEY` is Base64 of 16, 24 or 32 bytes. The full list is in [Upgrading from 2026.0.0](./kubernetes.mdx#upgrading-from-202600).
 
 ## Upgrading from 2026.0.0-ft5
 
@@ -221,7 +234,7 @@ services:
 ```
 
 :::warning[localhost means the container, not the host machine]
-Inside a Docker container, `localhost` and `127.0.0.1` resolve to the container itself, not to the Docker host. A URL like `http://localhost:8080/core/` set in `FD_WS_URL` will always fail — even if FlowerDocs is running on port 8080 on the host.
+Inside a Docker container, `localhost` and `127.0.0.1` resolve to the container itself, not to the Docker host. A URL like `http://localhost:8081/core/` set in `FD_WS_URL` will always fail — even if FlowerDocs Core is running on port 8081 on the host.
 :::
 
 ### Environment variable mapping
@@ -284,7 +297,7 @@ When the host application runs in a separate Docker Compose stack, uxopian-ai mu
 services:
   uxopian-ai:
     environment:
-      - FD_WS_URL=http://flower-docs-core:8081/core/   # Service name from the FD stack
+      - FD_WS_URL=http://flower-docs-core:8081/core/  # Service name and port from the FD stack
     networks:
       - uxopian-ai-net
       - flowerdocs-net                                  # Join the FD network
@@ -293,7 +306,7 @@ networks:
   uxopian-ai-net:
   flowerdocs-net:
     external: true     # References a network created by the FlowerDocs Compose stack
-    name: flowerdocs_default  # Exact name — check with: docker network ls
+    name: flowerdocs-net  # Name used by the FlowerDocs Docker installation — check yours with: docker network ls
 ```
 
 Find the exact network name with:

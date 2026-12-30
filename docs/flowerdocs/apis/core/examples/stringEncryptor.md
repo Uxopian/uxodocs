@@ -19,7 +19,7 @@ The `Encryption` service displays the encryption operation of `character strings
 
 The examples below show how to secure a character string using the `post` operation.
 
-The operation returns the bare encrypted value. Where a property or a header expects the `ENC(...)` form, wrap it yourself as `ENC(<value>)`.
+The operation returns the encrypted value prefixed with `AES256:`, for example `AES256:<value>`. Where a property or a header expects the `ENC(...)` form, wrap it yourself as `ENC(AES256:<value>)`. The `string-encrypt` operation of the CLM returns the same form. Values encrypted before this prefix existed, which do not carry it, are still decrypted with the same secret.
 
 <Tabs>
   <TabItem value="rest" label="REST">

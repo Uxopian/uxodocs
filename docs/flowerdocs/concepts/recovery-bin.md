@@ -32,13 +32,15 @@ Working the bin is reserved to the following [roles](/docs/flowerdocs/concepts/s
 
 | Role                  | Description                                                   |
 | --------------------- | ------------------------------------------------------------- |
-| `RECOVERYBIN_MANAGER` | Lists, opens, restores and purges the components of the bins  |
+| `RECOVERYBIN_MANAGER` | Lists, opens, restores and purges the components of the bins, except those of a technical class |
 | `ADMIN`               | Scope administrator, holds every right of `RECOVERYBIN_MANAGER` |
 | `SYSTEM_ADMIN`        | Platform administrator, holds every right of `RECOVERYBIN_MANAGER` |
 
 A recovery bin manager sees every component of the bin, including the ones their own ACLs do not grant: deciding what to restore or purge is the purpose of the role. Outside the bin, the role grants nothing: the manager's access to live components still depends on their ACLs.
 
 A recovery bin manager can open any component of the bin. Downloading the content of a document in the bin is reserved to these roles.
+
+Restoring, purging or updating a component of a [technical class](/docs/flowerdocs/concepts/classes/getting-started) is reserved to `ADMIN` and `SYSTEM_ADMIN`: a recovery bin manager gets the error `F00336` (HTTP 403).
 
 A user holding none of these roles gets the error `F00328` (HTTP 403), which names the required roles.
 

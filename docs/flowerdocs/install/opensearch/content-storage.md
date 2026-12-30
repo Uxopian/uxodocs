@@ -30,43 +30,82 @@ file.dir=/opt/FlowerDocs/Files/
 </Tabs>
 
 
-## Amazon S3
+## Amazon S3 and S3-compatible storage
 
-The Amazon S3 connector stores document content in an S3 bucket.
-To use this connector, the following configuration is required:
+The S3 connector stores document content in Amazon S3 or in any S3-compatible object storage. It is enabled in `core.properties`:
 
 ```properties
 core.services.file.dao=s3
-s3.region=<region AWS>
 ```
 
-**Amazon S3 client configuration**
+### Connection
 
-| Property               | Default value | Description                                                   |
-| ---------------------- | ------------- | ------------------------------------------------------------- |
-| s3.max.connections     | 150           | Maximum number of open HTTP connections                       |
-| s3.connection.timeout  | 30000         | Waiting time (in ms) to establish a connection                |
-| s3.socket.timeout      | 100000        | Waiting time (in ms) for data to be transferred               |
-| s3.max.error.retry     | 2             | Maximum number of retries for replayable requests (error 5xx) |
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `s3.region` | String | Region of the storage, used to sign the requests. With an S3-compatible storage, set the region its provider documents (default: `eu-central-1`) |
+| `s3.endpoint` | URL | Endpoint of an S3-compatible storage, for example `https://s3.fr-par.scw.cloud`. Leave it empty for Amazon S3 (default: empty) |
+| `s3.force.path.style` | Boolean | `true` addresses a bucket as `<endpoint>/<bucket>` instead of `<bucket>.<endpoint>`, for a storage that does not support virtual-hosted-style access. Only read when `s3.endpoint` is set (default: empty, virtual-hosted-style) |
 
-By default, the file containing the access and secret key pair must be located in the `${USER_HOME}/.aws/credentials` folder, and the `default` profile used.
+### Credentials
 
-Another key file or profile can be used using the following parameters:
+The connector reads the access key pair from an AWS credentials file, or uses the role of the AWS instance. It has no property for the keys themselves and ignores the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables.
 
-```properties
-s3.profile=<profile name>
-s3.configFilePath=<path to directory>/<file with key>
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `s3.configFilePath` | String | Path of the credentials file. When empty, the `.aws/credentials` file of the home directory of the user running FlowerDocs Core is read (default: empty) |
+| `s3.profile` | String | Profile of the credentials file to use (default: `default`) |
+| `s3.instanceProfile` | Boolean | `true` uses the role of the AWS instance instead of a credentials file. Ignored when `s3.configFilePath` is set (default: `false`) |
+
+The credentials file has the AWS format:
+
+```ini
+[default]
+aws_access_key_id=<access key>
+aws_secret_access_key=<secret key>
 ```
 
-AWS instance roles can be used by adding the following property:
+### Buckets
+
+FlowerDocs Core does not create buckets: create them before starting it.
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `s3.bucket.scoped` | Boolean | `true` uses one bucket per scope, `false` one bucket shared by all the scopes (default: `true`) |
+| `s3.bucket.suffix` | String | Suffix of the scope buckets: the bucket of a scope is `<scope in lowercase>-<suffix>`. Only read when `s3.bucket.scoped=true` (default: `flower-docs`) |
+| `s3.bucketName` | String | Name of the shared bucket. Only read when `s3.bucket.scoped=false` (default: `default`) |
+
+In both cases, object keys start with the scope:
+
+| Content | Object key |
+| ------- | ---------- |
+| Document files | `<scope>/<xx>/<yy>/<file id>` |
+| Temporary files | `<scope>/tmp/<xx>/<yy>/<file id>` |
+| Export files | `<scope>/exports/<xx>/<yy>/<file id>` |
+
+`<xx>` is made of the last two characters of the file identifier and `<yy>` of the two characters before them.
+
+FlowerDocs file encryption cannot be used with S3: use the encryption of the storage, as described in [Files](/docs/flowerdocs/config/core/securite/files).
+
+### Client
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `s3.max.connections` | Integer | Maximum number of open HTTP connections (default: `150`) |
+| `s3.connection.timeout` | Integer | Maximum time in milliseconds of one attempt of a request (default: `30000`) |
+| `s3.socket.timeout` | Integer | Maximum time in milliseconds of a request, retries included, and of a read or write on the connection (default: `100000`) |
+| `s3.max.error.retry` | Integer | Maximum number of attempts of a request, the first one included (default: `2`) |
+
+### Example
+
+A shared bucket on an S3-compatible storage:
 
 ```properties
-s3.instanceProfile=true
-```
-
-A single bucket can be used for all FlowerDocs scopes with the following configuration:
-
-```properties
+core.services.file.dao=s3
+s3.endpoint=https://s3.fr-par.scw.cloud
+s3.region=fr-par
 s3.bucket.scoped=false
-s3.bucketName=<bucket name>
+s3.bucketName=flowerdocs
+s3.configFilePath=/opt/FlowerDocs/conf/s3-credentials
 ```
+
+For Amazon S3, leave out `s3.endpoint` and set the AWS region.

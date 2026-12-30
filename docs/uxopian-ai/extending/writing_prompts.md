@@ -64,7 +64,7 @@ prompts:
 | `defaultLlmProvider` | No | LLM provider that runs this prompt. When empty, the usage profile of the calling surface decides |
 | `defaultLlmModel` | No | LLM model that runs this prompt. When empty, the usage profile of the calling surface decides |
 
-:::note Which model runs a prompt
+:::note[Which model runs a prompt]
 Each turn resolves its provider and model independently: the prompt's own `defaultLlmProvider` and `defaultLlmModel` first, then the `defaultLlmProvider` and `defaultLlmModel` of the usage profile of the calling surface. There is no per-request override and no fallback on `llm.default.*` at call time: a prompt with no provider, on a usage profile with none either, fails with "No LLM provider for this call". See [Configure LLM providers](../how_to/configure_llm_providers.md#which-provider-and-model-runs-a-call).
 :::
 

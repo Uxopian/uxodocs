@@ -58,7 +58,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-service-broker
+      repository: docker.uxopian.com/release/arender-document-service-broker
       pullPolicy: IfNotPresent
     nameOverride: ""
     fullnameOverride: ""
@@ -156,7 +156,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-converter
+      repository: docker.uxopian.com/release/arender-document-converter
       pullPolicy: IfNotPresent
     nameOverride: ""
     fullnameOverride: ""
@@ -232,7 +232,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-text-handler
+      repository: docker.uxopian.com/release/arender-document-text-handler
       pullPolicy: IfNotPresent
     nameOverride: ""
     fullnameOverride: ""
@@ -308,7 +308,7 @@ rendition:
       maxReplicas: 3
       cpuLimit: 80
     image:
-      repository: artifactory.arondor.cloud:5001/arender-document-renderer
+      repository: docker.uxopian.com/release/arender-document-renderer
       pullPolicy: IfNotPresent
     nameOverride: ""
     fullnameOverride: ""
@@ -385,7 +385,8 @@ viewer:
     cpuLimit: 100
 
   image:
-    repository: artifactory.arondor.cloud:5001/arender-ui
+    # Registry path of this image: available on request through the Uxopian support portal
+    repository: <uxopian-registry>/arender-ui
     pullPolicy: IfNotPresent
 
   nameOverride: ""

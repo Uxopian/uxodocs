@@ -70,7 +70,7 @@ The editor is organized in cards that fold to a one-line summary once filled in.
 | Max tool cycles | Caps the number of tool-calling round-trips for this usage profile (default: 10). |
 | Permissions | The same tool/tag/MCP-server/sub-plan whitelist used elsewhere in the admin UI (see below). |
 
-:::note The system prompt replaces the base prompt
+:::note[The system prompt replaces the base prompt]
 In 2026.0.0, a usage profile's system prompt replaces the default base prompt instead of being added to it. A profile prompt that was written to complement the base prompt no longer receives its persona and safety rules: include them in the profile prompt if you still want them. Agents get no base prompt.
 :::
 

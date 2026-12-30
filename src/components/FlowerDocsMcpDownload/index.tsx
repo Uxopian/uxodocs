@@ -6,11 +6,12 @@ interface FlowerDocsMcpDownloadProps {
 }
 
 const FlowerDocsMcpDownload: React.FC<FlowerDocsMcpDownloadProps> = ({ version }) => {
-    const baseUrl = "https://artifactory.arondor.cloud/artifactory/arondor-release";
+    // Files are distributed through the Uxopian download portal (token required).
+    const portalUrl = "https://downloads.uxopian.com";
     const artifactPath = "com/flower/docs/flower-docs-mcp-server";
     const fileName = `flower-docs-mcp-server-${version}.jar`;
-    const downloadUrl = `${baseUrl}/${artifactPath}/${version}/${fileName}`;
-    const sha256Url = `${downloadUrl}.sha256`;
+    const downloadUrl = portalUrl;
+    const sha256Url = portalUrl;
 
     return (
         <div className={styles.downloadsSection}>

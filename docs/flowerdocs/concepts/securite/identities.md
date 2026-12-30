@@ -46,6 +46,7 @@ The FlowerDocs platform offers several native roles with specific permissions. A
 | `USERS_MANAGER`       | Users manager _(users, groups, business teams)_                                              |
 | `SECURITY_ADMIN`      | Security manager _(directory service, OAuth, users, groups)_                                 |
 | `DELEGATION_MANAGER`  | Delegation manager _(delegations on behalf of any user)_                                     |
+| `SHARE_MANAGER`       | Share manager _(sees, opens and revokes the external shares of every owner, with their link and recipients: it can open the shared documents as a recipient)_ |
 | `TEMPLATE_MANAGER`    | Template manager _(stamps, email bodies, email signatures)_                                  |
 | `FUNCTIONAL_ADMIN`    | Data model manager _(classes, tag categories, processes, access control lists)_              |
 | `ADMIN`               | Scope administrator, holds every role above                                                  |

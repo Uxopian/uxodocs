@@ -37,6 +37,47 @@ The tags referenced by this class are used to configure the subscription:
   </TabItem>
 </Tabs>
 
+## Error management
+
+When an OperationHandler fails, two tags of its subscription determine what happens next: `Asynchronous` and `StopOnException`. These rules are the same for all OperationHandlers (script, Drools, `RestOperationHandler`...) and for all operations.
+
+- **Synchronous with `StopOnException` set to `true`**: the processing stops at the error, which is returned to the caller.
+- **Synchronous with `StopOnException` set to `false`** (default): the error is logged and the processing continues.
+- **Asynchronous**: the OperationHandler runs in a separate job, so its failure never stops the processing. `StopOnException` has no effect.
+
+### Impact of a failure in the BEFORE phase
+
+| Failing `BEFORE` handler                  | Following `BEFORE` handlers | Operation    | `AFTER` handlers (synchronous or asynchronous) |
+| ----------------------------------------- | --------------------------- | ------------ | ---------------------------------------------- |
+| Synchronous, `StopOnException` = `true`   | Not called                  | Not executed | Not called                                     |
+| Synchronous, `StopOnException` = `false`  | Called                      | Executed     | Called, if their filters match                 |
+| Asynchronous                              | Called                      | Executed     | Called, if their filters match                 |
+
+### Impact of a failure in the AFTER phase
+
+The operation has already been executed when the `AFTER` phase starts: a failure in this phase does not cancel it. For example, if a synchronous `AFTER` handler with `StopOnException` set to `true` fails on a document update, the user sees an error but the document has been saved with its changes.
+
+| Failing `AFTER` handler                   | Following `AFTER` handlers (synchronous or asynchronous) | Response to the caller                       |
+| ----------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| Synchronous, `StopOnException` = `true`   | Not called                                               | Error, but the operation is not rolled back  |
+| Synchronous, `StopOnException` = `false`  | Called                                                   | Success                                      |
+| Asynchronous                              | Called                                                   | Success                                      |
+
+Within a phase, OperationHandlers are called in ascending `RegistrationOrder`. The _following_ handlers are those with a higher order.
+
+:::warning
+With `StopOnException` set to `false`, a failure in the `BEFORE` phase can still prevent an `AFTER` handler from being called. The filters of the `AFTER` subscription are evaluated on the component as the `BEFORE` phase left it. If they rely on a tag that the failing handler should have filled in, they do not match and the `AFTER` handler is not called.
+
+For example, a `BEFORE` script fills in the `Status` tag and an asynchronous `AFTER` hook is filtered on `Status` = `Validated`. If the script fails before setting the tag, the document is saved without it and the hook is not called.
+:::
+
+### Good to know
+
+- Changes made to the component by a script before it fails are kept if the operation continues. A `RestOperationHandler` that fails leaves the component unchanged.
+- An asynchronous `BEFORE` handler is not guaranteed to run before the operation. To check or change a component before it is saved, use a synchronous handler.
+- If the class specified in the `OperationHandler` tag does not exist, a warning is logged and the processing continues, even with `StopOnException` set to `true`.
+- Failed asynchronous jobs can be viewed and retried through the [job API](/docs/flowerdocs/apis/core/examples/job).
+
 ## Filters
 
 ### Filter evaluation

@@ -27,3 +27,6 @@ The following configurations are possible and can be set in the `core.properties
 | `search.export.separator`             | Separator used between columns                 | `;`                  |
 | `search.export.multivalued.separator` | Separator used between multi-valued tag values | `,`                  |
 | `search.export.fileEncoding`          | File encoding                                  | `windows-1252`       |
+| `export.files.base.dir`               | Folder of the export files. When empty, `<file.dir>/<scope>/exports` is used, and the temporary folder of the JVM when `file.dir` is empty too. With S3 storage, the files are under `<bucket>/<scope>/exports` | empty |
+
+In a high availability setup, every Core instance must reach the same export folder to serve an export.

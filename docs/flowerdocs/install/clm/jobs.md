@@ -144,3 +144,24 @@ In addition to these operations, there is a job to purge the caches of the **Flo
 ```properties
 <clm> tag-class-import --scope=<scope>
 ```
+
+## Create the share index {#create-share-index}
+
+The `create-share-index` job sets up the index that holds the shares of a scope. It is only needed for a scope created between versions 2026.0.0 and 2026.3.0: a scope created since has this index, and so does a scope moved from 2025 with the [reindexing job](/docs/flowerdocs/install/opensearch/os-migrate). Running it again is safe: a scope already set up is left as it is.
+
+<br/>
+__Example:__ Set up the share index of the `HR` scope
+
+```properties
+java -jar flower-docs-clm-{{version}}-bundle.jar create-share-index --scope=HR
+```
+
+<br/>
+__Parameters:__
+
+| Parameter       | Description                                                                         |
+| --------------- | ----------------------------------------------------------------------------------- |
+| scope           | Identifier of the scope                                                             |
+| target          | OpenSearch URL _(optional, default: the value of `opensearch.uris`)_                |
+| target-username | OpenSearch user name _(optional)_                                                   |
+| target-password | OpenSearch user password _(optional)_                                               |

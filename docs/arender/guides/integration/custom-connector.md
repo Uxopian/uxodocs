@@ -152,12 +152,12 @@ Set up a Maven module with the ARender rendition API as a dependency. For a comp
 
 Use `provided` scope because the HMI application already includes the API at runtime. Refer to the [sample connector POM](https://github.com/arondor-connectors/sample-connectors/blob/master/arender-sample-v2023/arender-sample-hmi-connector-v2023/pom.xml) for a complete list of dependencies.
 
-To access Arondor's Artifactory repository, add the following to your `~/.m2/settings.xml`:
+The ARender Maven artifacts are available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59). Once you have the repository URL and credentials, add the repository to your `~/.m2/settings.xml`:
 
 ```xml title="~/.m2/settings.xml"
 <servers>
   <server>
-    <id>arondor</id>
+    <id>uxopian</id>
     <username>YOUR_LOGIN</username>
     <password>YOUR_PASSWORD</password>
   </server>
@@ -165,30 +165,30 @@ To access Arondor's Artifactory repository, add the following to your `~/.m2/set
 
 <profiles>
   <profile>
-    <id>artifactory</id>
+    <id>uxopian</id>
     <repositories>
       <repository>
         <snapshots />
-        <id>arondor</id>
-        <url>https://artifactory.arondor.cloud/artifactory/arondor-all/</url>
+        <id>uxopian</id>
+        <url><uxopian-maven-repository-url></url>
       </repository>
     </repositories>
     <pluginRepositories>
       <pluginRepository>
         <snapshots />
-        <id>arondor</id>
-        <url>https://artifactory.arondor.cloud/artifactory/arondor-all/</url>
+        <id>uxopian</id>
+        <url><uxopian-maven-repository-url></url>
       </pluginRepository>
     </pluginRepositories>
   </profile>
 </profiles>
 
 <activeProfiles>
-  <activeProfile>artifactory</activeProfile>
+  <activeProfile>uxopian</activeProfile>
 </activeProfiles>
 ```
 
-If you don't have repository credentials, contact us at arender-sales@arondor.com.
+If you don't have repository credentials, open a ticket on the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 Package the connector as a fat JAR using the `maven-assembly-plugin`:
 
@@ -409,7 +409,7 @@ Mount the JAR into the container at `/home/arender/lib/`:
 ```yaml title="docker-compose.yml"
 services:
   arender-ui:
-    image: artifactory.arondor.cloud:5001/arender-ui-springboot:{{version}}
+    image: docker.uxopian.com/release/arender-ui-springboot:{{version}}
     volumes:
       - ./custom-connector-jar-with-dependencies.jar:/home/arender/lib/custom-connector-jar-with-dependencies.jar
       - ./arender-custom-server-integration.xml:/home/arender/configurations/arender-custom-server-integration.xml

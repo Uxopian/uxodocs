@@ -23,7 +23,7 @@ file.dir=C:\\FlowerDocs\\Files\\
 
 ## **FlowerDocs GUI**
 
-All properties used to configure **FlowerDocs GUI** must be added to a `core.properties` file located in the `${FD_HOME}` directory.  
+All properties used to configure **FlowerDocs GUI** must be added to a `gui.properties` file located in the `${FD_HOME}` directory.  
 This file is loaded when the JVM is started up, so modifications are only taken into account after the application has been restarted.
 
 ```properties

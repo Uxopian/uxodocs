@@ -19,8 +19,7 @@ This documentation is based on the use of [Maven](https://maven.apache.org/) and
 
 ### Maven
 
-The libraries required for this Java client are published in the [Artifactory Arondor](https://artifactory.arondor.cloud/artifactory/arondor-release).
-If you are extern to Arondor, please ask the FlowerDocs support to get the mentioned librairies.
+The libraries required for this Java client are available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 To use the Java client in a Maven project, start by adding the following dependency :
 

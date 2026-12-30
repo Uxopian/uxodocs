@@ -9,8 +9,7 @@ content_hash: 72aced13cdc85427109afe20fe7e9e56ece87488bbf0be269cfe0d7e5ecd5255
 ---
 
 :::info
-This tutorial is based on Maven and requires the use of the Arondor Artifactory in which the FlowerDocs libraries are implemented.
-If you are extern to Arondor, please ask the FlowerDocs support to get the mentioned librairies.
+This tutorial is based on Maven and requires the FlowerDocs libraries, available from Uxopian on request through the [Uxopian support portal](https://arondor.atlassian.net/servicedesk/customer/portal/59).
 
 When you have completed this training module, you will be able to develop a secure [`OperationHook`](/docs/flowerdocs/concepts/operation) to respond to the creation of documents and rename them automatically.
 :::

@@ -33,7 +33,7 @@ Add the Quick Prompt stylesheet and script to the host page. Both are served as 
 
 This registers two custom elements — `quick-prompt-element` (the panel) and `qp-toggle-button` (the toggle) — and exposes the integration API on `window`.
 
-:::note Cross-origin embedding
+:::note[Cross-origin embedding]
 When the host application is served from a different origin than the gateway, configure CORS at the gateway. The permissive CORS configuration built into uxopian-ai is active only under the `dev` Spring profile and must not be relied upon in production.
 :::
 
