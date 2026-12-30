@@ -128,9 +128,9 @@ window.openChat({
 
 The gateway authenticates every request. The authentication mechanism depends on the `AuthProvider` configured in `gateway-application.yaml`.
 
-With `DevProvider` (development only), the browser must include identity headers on each request. In practice, `DevProvider` is used with a proxy or dev server that injects `X-User-Id`, `X-User-TenantId`, and `X-User-Roles`.
+With `DevProvider` (development only), the gateway injects a fixed identity (user `dev`, tenant `dev`, role `ADMIN`). The browser sends no identity headers.
 
-With `FlowerDocsProvider` or `Fast2Provider`, the browser passes its JWT via `Authorization: Bearer` or a session cookie. The gateway validates the token and injects the identity headers before forwarding to uxopian-ai.
+With `FlowerDocsProvider`, the browser passes its FlowerDocs JWT in the `token` header or the `SESSION` cookie. With `Fast2Provider`, it passes its JWT via `Authorization: Bearer` or a session cookie. The gateway validates the token and injects the identity headers before forwarding to uxopian-ai.
 
 ## Content Security Policy
 
@@ -146,7 +146,7 @@ The `<chat-element>` custom element is created by the `window.createChat()` and 
 | `wsendpoint` | no | WebSocket base URL (e.g., `wss://your-gateway`). If omitted, the component falls back to `endpoint` for the WebSocket connection |
 | `request` | yes for `createChat` | JSON-serialized request object passed to `window.createChat()`. Encodes the initial message, prompt reference, and payload. `window.openChat()` sets it for you, to the conversation it reopens |
 
-Authentication is not configured in the element itself. The gateway handles authentication before forwarding requests to uxopian-ai. When using `FlowerDocsProvider` or `Fast2Provider`, the browser must pass its JWT via `Authorization: Bearer` or a session cookie. When using `DevProvider` (development only), identity headers must be injected by a proxy layer.
+Authentication is not configured in the element itself. The gateway handles authentication before forwarding requests to uxopian-ai. With `FlowerDocsProvider`, the browser must pass its FlowerDocs JWT in the `token` header or the `SESSION` cookie. With `Fast2Provider`, it passes its JWT via `Authorization: Bearer` or a session cookie. `DevProvider` (development only) injects a fixed identity, so the browser sends nothing.
 
 ### Content types reference
 

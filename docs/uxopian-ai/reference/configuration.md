@@ -99,7 +99,7 @@ LLM provider configurations, default provider/model, and context size.
 | Key | Env variable | Default | Description |
 |---|---|---|---|
 | `llm.default.provider` | `LLM_DEFAULT_PROVIDER` | `openai` | Provider written into the [usage profile](../admin/managing_applications.md) that is auto-created for a connection provider that has none. It is **not** a fallback at call time: a call whose prompt and usage profile name no provider fails. |
-| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model written into that auto-created usage profile. If these two properties are unset, the profile takes the tenant's first LLM provider configuration and its default model. |
+| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model configuration written into that auto-created usage profile: an `llmModelConfName`, not a model id. If these two properties are unset, the profile takes the tenant's first LLM provider configuration and its default model. |
 | `llm.default.base-prompt` | `LLM_DEFAULT_PROMPT` | `basePrompt` | Default base prompt ID. A usage profile's own `prompt` **replaces** it for the calls of that profile (one base prompt per call); a missing or unpublished profile prompt falls back to this one, with a warning. Agents get no base prompt. |
 | `llm.context.size` | `LLM_CONTEXT_SIZE` | `10` | Number of previous requests included in each LLM call |
 | `llm.debug.enabled` | `LLM_DEBUG` | `false` | Enable verbose LLM request/response logging |
@@ -494,7 +494,7 @@ Since 2026.0.0-ft5, the gateway can sign every proxied request so uxopian-ai no 
 
 | Key | Env variable | Default | Description |
 |---|---|---|---|
-| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (empty, signing off) | HS256 shared secret, **at least 32 bytes**. Signing is simply inactive when unset — no error. Since 2026.0.0 `uxopian-ai` will not start without its own copy of this secret, so set it here too, with the same value. |
+| `internal-auth.jwt.secret` | `INTERNAL_AUTH_JWT_SECRET` | (empty) | HS256 shared secret, **at least 32 bytes**. **Required in practice**: `uxopian-ai` will not start without its own copy, and it refuses every request that does not carry an assertion signed with it. The gateway itself starts when it is unset, without any warning, but then signs nothing, so every forwarded request ends in `401`. Set the same value on both services. |
 | `internal-auth.jwt.issuer` | `INTERNAL_AUTH_JWT_ISSUER` | `uxopian-gateway-internal` | `iss` claim stamped on the issued assertion. |
 | `internal-auth.jwt.ttl-seconds` | `INTERNAL_AUTH_JWT_TTL_SECONDS` | `30` | Assertion lifetime. |
 

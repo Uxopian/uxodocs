@@ -10,8 +10,8 @@ content_hash: 70a0d74ab1553fe6c1b960d6e312c451cdefaa13e79428a7d38d83e7fda5e8fa
 
 This guide adds the Uxopian AI chat panel to a FlowerDocs deployment running locally with Docker Compose. The result is a FlowerDocs instance where users can open an AI chat panel via keyboard shortcut, with document context provided by the FlowerDocs tools.
 
-:::warning[Development configuration only]
-This quickstart starts from the development stack of [Quickstart with Docker Compose](./quickstart.mdx): the admin routes are public and the internal authentication secret has a demo default. It is intended to validate the scope file installation quickly. **It is not suitable for production.** For a production deployment — with token validation and a proper LLM check before UI integration — follow the phased [Integrate with FlowerDocs](../how_to/integrate_with_flowerdocs.mdx) guide instead.
+:::warning[Local evaluation only]
+This quickstart starts from the development stack of [Quickstart with Docker Compose](./quickstart.mdx), with its demo internal authentication secret and plain HTTP. It is meant to validate the scope file installation quickly. **It is not suitable for production.** For a production deployment — with your own secrets, TLS, and a proper LLM check before UI integration — follow the phased [Integrate with FlowerDocs](../how_to/integrate_with_flowerdocs.mdx) guide instead.
 :::
 
 ## Prerequisites
@@ -26,7 +26,7 @@ This quickstart starts from the development stack of [Quickstart with Docker Com
 :::info[Compatibility]
 - **FlowerDocs 2026 is required** for Uxopian AI 2026.1.0 chat streaming through the FlowerDocs proxy. The proxy of earlier FlowerDocs versions (Zuul) buffers responses, so streamed answers time out. See [504 — proxy timeout](../how_to/integrate_with_flowerdocs.mdx#504--proxy-timeout).
 - **OpenSearch 3.6.0** is the supported version for both uxopian-ai and FlowerDocs 2026. See [Requirements](../installation/requirements.md).
-- **WebSocket** traffic never goes through the FlowerDocs proxy, on any version. Server-to-client actions need a direct gateway endpoint (`wsGatewayUrl`), which this quickstart does not set up: chat and Quick Prompt answers still work. See [Configure FlowerDocs scope files](../how_to/configure_flowerdocs_scope.mdx#why-websocket-needs-a-separate-direct-endpoint).
+- **WebSocket** traffic never goes through the FlowerDocs proxy, on any version. Server-to-client actions need a direct gateway endpoint (`WS_GATEWAY_URL_RAW` in the scope files), which this quickstart does not set up: chat and Quick Prompt answers still work. See [Configure FlowerDocs scope files](../how_to/configure_flowerdocs_scope.mdx#why-websocket-needs-a-separate-direct-endpoint).
 :::
 
 ## Step flow
@@ -47,7 +47,7 @@ flowchart LR
 
 ### 1. Start the uxopian-ai stack on FlowerDocs' network
 
-Download `uxopian-ai-stack.yml` and `gateway-application.yaml` from [Quickstart with Docker Compose](./quickstart.mdx#steps) — same files, no FlowerDocs-specific variant needed. Make the changes below before starting it — the first two in the compose file, the third in `gateway-application.yaml`:
+Download `uxopian-ai-stack.yml` and the `config/` folder from [Quickstart with Docker Compose](./quickstart.mdx#steps). You don't need its `gateway-application.yaml`: the gateway's built-in routes already handle FlowerDocs. Make these four changes to the compose file before starting it:
 
 1. **Join FlowerDocs' own Docker network** instead of creating a new one — replace the `networks:` block at the bottom with the network FlowerDocs is already running on, marked external:
 
@@ -59,23 +59,26 @@ Download `uxopian-ai-stack.yml` and `gateway-application.yaml` from [Quickstart 
 
    and point every service's `networks:` list at `flowerdocs-net` instead of `uxopian-ai-net`.
 
-2. **Name the gateway service/container `gateway-service`.** The scope files downloaded in the next step ship a FlowerDocs Route pointing at `http://gateway-service:8085` — the gateway container must resolve under that exact name on the shared network for FlowerDocs' internal proxy to reach it:
+2. **Rename the two services.** The scope files downloaded in the next step ship a FlowerDocs Route pointing at `http://gateway-service:8085/gui/gateway`, and the gateway's built-in routes call `http://ai-standalone-service:8080`. Both names must resolve on the shared network:
 
    ```yaml
    services:
+     ai-standalone-service: # renamed from uxopian-ai
+       # ...
      gateway-service: # renamed from uxopian-gateway
-       container_name: gateway-service
-       # ...unchanged otherwise
+       depends_on:
+         - ai-standalone-service
+       # ...
    ```
 
-3. **Point uxopian-ai at FlowerDocs Core and validate FlowerDocs sessions.** The example compose file sets no `FD_WS_URL`, and the example gateway uses `DevProvider`, which injects a fixed development identity and carries no FlowerDocs token. Without both changes the chat panel can open, but the FlowerDocs tools cannot call FlowerDocs Core.
-
-   In `uxopian-ai-stack.yml`, add to the `uxopian-ai` service:
+3. **Point uxopian-ai at FlowerDocs Core.** Add these variables to the `ai-standalone-service` service. FlowerDocs' Route sends calls under `/gui/gateway/uxopian-ai`, and the FlowerDocs tools call FlowerDocs Core by its service name:
 
    ```yaml
    services:
-     uxopian-ai:
+     ai-standalone-service:
        environment:
+         # ...existing variables
+         - CONTEXT_PATH=/gui/gateway/uxopian-ai
          # FlowerDocs Core as seen from the uxopian-ai container:
          # service name and port of FlowerDocs' compose stack (Core default port 8081, context path /core)
          - FD_WS_URL=http://flower-docs-core:8081/core/
@@ -83,17 +86,7 @@ Download `uxopian-ai-stack.yml` and `gateway-application.yaml` from [Quickstart 
          - HAZELCAST_MULTICAST_ENABLED=false
    ```
 
-   In `gateway-application.yaml`, set the provider of the `uxopian-ai` route to `FlowerDocsProvider`:
-
-   ```yaml
-   app:
-     routes:
-       - id: uxopian-ai
-         provider: FlowerDocsProvider # was DevProvider
-         # ...unchanged otherwise
-   ```
-
-   `FlowerDocsProvider` validates the FlowerDocs session and forwards the user's token, which the FlowerDocs tools use to call Core with that user's rights. See [Authentication and gateway](../understanding/authentication.md).
+4. **Remove the `gateway-application.yaml` volume** from the `gateway-service` service, so that the gateway's built-in routes apply. Their `FlowerDocsProvider` validates the FlowerDocs session and forwards the user's token, which the FlowerDocs tools use to call Core with that user's rights. See [Authentication and gateway](../understanding/authentication.md).
 
 Then start it:
 
@@ -111,7 +104,7 @@ Extract the ZIP. See [Configure FlowerDocs scope files](../how_to/configure_flow
 
 ### 3. Import the scope files with CLM
 
-Run the same `flower-docs-clm` image your FlowerDocs deployment uses, on its network, targeting your scope (replace `<flowerdocs-version>`, `DEFAULT`, the password, and the core URL with your own). The CLM image tag is your FlowerDocs version, for example `2026.2.0`, the current release in the [FlowerDocs documentation](/docs/flowerdocs/install/docker):
+Run the same `flower-docs-clm` image your FlowerDocs deployment uses, on its network, targeting your scope (replace `<flowerdocs-version>`, `DEFAULT`, the password, and the core URL with your own). The CLM image tag is your FlowerDocs version, for example `2026.3.0`, the current release in the [FlowerDocs documentation](/docs/flowerdocs/install/docker):
 
 ```bash
 docker run --rm --network=flowerdocs-net \
@@ -142,7 +135,7 @@ docker restart <flowerdocs-gui-container>
 If the chat panel does not appear, check the uxopian-ai logs:
 
 ```bash
-docker compose -f uxopian-ai-stack.yml logs uxopian-ai gateway-service
+docker compose -f uxopian-ai-stack.yml logs ai-standalone-service gateway-service
 ```
 
 ## Installation checklist
@@ -150,7 +143,7 @@ docker compose -f uxopian-ai-stack.yml logs uxopian-ai gateway-service
 | Check | How | Expected |
 |---|---|---|
 | Gateway is up | `curl http://localhost:8085/actuator/health` | `{"status":"UP"}` |
-| uxopian-ai reaches FlowerDocs Core | `docker compose -f uxopian-ai-stack.yml exec uxopian-ai curl -s http://flower-docs-core:8081/core/actuator/health` | A response, not a name resolution error |
+| uxopian-ai reaches FlowerDocs Core | `docker compose -f uxopian-ai-stack.yml exec ai-standalone-service curl -s http://flower-docs-core:8081/core/actuator/status` | A response, not a name resolution error |
 | Scope files imported | CLM `update-config` ends without error | Route `Gateway` and the Scripts exist in the scope |
 | FlowerDocs GUI restarted | Step 4 | — |
 | Chat panel opens | Keyboard shortcut of `OpenChatShortcut` | Panel embedded in FlowerDocs |
@@ -166,12 +159,12 @@ flowchart LR
     User["User (browser)"]
     FD["FlowerDocs UI"]
     GW["uxopian-gateway<br/>(gateway-service:8085)"]
-    AI["uxopian-ai"]
+    AI["ai-standalone-service"]
     FDAPI["FlowerDocs API"]
     LLM["LLM Provider"]
 
     User -->|"Keyboard shortcut"| FD
-    FD -->|"openChat() via /gateway/**"| GW
+    FD -->|"openChat() via /gui/plugins/scope/gateway/**"| GW
     GW -->|"proxy"| AI
     AI -->|"Tool calls"| FDAPI
     AI --> LLM

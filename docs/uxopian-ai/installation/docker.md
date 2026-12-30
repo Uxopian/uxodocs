@@ -12,8 +12,8 @@ The [Getting Started quickstarts](../getting_started/quickstart.mdx) use `DevPro
 
 ```mermaid
 flowchart TD
-    A[Create config/ directory] --> B[Write gateway-application.yaml]
-    B --> C[Create .env with LLM API keys]
+    A[Create config/ directory] --> B[Check the gateway routes]
+    B --> C[Create .env with LLM API keys and the internal secret]
     C --> D[docker compose up -d]
     D --> E{All services healthy?}
     E -->|Yes| F[Verify health endpoint]
@@ -57,7 +57,8 @@ services:
       retries: 5
       start_period: 20s
 
-  uxopian-ai:
+  # The service name is the host name the gateway's built-in routes call.
+  ai-standalone-service:
     image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-ai:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
       opensearch:
@@ -68,8 +69,9 @@ services:
       - OPENSEARCH_PORT=9200
       - APP_BASE_URL=https://your-domain.example.com
       - CONTEXT_PATH=/gui/gateway/uxopian-ai
+      - FD_WS_URL=http://flower-docs-core:8081/core/
       - LLM_DEFAULT_PROVIDER=openai
-      - LLM_DEFAULT_MODEL=gpt-4.1
+      - LLM_DEFAULT_MODEL=gpt5
       - LLM_DEFAULT_PROMPT=basePrompt
       - LLM_CONTEXT_SIZE=10
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -77,59 +79,56 @@ services:
     volumes:
       - ./config:/app/config:ro
 
-  uxopian-gateway:
+  gateway-service:
     image: ${REGISTRY:-docker.uxopian.com/release}/uxopian-gateway:${UXOPIAN_VERSION:-2026.1.0}
     depends_on:
-      - uxopian-ai
+      - ai-standalone-service
     ports:
       - "8085:8085"
     environment:
       - JAVA_OPTS=-Xmx256m -Xms256m
       - INTERNAL_AUTH_JWT_SECRET=${INTERNAL_AUTH_JWT_SECRET:?set it in .env}
-    volumes:
-      - ./gateway-application.yaml:/app/application.yaml:ro
 
 volumes:
   opensearch-data:
 ```
 
+`LLM_DEFAULT_MODEL` names a model **configuration** (`llmModelConfName` in `config/llm-clients-config.yml`), not a model id. See [Configure LLM providers](../how_to/configure_llm_providers.md#which-provider-and-model-runs-a-call).
+
 The images come from `docker.uxopian.com/release`. Log in before starting the stack with `docker login docker.uxopian.com -u release -p <your-token>`; see [Registry access](../getting_started/registry_access.md) to request a token.
 
 ## Gateway configuration
 
-The `gateway-application.yaml` file mounted into uxopian-gateway defines the routes and authentication provider. For a FlowerDocs deployment:
+### FlowerDocs deployment
+
+The gateway image ships its own `/app/application.yml`. Its routes already cover FlowerDocs, so a FlowerDocs deployment mounts no gateway file:
+
+| Route | Path | Target | Provider |
+|---|---|---|---|
+| `uxopian-ai` | `/**/uxopian-ai/**` | `http://ai-standalone-service:8080` | `FlowerDocsProvider` |
+| `uxopian-ai-ws` | `/**/uxopian-ai/ws/**` | `ws://ai-standalone-service:8080` | public |
+
+Both forward the path unchanged. Hence the two names in the Compose file above: the uxopian-ai service is called `ai-standalone-service`, and uxopian-ai runs with `CONTEXT_PATH=/gui/gateway/uxopian-ai`, the path FlowerDocs' Route sends (see [Configure FlowerDocs scope files](../how_to/configure_flowerdocs_scope.mdx#gatewayxml-route)).
+
+### Replacing the built-in configuration
+
+To change the routes (another provider, another service name, extra security rules), mount your own file **at `/app/application.yml`**:
 
 ```yaml
-app:
-  routes:
-    - id: uxopian-ai
-      uri: http://uxopian-ai:8080
-      prefix: /gui/gateway/uxopian-ai/
-      path: /gui/gateway/uxopian-ai/**
-      provider: FlowerDocsProvider
-      security:
-        - path: /.well-known/**
-          public: true
-        - path: /assets/**
-          public: true
-        - path: /actuator/health
-          public: true
-        - path: /prompt/**
-          roles: ["ADMIN"]
-        - path: /goal/**
-          roles: ["ADMIN"]
-        - path: /prompt-statistics
-          roles: ["ADMIN"]
-    - id: uxopian-ai-ws
-      uri: ws://uxopian-ai:8080
-      path: /gui/gateway/uxopian-ai/ws/**
-      prefix: /gui/gateway/uxopian-ai/ws/
-      security:
-        - path: /**
-          public: true
-server:
-  port: 8085
+    volumes:
+      - ./gateway-application.yml:/app/application.yml:ro
 ```
+
+The mounted file replaces the built-in one entirely, so start from a copy of it:
+
+```bash
+docker run --rm --entrypoint cat \
+  docker.uxopian.com/release/uxopian-gateway:2026.1.0 /app/application.yml > gateway-application.yml
+```
+
+:::warning[Mount at `application.yml`, not `application.yaml`]
+A file mounted at `/app/application.yaml` sits next to the built-in `/app/application.yml`, and the `.yml` file wins for every key both define. The route list comes entirely from the built-in file: your routes are ignored and the gateway keeps calling `ai-standalone-service` (`500`, `UnknownHostException` in the gateway log).
+:::
 
 For other authentication providers, replace `FlowerDocsProvider` with the appropriate provider name. See [Authentication and gateway](../understanding/authentication.md).
 
@@ -173,7 +172,7 @@ uxopian-ai encrypts the stored LLM provider secrets, and the user token it keeps
 echo "APP_SECURITY_SECRET_KEY=$(openssl rand -base64 32)" >> .env
 ```
 
-Pass the variable to the `uxopian-ai` service. Generate the key once and keep it: another key cannot read what this one encrypted.
+Pass the variable to the `ai-standalone-service` service. Generate the key once and keep it: another key cannot read what this one encrypted.
 
 :::warning[Installation that already ran without its own key]
 Its stored secrets are encrypted with the built-in key: with only a new key, the service cannot read them. Ask Uxopian support for the former key and set it as `APP_SECURITY_PREVIOUS_SECRET_KEY` at the same time as your own. It is only read: each secret is encrypted again with your key on its next save.
@@ -189,7 +188,7 @@ Its stored secrets are encrypted with the built-in key: with only a new key, the
 | Uploaded files kept with a request | `LLM_FILES_RETENTION` (property `llm.files.retention`, default one day, `0` keeps nothing) |
 
 ```yaml
-  uxopian-ai:
+  ai-standalone-service:
     environment:
       - FILECONNECTOR_FILESYSTEM_ROOT=/data/documents
     volumes:
@@ -222,7 +221,7 @@ Every URL in the stack belongs to one of two contexts:
 | Context | Who resolves it | Use |
 |---|---|---|
 | **Container → container** | Docker DNS, inside the network | Service-to-service calls (uxopian-ai → OpenSearch, uxopian-ai → FlowerDocs core, gateway → uxopian-ai) |
-| **Browser → server** | Public DNS / host machine | URLs loaded in user browsers (gateway public URL, `UXOPIAN_AI_HOST`, JS `GATEWAY_ENDPOINT`) |
+| **Browser → server** | Public DNS / host machine | URLs loaded in user browsers (gateway public URL, `UXOPIAN_AI_HOST`, JS `UXO_AI_ENDPOINT`) |
 
 **Container-to-container URLs use the Docker service name as hostname.** This name is the key under `services:` in the Compose file (not `container_name`). Docker's embedded DNS resolves it to the container's internal IP automatically.
 
@@ -230,7 +229,7 @@ Every URL in the stack belongs to one of two contexts:
 services:
   opensearch:          # ← Docker service name → hostname "opensearch"
     ...
-  uxopian-ai:          # ← hostname "uxopian-ai"
+  ai-standalone-service:  # ← hostname "ai-standalone-service"
     environment:
       - OPENSEARCH_HOST=opensearch   # ✓ service name
       - OPENSEARCH_HOST=localhost    # ✗ localhost = the uxopian-ai container itself
@@ -253,7 +252,7 @@ The variables listed below split cleanly into the two contexts. Set them accordi
 | `FD_WS_URL` | uxopian-ai | FlowerDocs Core service (e.g. `http://flower-docs-core:8081/core/`) |
 | `RENDITION_BASE_URL` | uxopian-ai | ARender DSB service (e.g. `http://dsb-service:8761`). Also the target of the `/rendition/` relay |
 | `ALFRESCO_BASE_URL` | uxopian-ai | Alfresco repository (e.g. `http://alfresco:8080`) |
-| `app.routes[].uri` | gateway | uxopian-ai service (e.g. `http://uxopian-ai:8080`) |
+| `app.routes[].uri` | gateway | uxopian-ai service (`http://ai-standalone-service:8080` in the built-in routes) |
 
 **Browser-side (use public host URL or IP):**
 
@@ -261,7 +260,8 @@ The variables listed below split cleanly into the two contexts. Set them accordi
 |---|---|---|
 | `APP_BASE_URL` | uxopian-ai (link generation) | Public gateway URL (e.g. `https://my-server.example.com`) |
 | `UXOPIAN_AI_HOST` | ARender UI, Alfresco Share | Public gateway URL as seen by browsers |
-| `GATEWAY_ENDPOINT` (in FlowerDocs scope JS `consts/`) | User's browser | Public gateway URL routed through FlowerDocs |
+| `UXO_AI_ENDPOINT` (in FlowerDocs scope JS `consts/`) | User's browser | FlowerDocs' own address, `/gui/plugins/<scope>/gateway/uxopian-ai`, proxied to the gateway |
+| `WS_GATEWAY_URL_RAW` (in FlowerDocs scope JS `consts/`, optional) | User's browser | Public gateway URL, for the WebSocket channel only |
 
 ### All services on the same network
 
@@ -273,11 +273,11 @@ services:
     networks:
       - uxopian-ai-net
 
-  uxopian-ai:
+  ai-standalone-service:
     networks:
       - uxopian-ai-net
 
-  uxopian-gateway:
+  gateway-service:
     ports:
       - "8085:8085"    # Only the gateway is exposed to the host
     networks:
@@ -287,7 +287,7 @@ networks:
   uxopian-ai-net:      # Named network — Docker creates it automatically
 ```
 
-Only `uxopian-gateway` has a `ports:` mapping. `uxopian-ai` and `opensearch` use `expose:` or no port mapping — they are reachable within the network but not from outside.
+Only `gateway-service` has a `ports:` mapping. `ai-standalone-service` and `opensearch` use `expose:` or no port mapping — they are reachable within the network but not from outside.
 
 ### Connecting to an external service (FlowerDocs, Alfresco, ARender)
 
@@ -298,12 +298,16 @@ When the host application runs in a separate Docker Compose stack, uxopian-ai mu
 ```yaml
 # In the Uxopian AI docker-compose.yml
 services:
-  uxopian-ai:
+  ai-standalone-service:
     environment:
       - FD_WS_URL=http://flower-docs-core:8081/core/  # Service name and port from the FD stack
     networks:
       - uxopian-ai-net
       - flowerdocs-net                                  # Join the FD network
+  gateway-service:
+    networks:
+      - uxopian-ai-net
+      - flowerdocs-net                                  # FlowerDocs' proxy calls the gateway
 
 networks:
   uxopian-ai-net:
@@ -330,34 +334,33 @@ This option works without network changes but binds the config to a specific IP.
 
 ### FlowerDocs integration — complete network picture
 
-In a FlowerDocs deployment, three URL contexts coexist:
+In a FlowerDocs deployment, the browser only talks to FlowerDocs, except for the optional WebSocket:
 
 ```mermaid
 flowchart LR
     Browser["Browser"]
 
     subgraph pub ["Public — browser-resolved"]
-        FDGUI["FlowerDocs GUI<br/>(Zuul)"]
-        GW["uxopian-gateway"]
+        FDGUI["FlowerDocs GUI<br/>(proxy)"]
+        GW["gateway-service"]
     end
 
     subgraph dock ["Docker network — Docker DNS"]
-        AI["uxopian-ai"]
+        AI["ai-standalone-service"]
         FDCore["flower-docs-core"]
         OS["opensearch"]
     end
 
-    Browser -->|"GATEWAY_ENDPOINT<br/>session ping"| FDGUI
-    Browser -->|"UXO_AI_ENDPOINT<br/>LLM calls / SSE"| GW
-    FDGUI -->|"Zuul /gateway/**"| GW
+    Browser -->|"UXO_AI_ENDPOINT<br/>bundle, REST, SSE"| FDGUI
+    Browser -.->|"WS_UXO_AI_ENDPOINT<br/>WebSocket (optional)"| GW
+    FDGUI -->|"Gateway Route<br/>/gui/gateway/uxopian-ai/**"| GW
     GW -->|"service name"| AI
     AI -->|"FD_WS_URL"| FDCore
     AI -->|"OPENSEARCH_HOST"| OS
 ```
 
-Three URL contexts:
-- **`GATEWAY_ENDPOINT`** (`/gui/plugins/<scope>/gateway/**`) — goes through FlowerDocs Zuul for the session warm-up ping.
-- **`UXO_AI_ENDPOINT`** (`/gui/gateway/**`) — goes directly to uxopian-gateway for all LLM calls and SSE streaming.
+- **`UXO_AI_ENDPOINT`** (`/gui/plugins/<scope>/gateway/uxopian-ai`) — the warm-up ping, the JS bundle, every REST call and SSE stream go through FlowerDocs' proxy, which forwards them to the gateway's Route URL (`http://gateway-service:8085/gui/gateway`).
+- **`WS_UXO_AI_ENDPOINT`** (optional) — the WebSocket goes straight to the gateway's public address, because FlowerDocs' proxy cannot forward it. See [Configure FlowerDocs scope files](../how_to/configure_flowerdocs_scope.mdx#why-websocket-needs-a-separate-direct-endpoint).
 - **`FD_WS_URL`** — container-to-container, must use the Docker service name (`flower-docs-core`), never `localhost`.
 
 ### Checking service name resolution
@@ -369,16 +372,15 @@ From inside a container, verify DNS resolution and connectivity:
 docker exec -it <uxopian-ai-container> sh
 
 # Check service name resolution
-nslookup flower-docs-core
-ping -c1 flower-docs-core
+getent hosts flower-docs-core
 
 # Check the actual URL works
-curl http://flower-docs-core:8081/core/actuator/health
+curl http://flower-docs-core:8081/core/actuator/status
 curl http://dsb-service:8761/ActionsAPI
 curl http://opensearch:9200/_cluster/health
 ```
 
-If `nslookup` returns `NXDOMAIN`, the two containers are not on the same Docker network. Fix by joining the external network (see Option A above) or by using the host IP (Option B).
+If `getent` prints nothing, the two containers are not on the same Docker network. Fix by joining the external network (see Option A above) or by using the host IP (Option B).
 
 ## TLS and reverse proxy
 
@@ -391,7 +393,7 @@ docker compose up -d
 ```
 
 ```bash
-curl http://localhost:8085/gui/gateway/uxopian-ai/actuator/health
+curl http://localhost:8085/actuator/health
 ```
 
 Expected:
