@@ -223,7 +223,7 @@ Only the source is distributed — no prebuilt JAR — so you build and control 
 - **Configuration screen** — a Dojo widget in the ICN Admin Console lets an administrator set the Uxopian AI host and the scripts that define the quick actions, without rebuilding (see [2.4](#24-configure-the-uxopian-ai-host-and-the-action-scripts)).
 - **Quick action menus** — `actionHandler.js` adds a **Uxopian AI** submenu to the document and folder menus of every desktop and fills it with the actions the configured scripts register (see [Add quick AI actions](#add-quick-ai-actions)). `UxopianAction` remains available for administrators who prefer to place the entry in a menu themselves.
 - **Toolbar buttons** — `actionHandler.js` injects the AI Chat and AI Admin buttons and fetches short-lived signed JWTs (`JwtSigner`, 30 s TTL, a fresh one per request) to authenticate them.
-- **Keystore** — `icn-plugin.p12` (PKCS12) ships as a default, with a `.jks` fallback for IBM Java 8; replace before production (see [Replacing the keystore](#replacing-the-keystore)).
+- **Keystore** — `icn-plugin.p12` (PKCS12), with a `.jks` fallback for IBM Java 8. The source package does not contain one: generate your own (see [Replacing the keystore](#replacing-the-keystore)).
 - **Tests** — `mvn test` (JUnit 5/Mockito) and `npm install && npm test` (Jest, for `actionHandler.js`).
 
 ## Phase 1 — Build the plugin JAR
@@ -264,7 +264,7 @@ Set these JVM custom properties in the WebSphere administration console under **
 | `icn.plugin.keystore.password` | `changeit` | Keystore password |
 
 :::warning[Change the keystore and password before production]
-The default `icn-plugin.p12` bundled in the JAR uses the password `changeit`. Generate a new key pair for each environment and set `icn.plugin.keystore.path` to an external file.
+The default keystore password is `changeit`, and the source package contains no keystore. Generate a new key pair for each environment and set `icn.plugin.keystore.path` to an external file.
 :::
 
 ### 2.3 Register the plugin in ICN Admin Console
