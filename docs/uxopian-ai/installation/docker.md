@@ -123,7 +123,7 @@ The mounted file replaces the built-in one entirely, so start from a copy of it:
 
 ```bash
 docker run --rm --entrypoint cat \
-  artifactory.arondor.cloud:5001/uxopian-gateway:2026.0.0 /app/application.yml > gateway-application.yml
+  docker.uxopian.com/release/uxopian-gateway:2026.1.0 /app/application.yml > gateway-application.yml
 ```
 
 :::warning[Mount at `application.yml`, not `application.yaml`]
@@ -173,7 +173,7 @@ echo "APP_SECURITY_SECRET_KEY=$(openssl rand -base64 32)" >> .env
 echo "APP_SECURITY_PREVIOUS_SECRET_KEY=RGFucyBsZSBkb3V0ZSwgcmVib290Li4u" >> .env
 ```
 
-Pass both variables to the `uxopian-ai` service.
+Pass both variables to the `ai-standalone-service` service.
 
 ## Optional services and folders
 
@@ -185,7 +185,7 @@ Pass both variables to the `uxopian-ai` service.
 | Uploaded files kept with a request | `LLM_FILES_RETENTION` (property `llm.files.retention`, default one day, `0` keeps nothing) |
 
 ```yaml
-  uxopian-ai:
+  ai-standalone-service:
     environment:
       - FILECONNECTOR_FILESYSTEM_ROOT=/data/documents
     volumes:
@@ -226,7 +226,7 @@ Every URL in the stack belongs to one of two contexts:
 services:
   opensearch:          # ← Docker service name → hostname "opensearch"
     ...
-  uxopian-ai:          # ← hostname "uxopian-ai"
+  ai-standalone-service:  # ← hostname "ai-standalone-service"
     environment:
       - OPENSEARCH_HOST=opensearch   # ✓ service name
       - OPENSEARCH_HOST=localhost    # ✗ localhost = the uxopian-ai container itself
@@ -270,11 +270,11 @@ services:
     networks:
       - uxopian-ai-net
 
-  uxopian-ai:
+  ai-standalone-service:
     networks:
       - uxopian-ai-net
 
-  uxopian-gateway:
+  gateway-service:
     ports:
       - "8085:8085"    # Only the gateway is exposed to the host
     networks:
@@ -284,7 +284,7 @@ networks:
   uxopian-ai-net:      # Named network — Docker creates it automatically
 ```
 
-Only `uxopian-gateway` has a `ports:` mapping. `uxopian-ai` and `opensearch` use `expose:` or no port mapping — they are reachable within the network but not from outside.
+Only `gateway-service` has a `ports:` mapping. `ai-standalone-service` and `opensearch` use `expose:` or no port mapping — they are reachable within the network but not from outside.
 
 ### Connecting to an external service (FlowerDocs, Alfresco, ARender)
 
@@ -295,12 +295,16 @@ When the host application runs in a separate Docker Compose stack, uxopian-ai mu
 ```yaml
 # In the Uxopian AI docker-compose.yml
 services:
-  uxopian-ai:
+  ai-standalone-service:
     environment:
       - FD_WS_URL=http://flower-docs-core:8081/core/  # Service name and port from the FD stack
     networks:
       - uxopian-ai-net
       - flowerdocs-net                                  # Join the FD network
+  gateway-service:
+    networks:
+      - uxopian-ai-net
+      - flowerdocs-net                                  # FlowerDocs' proxy calls the gateway
 
 networks:
   uxopian-ai-net:
@@ -365,8 +369,7 @@ From inside a container, verify DNS resolution and connectivity:
 docker exec -it <uxopian-ai-container> sh
 
 # Check service name resolution
-nslookup flower-docs-core
-ping -c1 flower-docs-core
+getent hosts flower-docs-core
 
 # Check the actual URL works
 curl http://flower-docs-core:8081/core/actuator/status
@@ -374,7 +377,7 @@ curl http://dsb-service:8761/ActionsAPI
 curl http://opensearch:9200/_cluster/health
 ```
 
-If `nslookup` returns `NXDOMAIN`, the two containers are not on the same Docker network. Fix by joining the external network (see Option A above) or by using the host IP (Option B).
+If `getent` prints nothing, the two containers are not on the same Docker network. Fix by joining the external network (see Option A above) or by using the host IP (Option B).
 
 ## TLS and reverse proxy
 
@@ -387,7 +390,7 @@ docker compose up -d
 ```
 
 ```bash
-curl http://localhost:8085/gui/gateway/uxopian-ai/actuator/health
+curl http://localhost:8085/actuator/health
 ```
 
 Expected:

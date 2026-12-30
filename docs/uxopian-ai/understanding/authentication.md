@@ -40,7 +40,7 @@ Three built-in providers are included:
 | Provider | When to use |
 |---|---|
 | `DevProvider` | Local development only. Since 2026.0.0-ft5, always returns a **fixed** identity (`dev`, tenant `dev`, role `ADMIN`) — it no longer reads any client-supplied header, so it can never be used to forge an arbitrary user or tenant (previously it trusted `X-User-Id`/`X-User-Roles`/`X-User-Tenant` with no validation). |
-| `FlowerDocsProvider` | FlowerDocs deployments. Validates FlowerDocs JWTs from `Authorization: Bearer` or `SESSION` cookie. Caches sessions in Hazelcast. |
+| `FlowerDocsProvider` | FlowerDocs deployments. Validates FlowerDocs JWTs from the `token` header or the `SESSION` cookie. `Authorization: Bearer` is not read. Caches sessions in Hazelcast. |
 | `Fast2Provider` | Fast2 deployments. Validates Fast2 JWT tokens from `Authorization: Bearer`. Since gateway 2026.1.0 (and 2026.0.1), the tenant is the `tenantId` claim of the token; `fast2.tenant.id` (or the `tenant-id` of a named instance) is only used for tokens without that claim. A token whose `token_use` claim is present and is not `access` (a refresh or worker token) is refused. |
 
 The active provider is set per route in `gateway-application.yaml`:

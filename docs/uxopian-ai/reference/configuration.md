@@ -99,7 +99,7 @@ LLM provider configurations, default provider/model, and context size.
 | Key | Env variable | Default | Description |
 |---|---|---|---|
 | `llm.default.provider` | `LLM_DEFAULT_PROVIDER` | `openai` | Provider written into the [usage profile](../admin/managing_applications.md) that is auto-created for a connection provider that has none. It is **not** a fallback at call time: a call whose prompt and usage profile name no provider fails. |
-| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model written into that auto-created usage profile. If these two properties are unset, the profile takes the tenant's first LLM provider configuration and its default model. |
+| `llm.default.model` | `LLM_DEFAULT_MODEL` | `gpt-5.1` | Model configuration written into that auto-created usage profile: an `llmModelConfName`, not a model id. If these two properties are unset, the profile takes the tenant's first LLM provider configuration and its default model. |
 | `llm.default.base-prompt` | `LLM_DEFAULT_PROMPT` | `basePrompt` | Default base prompt ID. A usage profile's own `prompt` **replaces** it for the calls of that profile (one base prompt per call); a missing or unpublished profile prompt falls back to this one, with a warning. Agents get no base prompt. |
 | `llm.context.size` | `LLM_CONTEXT_SIZE` | `10` | Number of previous requests included in each LLM call |
 | `llm.debug.enabled` | `LLM_DEBUG` | `false` | Enable verbose LLM request/response logging |
