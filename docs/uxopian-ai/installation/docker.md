@@ -165,16 +165,19 @@ echo "INTERNAL_AUTH_JWT_SECRET=$(openssl rand -base64 48)" >> .env
 
 `INTERNAL_AUTH_JWT_ISSUER` (default `uxopian-gateway-internal`) must match the issuer the gateway uses. An assertion without an `exp` claim is refused.
 
-### Encryption key (recommended)
+### Encryption key
 
-uxopian-ai encrypts the stored LLM provider secrets, and the user token it keeps with a running plan, with `APP_SECURITY_SECRET_KEY`. Unset, a public built-in key is used and a warning is logged. To set your own (Base64 of 16, 24 or 32 bytes), keep the built-in one as the previous key so the secrets already stored stay readable:
+uxopian-ai encrypts the stored LLM provider secrets, and the user token it keeps with a running plan, with `APP_SECURITY_SECRET_KEY`. **Set your own before the first start** (Base64 of 16, 24 or 32 bytes). The service starts without it, but then encrypts with a built-in key that is public, and logs a warning:
 
 ```bash
 echo "APP_SECURITY_SECRET_KEY=$(openssl rand -base64 32)" >> .env
-echo "APP_SECURITY_PREVIOUS_SECRET_KEY=RGFucyBsZSBkb3V0ZSwgcmVib290Li4u" >> .env
 ```
 
-Pass both variables to the `uxopian-ai` service.
+Pass the variable to the `uxopian-ai` service. Generate the key once and keep it: another key cannot read what this one encrypted.
+
+:::warning[Installation that already ran without its own key]
+Its stored secrets are encrypted with the built-in key: with only a new key, the service cannot read them. Ask Uxopian support for the former key and set it as `APP_SECURITY_PREVIOUS_SECRET_KEY` at the same time as your own. It is only read: each secret is encrypted again with your key on its next save.
+:::
 
 ## Optional services and folders
 
