@@ -32,6 +32,7 @@ Coming from the Classic viewer's `arender.jsapi.*`? See [Migration from Classic]
 | --------------------------------------- | --------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `version`                               | —                     | `string`                          | Build/app version                                                                                                                                                                                                                                                                                          |
 | `openDocument(params)`                  | `params: string`      | `Promise<void>`                   | Opens a document from a query string of parameters. Resolves once the document is displayed. Replaces the whole session: every panel closes and the viewer returns to single view. See [Web Component](./web-component.md#javascript-api) and [Opening documents](../guides/features/opening-documents.md) |
+| `releaseDocument(documentId)`           | `documentId: string`  | `Promise<void>`                   | Releases a document on the server, so that its next opening produces it again from its source. Since 2026.6.0. See [Releasing a document server side](#releasing-a-document-server-side)                                                                                                                   |
 | `getCurrentDocumentId()`                | —                     | `string \| null`                  | The document on screen — inside a container, the displayed child; in multi-view, the active panel's document. `null` if nothing is open                                                                                                                                                                    |
 | `getRootDocumentId()`                   | —                     | `string \| null`                  | The root of the open set, the same for every panel. Equal to the current one on a single document                                                                                                                                                                                                          |
 | `getDocumentLayout(documentId?)`        | `documentId?: string` | `DocumentLayout`                  | Title, kind, pages and children of a document. With no argument, answers about the document on screen                                                                                                                                                                                                      |
@@ -62,6 +63,48 @@ for (const child of layout.children ?? []) {
     console.log(child.documentId, child.title, child.kind);
 }
 ```
+
+## Releasing a document server side
+
+Since 2026.6.0. The server keeps an opened document for a while: its file, its pages and its text. When your application knows the source has changed, release the document, then open it again to display the new version:
+
+```javascript
+const params = "url=" + encodeURIComponent(contractUrl);
+
+await window.ARender.openDocument(params);
+const documentId = window.ARender.getRootDocumentId();
+
+// later, once the contract has been replaced in the repository
+await window.ARender.releaseDocument(documentId);
+await window.ARender.openDocument(params);
+```
+
+- **Parameter:** `documentId`, the identifier of a document the server holds, displayed or not. It is required: without it, the call is refused rather than applied to the document on screen.
+- **Return value:** a `Promise<void>`, resolved once the server has released the document.
+
+`openDocument` normally does nothing when it is asked for the document already displayed. After a release, it loads the document again.
+
+**What it costs.** The next opening pays for the document to be produced again: download from the repository, conversion if the format needs one, then rendering of the pages.
+
+**It does not close the document on screen.** Releasing the document currently displayed is not the way to stop displaying it: it stays on screen, but the pages not loaded yet and its annotations fail until it is opened again. To display something else, call `openDocument` with another document. To display nothing, remove the `<arender-element>` from the page.
+
+**Before calling it:**
+
+- Open the document again with the parameters it was first opened with (`nodeRef=…`, `url=…`), not with `uuid=…`: the server no longer knows the identifier.
+- Never release a document the user uploaded: the server held the only copy, and it cannot be opened again.
+- The release applies to every user who has the same document open. Until they open it again, their next pages fail, and an annotation they are writing is not saved.
+- Releasing a list of documents or a folder does not release the documents it holds. Release the document that changed, then open the list again.
+
+**When the call is refused**, nothing changes on screen:
+
+| Code           | When                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NOT_FOUND`    | The server does not hold this document: the identifier is wrong, or the document is already released. Nothing was released. If the document is on screen, the next `openDocument` still loads it again |
+| `UNSUPPORTED`  | The value is not a document identifier, or it names an attachment of a mail or an archive. Release the mail or the archive instead: its attachments are extracted from it                              |
+| `FORBIDDEN`    | The server refuses the document to the user                                                                                                                                                            |
+| `SERVER_ERROR` | The release failed, or the server could not be reached                                                                                                                                                 |
+
+`NOT_FOUND` needs an ARender server in 2026.6.0 or later: an earlier one answers as if the release had worked.
 
 ## Panels
 
@@ -321,7 +364,7 @@ try {
 | `SERVER_ERROR` | The request failed — the server answered with an error, or could not be reached                                                        |
 | `FORBIDDEN`    | The user's [permissions](../guides/features/permissions.md) do not allow the command, or the server refused the request (HTTP 401 or 403). `download`, `annotations.create`, `annotations.update` and `annotations.delete` check the permissions before any request |
 
-A command that reaches the server takes its code from the server's answer: `NOT_FOUND` on a 404, `FORBIDDEN` on a 401 or 403, `UNSUPPORTED` on a 415 or 422, and `SERVER_ERROR` on any other failure or when the server cannot be reached. This holds for `openDocument`, the annotation writes, `annotations.refresh` and `download`, and `document.loadFailed` carries the same code. `getDocumentMetadata` always rejects with `SERVER_ERROR`.
+A command that reaches the server takes its code from the server's answer: `NOT_FOUND` on a 404, `FORBIDDEN` on a 401 or 403, `UNSUPPORTED` on a 415 or 422, and `SERVER_ERROR` on any other failure or when the server cannot be reached. This holds for `openDocument`, `releaseDocument`, the annotation writes, `annotations.refresh` and `download`, and `document.loadFailed` carries the same code. `getDocumentMetadata` always rejects with `SERVER_ERROR`.
 
 `isError()` is the only supported way to narrow a caught value (typed `unknown`) down to `code`.
 

@@ -31,6 +31,7 @@ The Horizon API counts pages from zero, same as the backend itself — only the 
 | `askChangePage("Index", page)` (0-based) | `goToPage(page)` |
 | `getDocumentLayout().getDocumentLayout(documentId, onLayout, onError)` | `getDocumentLayout(documentId?)` — synchronous, no callbacks |
 | `getDocumentMetadata().getDocumentMetadata(documentId, handler)` | `getDocumentMetadata(documentId?)` |
+| `evictDocument(documentId)` | `releaseDocument(documentId)` (since 2026.6.0) — returns a promise, and says when nothing was released |
 
 ## Panels (multi-view)
 
